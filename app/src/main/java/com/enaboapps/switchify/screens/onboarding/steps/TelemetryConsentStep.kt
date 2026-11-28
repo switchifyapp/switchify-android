@@ -6,7 +6,6 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -36,6 +35,7 @@ import com.enaboapps.switchify.theme.Dimens
  */
 @Composable
 fun TelemetryConsentStep(
+    modifier: Modifier,
     onChoice: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
@@ -43,9 +43,7 @@ fun TelemetryConsentStep(
     val errorMessage = stringResource(R.string.error_no_app_to_open_link)
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(Dimens.spaceL),
+        modifier = modifier.padding(Dimens.spaceL),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
