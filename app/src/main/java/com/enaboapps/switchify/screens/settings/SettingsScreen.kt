@@ -1,15 +1,20 @@
 package com.enaboapps.switchify.screens.settings
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -22,9 +27,8 @@ import com.enaboapps.switchify.auth.repository.AuthRepository
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.components.AnimatedTabContent
 import com.enaboapps.switchify.components.BaseView
+import com.enaboapps.switchify.components.NavBarSearch
 import com.enaboapps.switchify.components.NavRouteLink
-import com.enaboapps.switchify.components.Panel
-import com.enaboapps.switchify.components.PanelListRow
 import com.enaboapps.switchify.components.PillTab
 import com.enaboapps.switchify.components.PillTabRow
 import com.enaboapps.switchify.components.ScrollableView
@@ -32,6 +36,7 @@ import com.enaboapps.switchify.components.Section
 import com.enaboapps.switchify.nav.NavigationRoute
 import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.screens.settings.search.SettingsSearchHighlight
+import com.enaboapps.switchify.screens.settings.search.SettingsSearchResults
 import com.enaboapps.switchify.screens.settings.models.MenuSettingsModel
 import com.enaboapps.switchify.screens.settings.models.SelectionSettingsModel
 import com.enaboapps.switchify.screens.settings.models.AboutSettingsModel
@@ -72,41 +77,65 @@ fun SettingsScreen(navController: NavController) {
         )
     }
 
+    var searchExpanded by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+
     BaseView(
         titleResId = R.string.screen_title_settings,
         navController = navController,
         padding = 0.dp,
-        enableScroll = false
-    ) {
-        Panel(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            PanelListRow(
-                onClick = { navController.navigateIfResumed(NavigationRoute.SettingsSearch.name) },
-                runtimeTitle = stringResource(R.string.settings_search_title),
-                leadingIcon = Icons.Default.Search
-            )
-        }
-        PillTabRow(
-            tabs = listOf(
-                PillTab(stringResource(R.string.settings_tab_general)),
-                PillTab(stringResource(R.string.settings_tab_scanning)),
-                PillTab(stringResource(R.string.settings_tab_selection)),
-                PillTab(stringResource(R.string.settings_tab_about))
-            ),
-            selectedIndex = selectedTabIndex,
-            onTabSelected = { selectedTabIndex = it },
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        enableScroll = false,
+        navBarSearch = NavBarSearch(
+            query = searchQuery,
+            onQueryChange = { searchQuery = it },
+            expanded = searchExpanded,
+            onExpandedChange = { searchExpanded = it },
+            label = stringResource(R.string.settings_search_title),
+            closeLabel = stringResource(R.string.settings_search_close)
         )
+    ) {
+        AnimatedContent(
+            targetState = searchExpanded,
+            transitionSpec = { fadeIn(tween(220)).togetherWith(fadeOut(tween(160))) },
+            label = "settingsSearch"
+        ) { showingSearch ->
+            if (showingSearch) {
+                SettingsSearchResults(
+                    query = searchQuery,
+                    onOpen = { entry ->
+                        SettingsSearchHighlight.request(entry)
+                        searchQuery = ""
+                        searchExpanded = false
+                        if (entry.route == NavigationRoute.Settings.name) {
+                            entry.tab?.let { selectedTabIndex = it }
+                        } else {
+                            navController.navigateIfResumed(entry.route)
+                        }
+                    }
+                )
+            } else {
+                Column {
+                    PillTabRow(
+                        tabs = listOf(
+                            PillTab(stringResource(R.string.settings_tab_general)),
+                            PillTab(stringResource(R.string.settings_tab_scanning)),
+                            PillTab(stringResource(R.string.settings_tab_selection)),
+                            PillTab(stringResource(R.string.settings_tab_about))
+                        ),
+                        selectedIndex = selectedTabIndex,
+                        onTabSelected = { selectedTabIndex = it },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    )
 
-        AnimatedTabContent(targetState = selectedTabIndex) { tabIndex ->
-            when (tabIndex) {
-                0 -> GeneralSettingsTab(menuSettingsModel, navController)
-                1 -> ScanningSettingsTab(navController)
-                2 -> SelectionSettingsTab(selectionSettingsModel)
-                3 -> AboutSection(aboutSettingsModel, navController)
+                    AnimatedTabContent(targetState = selectedTabIndex) { tabIndex ->
+                        when (tabIndex) {
+                            0 -> GeneralSettingsTab(menuSettingsModel, navController)
+                            1 -> ScanningSettingsTab(navController)
+                            2 -> SelectionSettingsTab(selectionSettingsModel)
+                            3 -> AboutSection(aboutSettingsModel, navController)
+                        }
+                    }
+                }
             }
         }
     }
