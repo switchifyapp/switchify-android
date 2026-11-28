@@ -1,7 +1,5 @@
 package com.enaboapps.switchify.screens.settings.switches.actions
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -11,8 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -40,8 +36,8 @@ import androidx.navigation.NavController
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.components.BaseView
-import com.enaboapps.switchify.components.animatedPressContainerColor
-import com.enaboapps.switchify.components.springPressScale
+import com.enaboapps.switchify.components.GroupPanel
+import com.enaboapps.switchify.components.PanelListRow
 import com.enaboapps.switchify.switches.RequiredActionsPolicy
 import com.enaboapps.switchify.switches.SupportedActionsPolicy
 import com.enaboapps.switchify.switches.SwitchAction
@@ -129,36 +125,29 @@ fun SwitchActionSelectionScreen(
         navBarTrailingContent = {
             SwitchProfileIndicator(profileContext, navController)
         },
-        enableScroll = false
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Dimens.spaceM)
-        ) {
-            items(availableActions) { action ->
+        GroupPanel {
+            availableActions.forEach { action ->
                 ActionItem(
                     action = action,
                     isSelected = action.id == currentActionId,
                     onClick = { selectAction(action) }
                 )
             }
+        }
 
-            if (missingActions.isNotEmpty()) {
-                item {
-                    Spacer(modifier = Modifier.height(Dimens.spaceL))
-                    RecommendedActionsSection(
-                        missingActions = missingActions,
-                        onActionClick = { selectAction(it) }
-                    )
-                }
-            }
+        if (missingActions.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(Dimens.spaceL))
+            RecommendedActionsSection(
+                missingActions = missingActions,
+                onActionClick = { selectAction(it) }
+            )
         }
     }
 }
 
 /**
- * Displays a single action item as a selectable card.
+ * Displays a single action as a row, with a check on the selected one.
  */
 @Composable
 private fun ActionItem(
@@ -166,64 +155,21 @@ private fun ActionItem(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val containerColor = animatedPressContainerColor(
-        interactionSource = interactionSource,
-        idleColor = MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp),
-        pressedColor = MaterialTheme.colorScheme.primaryContainer,
-        selected = isSelected
-    )
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .springPressScale(interactionSource)
-            .semantics { selected = isSelected }
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick
-            ),
-        color = containerColor,
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.spaceM),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = action.getActionName(),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    }
-                )
-                Text(
-                    text = action.getActionDescription(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                )
-            }
-
+    PanelListRow(
+        runtimeTitle = action.getActionName(),
+        runtimeSummary = action.getActionDescription(),
+        onClick = onClick,
+        modifier = Modifier.semantics { selected = isSelected },
+        trailing = {
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = stringResource(R.string.content_desc_selected),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         }
-    }
+    )
 }
 
 /**

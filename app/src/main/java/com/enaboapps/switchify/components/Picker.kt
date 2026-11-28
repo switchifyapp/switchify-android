@@ -125,73 +125,15 @@ fun <T> Picker(
                     verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)
                 ) {
                     items.forEach { item ->
-                        val selected = item == selectedItem
-                        val optionInteraction = remember(item) { MutableInteractionSource() }
-                        val optionColor = animatedPressContainerColor(
-                            interactionSource = optionInteraction,
-                            idleColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            pressedColor = MaterialTheme.colorScheme.primaryContainer,
-                            selected = selected
-                        )
-                        val contentColor = if (selected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        }
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .selectable(
-                                    selected = selected,
-                                    interactionSource = optionInteraction,
-                                    indication = null,
-                                    role = Role.RadioButton,
-                                    onClick = {
-                                        onItemSelected(item)
-                                        expanded = false
-                                    }
-                                ),
-                            shape = RoundedCornerShape(12.dp),
-                            color = optionColor
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = Dimens.spaceM, vertical = 14.dp),
-                                horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = itemToString(item),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Medium,
-                                        color = contentColor
-                                    )
-                                    val description = itemDescription(item)
-                                    if (description.isNotBlank()) {
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Text(
-                                            text = description,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = if (selected) {
-                                                MaterialTheme.colorScheme.onPrimaryContainer
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            }
-                                        )
-                                    }
-                                }
-                                if (selected) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Check,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
+                        PickerOption(
+                            label = itemToString(item),
+                            description = itemDescription(item),
+                            selected = item == selectedItem,
+                            onClick = {
+                                onItemSelected(item)
+                                expanded = false
                             }
-                        }
+                        )
                     }
                 }
             },
@@ -201,5 +143,69 @@ fun <T> Picker(
                 }
             }
         )
+    }
+}
+
+@Composable
+fun PickerOption(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    description: String = ""
+) {
+    val scheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val optionColor = animatedPressContainerColor(
+        interactionSource = interactionSource,
+        idleColor = scheme.surfaceContainerHigh,
+        pressedColor = scheme.primaryContainer,
+        selected = selected
+    )
+    val contentColor = if (selected) scheme.onPrimaryContainer else scheme.onSurface
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(
+                selected = selected,
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.RadioButton,
+                onClick = onClick
+            ),
+        shape = RoundedCornerShape(12.dp),
+        color = optionColor
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.spaceM, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = contentColor
+                )
+                if (description.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Rounded.Check,
+                    contentDescription = null,
+                    tint = scheme.primary,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
     }
 }

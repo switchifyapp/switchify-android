@@ -1,6 +1,5 @@
 package com.enaboapps.switchify.screens.pc.remote
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +32,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.enaboapps.switchify.activities.ui.theme.EyebrowTextStyle
+import com.enaboapps.switchify.components.GroupPanel
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.components.ActionButton
 import com.enaboapps.switchify.components.ActionButtonType
@@ -81,18 +81,20 @@ fun PcActionPicker(
         )
         groups.forEach { group ->
             Text(
-                text = group.category,
-                style = MaterialTheme.typography.labelLarge,
+                text = group.category.uppercase(),
+                style = EyebrowTextStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
-                    .padding(top = Dimens.spaceXs)
+                    .padding(start = Dimens.spaceM, top = Dimens.spaceS)
                     .semantics { heading() }
             )
-            group.options.forEach { option ->
-                OptionRow(option) {
-                    if (!choosing) {
-                        choosing = true
-                        onSelect(option.id)
+            GroupPanel {
+                group.options.forEach { option ->
+                    OptionRow(option) {
+                        if (!choosing) {
+                            choosing = true
+                            onSelect(option.id)
+                        }
                     }
                 }
             }
@@ -119,31 +121,23 @@ private fun OptionRow(option: PcActionOption, onClick: () -> Unit) {
     val assign = stringResource(R.string.pc_picker_assign)
     val unavailable = option.explanation?.let { stringResource(R.string.pc_picker_unavailable_hint, it) }
     val spoken = listOfNotNull(option.name, unavailable).joinToString(", ")
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 60.dp)
+            .clickable(onClickLabel = assign, role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) { contentDescription = spoken }
+            .padding(horizontal = Dimens.spaceM, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClickLabel = assign, role = Role.Button, onClick = onClick)
-                .semantics(mergeDescendants = true) { contentDescription = spoken }
-                .padding(Dimens.spaceM),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(text = option.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clearAndSetSemantics {})
-            option.explanation?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.clearAndSetSemantics {}
-                )
-            }
+        Text(text = option.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.clearAndSetSemantics {})
+        option.explanation?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.clearAndSetSemantics {}
+            )
         }
     }
 }

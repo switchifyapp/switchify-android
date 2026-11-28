@@ -58,6 +58,8 @@ A line rotates round the screen like a windscreen wiper. Press to lock the angle
 
 **Settings → Scanning → App-specific scanning** gives an app its own technique. Apps without a rule use your default.
 
+Choose **Add app**, pick the app, then choose Item Scan, Point Scan or Radar. The app then appears in the list with its technique. To change it, choose the app again; to go back to your default technique, choose **Use default**.
+
 ## Scanning modes
 
 ### Auto
