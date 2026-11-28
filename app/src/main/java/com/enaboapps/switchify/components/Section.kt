@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.Settings
@@ -12,14 +11,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.enaboapps.switchify.activities.ui.theme.SwitchifyTheme
 import com.enaboapps.switchify.theme.Dimens
-
-// Sections use a tighter corner than the theme's large (48.dp) shape.
-private val SectionShape = RoundedCornerShape(24.dp)
 
 @Composable
 fun Section(
@@ -35,15 +34,25 @@ fun Section(
             text = stringResource(titleResId).uppercase(),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(
-                horizontal = Dimens.spaceM,
-                vertical = Dimens.spaceXs
-            )
+            modifier = Modifier
+                .padding(horizontal = Dimens.spaceM, vertical = Dimens.spaceXs)
+                .semantics { heading() }
         )
-        Panel(modifier = Modifier.fillMaxWidth(), shape = SectionShape) {
-            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                content()
-            }
+        GroupPanel {
+            content()
+        }
+    }
+}
+
+@Composable
+fun GroupPanel(
+    modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.medium,
+    content: @Composable () -> Unit
+) {
+    Panel(modifier = modifier.fillMaxWidth(), shape = shape) {
+        DividedColumn {
+            content()
         }
     }
 }
@@ -62,7 +71,7 @@ private fun SectionPreview() {
                     vertical = Dimens.spaceXs
                 )
             )
-            Panel(modifier = Modifier.fillMaxWidth(), shape = SectionShape) {
+            Panel(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
                 Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                     PanelListRow(
                         onClick = {},

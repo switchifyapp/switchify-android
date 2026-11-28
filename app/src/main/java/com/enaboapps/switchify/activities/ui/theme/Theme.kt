@@ -1,5 +1,6 @@
 package com.enaboapps.switchify.activities.ui.theme
 
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -8,87 +9,75 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
-// Primary Colors - Improved for accessibility
-private val Primary = Color(0xFFD32F2F)  // Slightly darker red for better contrast
-private val PrimaryContainer = Color(0xFFFFDAD6)  // Light container for dark text
-private val OnPrimaryContainer = Color(0xFF410002)  // Dark text for light container
-
-// Secondary Colors - Improved for accessibility
-private val Secondary = Color(0xFF0B57D0)  // Darker blue for better contrast
-private val SecondaryContainer = Color(0xFFD8E2FF)  // Light container for dark text
-private val OnSecondaryContainer = Color(0xFF001A41)  // Dark text for light container
-
-// Light Theme Colors
-private val LightBackground = Color(0xFFFFFBFF)
-private val LightSurface = Color(0xFFFFFBFF)
-private val LightSurfaceVariant = Color(0xFFE7E0EC)
-private val LightOnBackground = Color(0xFF1C1B1F)
-private val LightOnSurface = Color(0xFF1C1B1F)
-private val LightOnSurfaceVariant = Color(0xFF49454F)
-
-// Dark Theme Colors
-private val DarkBackground = Color(0xFF1C1B1F)
-private val DarkSurface = Color(0xFF1C1B1F)
-private val DarkSurfaceVariant = Color(0xFF49454F)
-private val DarkOnBackground = Color(0xFFE6E1E5)
-private val DarkOnSurface = Color(0xFFE6E1E5)
-private val DarkOnSurfaceVariant = Color(0xFFCAC4D0)
-
-// Error colors
-private val ErrorLight = Color(0xFFBA1A1A)
-private val ErrorDark = Color(0xFFFFB4AB)
-private val OnErrorLight = Color(0xFFFFFFFF)
-private val OnErrorDark = Color(0xFF690005)
-
-private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFFFFB4AB),  // Lighter in dark theme for contrast
-    onPrimary = Color(0xFF690005),
-    primaryContainer = Color(0xFF93000A),
-    onPrimaryContainer = Color(0xFFFFDAD6),
-
-    secondary = Color(0xFFADC6FF),  // Lighter in dark theme for contrast
-    onSecondary = Color(0xFF002E69),
-    secondaryContainer = Color(0xFF0B57D0).copy(alpha = 0.7f),
-    onSecondaryContainer = Color(0xFFD8E2FF),
-
-    background = DarkBackground,
-    onBackground = DarkOnBackground,
-    surface = DarkSurface,
-    onSurface = DarkOnSurface,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = DarkOnSurfaceVariant,
-
-    error = ErrorDark,
-    onError = OnErrorDark,
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6)
-)
+private val LightSurface = Color(0xFFFFFFFF)
+private val DarkSurface = Color(0xFF1C1C1A)
 
 private val LightColorScheme = lightColorScheme(
-    primary = Primary,
+    primary = Color(0xFFC62828),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = PrimaryContainer,
-    onPrimaryContainer = OnPrimaryContainer,
-
-    secondary = Secondary,
+    primaryContainer = Color(0xFFFBE9E7),
+    onPrimaryContainer = Color(0xFF5F1412),
+    secondary = Color(0xFF2F5D9E),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = SecondaryContainer,
-    onSecondaryContainer = OnSecondaryContainer,
-
-    background = LightBackground,
-    onBackground = LightOnBackground,
+    secondaryContainer = Color(0xFFDCE6F5),
+    onSecondaryContainer = Color(0xFF0F2747),
+    tertiary = Color(0xFF2E6B4F),
+    onTertiary = Color(0xFFFFFFFF),
+    background = Color(0xFFF4F3F0),
+    onBackground = Color(0xFF1A1A1A),
     surface = LightSurface,
-    onSurface = LightOnSurface,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = LightOnSurfaceVariant,
+    onSurface = Color(0xFF1A1A1A),
+    surfaceVariant = Color(0xFFECEAE5),
+    onSurfaceVariant = Color(0xFF5C5A55),
+    surfaceTint = LightSurface,
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFAF9F7),
+    surfaceContainer = Color(0xFFF4F3F0),
+    surfaceContainerHigh = Color(0xFFECEAE5),
+    surfaceContainerHighest = Color(0xFFE5E3DD),
+    outline = Color(0xFF8A877F),
+    outlineVariant = Color(0xFFE4E2DC),
+    error = Color(0xFFB3261E),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFCE8E6),
+    onErrorContainer = Color(0xFF5F1412)
+)
 
-    error = ErrorLight,
-    onError = OnErrorLight,
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF410002)
+private val DarkColorScheme = darkColorScheme(
+    primary = Color(0xFFFF8A80),
+    onPrimary = Color(0xFF3B0906),
+    primaryContainer = Color(0xFF4A1512),
+    onPrimaryContainer = Color(0xFFFFDAD6),
+    secondary = Color(0xFFA8C4F0),
+    onSecondary = Color(0xFF0F2747),
+    secondaryContainer = Color(0xFF22344F),
+    onSecondaryContainer = Color(0xFFDCE6F5),
+    tertiary = Color(0xFF8FD3B0),
+    onTertiary = Color(0xFF0B2E1E),
+    background = Color(0xFF111110),
+    onBackground = Color(0xFFEDEBE6),
+    surface = DarkSurface,
+    onSurface = Color(0xFFEDEBE6),
+    surfaceVariant = Color(0xFF2A2926),
+    onSurfaceVariant = Color(0xFFA9A69E),
+    surfaceTint = DarkSurface,
+    surfaceContainerLowest = Color(0xFF0C0C0B),
+    surfaceContainerLow = Color(0xFF181816),
+    surfaceContainer = Color(0xFF1C1C1A),
+    surfaceContainerHigh = Color(0xFF262523),
+    surfaceContainerHighest = Color(0xFF302F2C),
+    outline = Color(0xFF77746C),
+    outlineVariant = Color(0xFF2E2D2A),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF4A1512),
+    onErrorContainer = Color(0xFFFFDAD6)
 )
 
 /**
@@ -133,6 +122,14 @@ fun SwitchifyTheme(
         LightColorScheme
     }
     val semanticColors = if (darkTheme) DarkSemanticColors else LightSemanticColors
+
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+        }
+    }
 
     CompositionLocalProvider(LocalSwitchifySemanticColors provides semanticColors) {
         MaterialTheme(

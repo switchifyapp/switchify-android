@@ -4,11 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,21 +15,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.enaboapps.switchify.activities.ui.theme.SwitchifyTheme
 import com.enaboapps.switchify.theme.Dimens
 
 enum class AlertSeverity { ERROR, WARNING, INFO }
 
-private data class AlertColors(val container: Color, val onContainer: Color)
+private data class AlertColors(val accent: Color, val tile: Color, val title: Color)
 
 @Composable
 private fun colorsFor(severity: AlertSeverity): AlertColors {
     val scheme = MaterialTheme.colorScheme
     return when (severity) {
-        AlertSeverity.ERROR -> AlertColors(scheme.errorContainer, scheme.onErrorContainer)
-        AlertSeverity.WARNING -> AlertColors(scheme.secondaryContainer, scheme.onSecondaryContainer)
-        AlertSeverity.INFO -> AlertColors(scheme.surfaceVariant, scheme.onSurfaceVariant)
+        AlertSeverity.ERROR -> AlertColors(scheme.error, scheme.errorContainer, scheme.error)
+        AlertSeverity.WARNING -> AlertColors(
+            SwitchifyTheme.semanticColors.warning,
+            scheme.surfaceContainerHigh,
+            scheme.onSurface
+        )
+        AlertSeverity.INFO -> AlertColors(scheme.onSurfaceVariant, scheme.surfaceContainerHigh, scheme.onSurface)
     }
 }
 
@@ -51,28 +52,26 @@ fun InlineAlertCard(
     Panel(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
-        containerColor = colors.container,
         onClick = onClick
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(Dimens.spaceM),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS),
+                .heightIn(min = 60.dp)
+                .padding(horizontal = Dimens.spaceM, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spaceM),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
+            PreferenceRowLeadingIcon(
                 imageVector = leadingIcon,
-                contentDescription = null,
-                tint = colors.onContainer,
-                modifier = Modifier.size(24.dp)
+                containerColor = colors.tile,
+                iconTint = colors.accent
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(titleResId),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.onContainer
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.title
                 )
                 Text(
                     text = if (descriptionArgs != null) {
@@ -81,15 +80,10 @@ fun InlineAlertCard(
                         stringResource(descriptionResId)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = colors.onContainer.copy(alpha = 0.85f)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = null,
-                tint = colors.onContainer.copy(alpha = 0.7f),
-                modifier = Modifier.size(20.dp)
-            )
+            DefaultChevron()
         }
     }
 }
