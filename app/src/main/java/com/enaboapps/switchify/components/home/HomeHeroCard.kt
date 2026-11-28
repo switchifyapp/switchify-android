@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
@@ -34,6 +33,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.enaboapps.switchify.R
+import com.enaboapps.switchify.activities.ui.theme.SwitchifyTheme
 import com.enaboapps.switchify.components.springPressScale
 import com.enaboapps.switchify.theme.Dimens
 
@@ -48,23 +48,9 @@ fun HomeHeroCard(
     shape: Shape = MaterialTheme.shapes.large
 ) {
     val scheme = MaterialTheme.colorScheme
-    val baseTopColor = scheme.surfaceColorAtElevation(3.dp)
-    val baseBottomColor = scheme.surfaceColorAtElevation(1.dp)
-    val errorTint = scheme.errorContainer.copy(alpha = 0.18f)
-
-    val animatedTop by animateColorAsState(
-        targetValue = if (isAccessibilityServiceEnabled) baseTopColor else errorTint.compositeOver(baseTopColor),
-        animationSpec = tween(280),
-        label = "heroTop"
-    )
-    val animatedBottom by animateColorAsState(
-        targetValue = baseBottomColor,
-        animationSpec = tween(280),
-        label = "heroBottom"
-    )
 
     val pipColor by animateColorAsState(
-        targetValue = if (isAccessibilityServiceEnabled) scheme.secondary else scheme.error,
+        targetValue = if (isAccessibilityServiceEnabled) SwitchifyTheme.semanticColors.success else scheme.error,
         animationSpec = tween(280),
         label = "heroPip"
     )
@@ -91,11 +77,7 @@ fun HomeHeroCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(animatedTop, animatedBottom)
-                    )
-                )
+                .background(scheme.surfaceColorAtElevation(1.dp))
                 .padding(horizontal = Dimens.spaceL, vertical = 28.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
@@ -185,13 +167,4 @@ internal fun resolveHomeHeroStatus(
     } else {
         HomeHeroStatus.ActiveNeedsAttention(activeProfileName)
     }
-}
-
-private fun Color.compositeOver(background: Color): Color {
-    val a = alpha + background.alpha * (1f - alpha)
-    if (a == 0f) return Color.Transparent
-    val r = (red * alpha + background.red * background.alpha * (1f - alpha)) / a
-    val g = (green * alpha + background.green * background.alpha * (1f - alpha)) / a
-    val b = (blue * alpha + background.blue * background.alpha * (1f - alpha)) / a
-    return Color(r, g, b, a)
 }

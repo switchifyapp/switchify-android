@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
@@ -55,7 +56,7 @@ fun PreferenceRowScaffold(
     }
     val rowModifier = modifier
         .fillMaxWidth()
-        .heightIn(min = 56.dp)
+        .heightIn(min = 60.dp)
         .background(backgroundColor)
         .let {
             if (rowSemantics != null) {
@@ -76,7 +77,7 @@ fun PreferenceRowScaffold(
                 it
             }
         }
-        .padding(Dimens.spaceM)
+        .padding(horizontal = Dimens.spaceM, vertical = 14.dp)
 
     if (belowContent == null) {
         Row(
@@ -146,29 +147,31 @@ fun PreferenceRowLeadingIcon(
     iconModifier: Modifier = Modifier,
     imageVector: ImageVector? = null,
     painter: Painter? = null,
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    iconTint: Color = MaterialTheme.colorScheme.onSurface
 ) {
-    val scheme = MaterialTheme.colorScheme
+    val iconSize = 20.dp
     Box(
         modifier = modifier
-            .size(40.dp)
-            .clip(CircleShape)
-            .background(scheme.primary.copy(alpha = 0.12f)),
+            .size(36.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(containerColor),
         contentAlignment = Alignment.Center
     ) {
         if (imageVector != null) {
             Icon(
                 imageVector = imageVector,
                 contentDescription = contentDescription,
-                tint = scheme.primary,
-                modifier = iconModifier.size(22.dp)
+                tint = iconTint,
+                modifier = iconModifier.size(iconSize)
             )
         } else if (painter != null) {
             Icon(
                 painter = painter,
                 contentDescription = contentDescription,
-                tint = scheme.primary,
-                modifier = iconModifier.size(22.dp)
+                tint = iconTint,
+                modifier = iconModifier.size(iconSize)
             )
         }
     }

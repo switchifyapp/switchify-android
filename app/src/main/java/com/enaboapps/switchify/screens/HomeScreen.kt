@@ -42,7 +42,7 @@ import com.enaboapps.switchify.components.AlertSeverity
 import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.InAppUpdateBar
 import com.enaboapps.switchify.components.InlineAlertCard
-import com.enaboapps.switchify.components.Panel
+import com.enaboapps.switchify.components.GroupPanel
 import com.enaboapps.switchify.components.ScrollableView
 import com.enaboapps.switchify.components.home.HomeHeroCard
 import com.enaboapps.switchify.components.PanelListRow
@@ -151,93 +151,91 @@ fun HomeScreen(navController: NavController, serviceUtils: ServiceUtils = Servic
                 visible = isReady,
                 enter = fadeIn(animationSpec = tween(300, delayMillis = 50))
             ) {
-                Panel(modifier = Modifier.fillMaxWidth()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                        HomeHeroCard(
-                            isAccessibilityServiceEnabled = isAccessibilityServiceEnabled,
-                            activeProfileName = activeProfileName,
-                            isConfigValid = isSwitchConfigValid,
+                GroupPanel(modifier = Modifier.fillMaxWidth()) {
+                    HomeHeroCard(
+                        isAccessibilityServiceEnabled = isAccessibilityServiceEnabled,
+                        activeProfileName = activeProfileName,
+                        isConfigValid = isSwitchConfigValid,
+                        shape = RectangleShape,
+                        onEnableService = {
+                            navController.navigate(NavigationRoute.EnableAccessibilityService.name)
+                        },
+                        onOpenProfiles = {
+                            navController.navigate(NavigationRoute.SwitchProfiles.name)
+                        }
+                    )
+                    HomeToggleRow(
+                        onSettingsClick = { navController.navigate(NavigationRoute.Settings.name) }
+                    )
+                    AnimatedVisibility(
+                        visible = !isSwitchConfigValid,
+                        enter = fadeIn(tween(220)) + expandVertically(tween(220)),
+                        exit = fadeOut(tween(220)) + shrinkVertically(tween(220))
+                    ) {
+                        InlineAlertCard(
+                            severity = AlertSeverity.ERROR,
+                            titleResId = R.string.switch_config_banner_title,
+                            descriptionResId = R.string.switch_config_banner_description,
+                            leadingIcon = Icons.Rounded.Warning,
                             shape = RectangleShape,
-                            onEnableService = {
-                                navController.navigate(NavigationRoute.EnableAccessibilityService.name)
+                            onClick = { navController.navigate(NavigationRoute.Switches.name) }
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = !isPro,
+                        enter = fadeIn(tween(220)) + expandVertically(tween(220)),
+                        exit = fadeOut(tween(220)) + shrinkVertically(tween(220))
+                    ) {
+                        ProUpgradeCard(
+                            isReminder = showProReminder,
+                            shape = RectangleShape,
+                            onLearnMore = { navController.navigate(NavigationRoute.Paywall.name) },
+                            onDismiss = {
+                                proReminderManager.onDismiss()
+                                showProReminder = false
                             },
-                            onOpenProfiles = {
-                                navController.navigate(NavigationRoute.SwitchProfiles.name)
+                            onRemindLater = {
+                                proReminderManager.onRemindLater()
+                                showProReminder = false
                             }
                         )
-                        HomeToggleRow(
-                            onSettingsClick = { navController.navigate(NavigationRoute.Settings.name) }
-                        )
-                        AnimatedVisibility(
-                            visible = !isSwitchConfigValid,
-                            enter = fadeIn(tween(220)) + expandVertically(tween(220)),
-                            exit = fadeOut(tween(220)) + shrinkVertically(tween(220))
-                        ) {
-                            InlineAlertCard(
-                                severity = AlertSeverity.ERROR,
-                                titleResId = R.string.switch_config_banner_title,
-                                descriptionResId = R.string.switch_config_banner_description,
-                                leadingIcon = Icons.Rounded.Warning,
-                                shape = RectangleShape,
-                                onClick = { navController.navigate(NavigationRoute.Switches.name) }
-                            )
-                        }
+                    }
 
-                        AnimatedVisibility(
-                            visible = !isPro,
-                            enter = fadeIn(tween(220)) + expandVertically(tween(220)),
-                            exit = fadeOut(tween(220)) + shrinkVertically(tween(220))
-                        ) {
-                            ProUpgradeCard(
-                                isReminder = showProReminder,
-                                shape = RectangleShape,
-                                onLearnMore = { navController.navigate(NavigationRoute.Paywall.name) },
-                                onDismiss = {
-                                    proReminderManager.onDismiss()
-                                    showProReminder = false
-                                },
-                                onRemindLater = {
-                                    proReminderManager.onRemindLater()
-                                    showProReminder = false
-                                }
-                            )
-                        }
+                    PanelListRow(
+                        titleResId = R.string.home_pc_control_title,
+                        summaryResId = R.string.home_pc_control_summary,
+                        leadingIcon = Icons.Rounded.Computer,
+                        onClick = { navController.navigate(NavigationRoute.PcControl.name) { launchSingleTop = true } }
+                    )
 
+                    PanelListRow(
+                        titleResId = R.string.home_feedback_title,
+                        summaryResId = R.string.home_feedback_summary,
+                        leadingIcon = Icons.Rounded.Feedback,
+                        onClick = { navController.navigate(NavigationRoute.UserFeedback.name) }
+                    )
+
+                    AnimatedVisibility(
+                        visible = showCameraAlert,
+                        enter = fadeIn(tween(220)) + expandVertically(tween(220)),
+                        exit = fadeOut(tween(220)) + shrinkVertically(tween(220))
+                    ) {
                         PanelListRow(
-                            titleResId = R.string.home_pc_control_title,
-                            summaryResId = R.string.home_pc_control_summary,
-                            leadingIcon = Icons.Rounded.Computer,
-                            onClick = { navController.navigate(NavigationRoute.PcControl.name) { launchSingleTop = true } }
+                            titleResId = R.string.home_camera_permission_title,
+                            summaryResId = R.string.home_camera_permission_summary,
+                            leadingIcon = Icons.Rounded.CameraAlt,
+                            onClick = { navController.navigate(NavigationRoute.CameraSettings.name) }
                         )
+                    }
 
+                    if (BuildConfig.DEBUG) {
                         PanelListRow(
-                            titleResId = R.string.home_feedback_title,
-                            summaryResId = R.string.home_feedback_summary,
-                            leadingIcon = Icons.Rounded.Feedback,
-                            onClick = { navController.navigate(NavigationRoute.UserFeedback.name) }
+                            titleResId = R.string.screen_title_debug,
+                            summaryResId = R.string.screen_summary_debug,
+                            leadingIcon = Icons.Rounded.BugReport,
+                            onClick = { navController.navigate(NavigationRoute.Debug.name) }
                         )
-
-                        AnimatedVisibility(
-                            visible = showCameraAlert,
-                            enter = fadeIn(tween(220)) + expandVertically(tween(220)),
-                            exit = fadeOut(tween(220)) + shrinkVertically(tween(220))
-                        ) {
-                            PanelListRow(
-                                titleResId = R.string.home_camera_permission_title,
-                                summaryResId = R.string.home_camera_permission_summary,
-                                leadingIcon = Icons.Rounded.CameraAlt,
-                                onClick = { navController.navigate(NavigationRoute.CameraSettings.name) }
-                            )
-                        }
-
-                        if (BuildConfig.DEBUG) {
-                            PanelListRow(
-                                titleResId = R.string.screen_title_debug,
-                                summaryResId = R.string.screen_summary_debug,
-                                leadingIcon = Icons.Rounded.BugReport,
-                                onClick = { navController.navigate(NavigationRoute.Debug.name) }
-                            )
-                        }
                     }
                 }
             }
