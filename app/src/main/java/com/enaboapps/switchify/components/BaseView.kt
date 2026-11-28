@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
  * @param padding The padding to apply around the content. Defaults to 16.dp.
  * @param showBackButton Whether to show the back button. If null, auto-detect based on nav stack.
  * @param onBackPressed Custom back button action. If null, uses default nav controller pop.
+ * @param navBarSearch Optional search field that expands across the top bar.
  * @param headerContent Optional content to display above the main content.
  * @param bottomBar Optional bar rendered below content (e.g., action row).
  * @param scrollState Optional scroll state for the scrolling content, for screens that control scrolling.
@@ -45,6 +46,7 @@ fun BaseView(
     padding: Dp = 16.dp,
     showBackButton: Boolean? = null,
     onBackPressed: (() -> Unit)? = null,
+    navBarSearch: NavBarSearch? = null,
     headerContent: @Composable (() -> Unit)? = null,
     bottomBar: @Composable (() -> Unit)? = null,
     scrollState: ScrollState? = null,
@@ -60,7 +62,8 @@ fun BaseView(
                 actions = navBarActions,
                 trailingContent = navBarTrailingContent,
                 showBackButton = showBackButton,
-                onBackPressed = onBackPressed
+                onBackPressed = onBackPressed,
+                search = navBarSearch
             )
         },
         floatingActionButton = floatingActionButton

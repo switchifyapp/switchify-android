@@ -15,7 +15,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import com.enaboapps.switchify.nav.NavigationRoute
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 
@@ -35,7 +34,7 @@ object SettingsSearchHighlight {
 
     fun clearUnless(route: String?) {
         val target = pending ?: return
-        if (route != target.route && route != NavigationRoute.SettingsSearch.name) pending = null
+        if (route != target.route) pending = null
     }
 
     fun initialTab(route: String, default: Int): Int =

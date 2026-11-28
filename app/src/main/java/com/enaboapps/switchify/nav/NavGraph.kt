@@ -43,7 +43,6 @@ import com.enaboapps.switchify.screens.settings.scanning.ManualScanSettingsScree
 import com.enaboapps.switchify.screens.settings.scanning.ScanColorSelectionScreen
 import com.enaboapps.switchify.screens.settings.scanning.ScanSpeedsScreen
 import com.enaboapps.switchify.screens.settings.search.SettingsSearchHighlight
-import com.enaboapps.switchify.screens.settings.search.SettingsSearchScreen
 import com.enaboapps.switchify.screens.settings.switches.AddEditCameraSwitchScreen
 import com.enaboapps.switchify.screens.settings.switches.AddEditExternalSwitchScreen
 import com.enaboapps.switchify.screens.settings.switches.CameraSwitchesScreen
@@ -122,9 +121,6 @@ fun NavGraph(navController: NavHostController) {
         }
         composable(NavigationRoute.Settings.name) {
             SettingsScreen(navController)
-        }
-        composable(NavigationRoute.SettingsSearch.name) {
-            SettingsSearchScreen(navController)
         }
         composable(NavigationRoute.SwitchHold.name) {
             SwitchHoldScreen(navController)
