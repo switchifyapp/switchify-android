@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -196,7 +196,7 @@ internal fun SwitchProfileIndicator(
     }
 
     if (showDiscardDialog) {
-        AlertDialog(
+        SwitchifyAlertDialog(
             onDismissRequest = { showDiscardDialog = false },
             title = { Text(stringResource(R.string.switch_profile_discard_title)) },
             text = { Text(stringResource(R.string.switch_profile_discard_message)) },

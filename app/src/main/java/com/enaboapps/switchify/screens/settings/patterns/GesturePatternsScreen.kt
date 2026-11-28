@@ -361,7 +361,7 @@ private fun EditPatternNameDialog(
 
                     Spacer(modifier = Modifier.width(8.dp))
 
-                    Button(onClick = onSave) {
+                    Button(onClick = onSave, shape = MaterialTheme.shapes.small) {
                         Text(stringResource(R.string.save))
                     }
                 }
@@ -413,7 +413,7 @@ private fun DeleteConfirmationDialog(
 
                     Spacer(modifier = Modifier.width(8.dp))
 
-                    Button(onClick = onConfirm) {
+                    Button(onClick = onConfirm, shape = MaterialTheme.shapes.small) {
                         Text(stringResource(R.string.delete))
                     }
                 }

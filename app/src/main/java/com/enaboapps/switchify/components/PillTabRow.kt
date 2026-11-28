@@ -48,13 +48,13 @@ data class PillTab(
 )
 
 private val TrackHeight = 48.dp
-private val TrackShape = RoundedCornerShape(24.dp)
+private val TrackShape = RoundedCornerShape(14.dp)
 private val IndicatorPadding = 4.dp
-private val IndicatorShape = RoundedCornerShape(20.dp)
+private val IndicatorShape = RoundedCornerShape(10.dp)
 
 /**
- * Sliding pill tab switcher shared across the app. A primaryContainer indicator
- * springs between equal-width tabs on a borderless surfaceContainerHigh track,
+ * Sliding tab switcher shared across the app. A high-contrast onSurface indicator
+ * glides between equal-width tabs on a borderless surfaceContainerHigh track,
  * matching the PC control surface switcher.
  */
 @Composable
@@ -80,8 +80,8 @@ fun PillTabRow(
             val indicatorOffset by animateDpAsState(
                 targetValue = tabWidth * selectedIndex.coerceIn(0, tabs.lastIndex),
                 animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioLowBouncy,
-                    stiffness = Spring.StiffnessMediumLow
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMedium
                 ),
                 label = "pillTabIndicatorOffset"
             )
@@ -93,7 +93,7 @@ fun PillTabRow(
                     .fillMaxHeight()
                     .padding(IndicatorPadding)
                     .background(
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        color = MaterialTheme.colorScheme.onSurface,
                         shape = IndicatorShape
                     )
             )
@@ -107,7 +107,7 @@ fun PillTabRow(
                     val selected = index == selectedIndex
                     val contentColor = when {
                         !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
-                        selected -> MaterialTheme.colorScheme.onPrimaryContainer
+                        selected -> MaterialTheme.colorScheme.surface
                         else -> MaterialTheme.colorScheme.onSurface
                     }
                     Row(

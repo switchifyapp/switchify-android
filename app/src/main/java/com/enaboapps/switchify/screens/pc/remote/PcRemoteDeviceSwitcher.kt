@@ -13,7 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.SettingsRemote
-import androidx.compose.material3.AlertDialog
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -126,7 +126,7 @@ private fun SwitcherDialog(
 ) {
     var saved by remember { mutableStateOf<List<PcSavedPc>?>(null) }
     LaunchedEffect(Unit) { saved = loadSaved() }
-    AlertDialog(
+    SwitchifyAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.pc_switcher_label)) },
         text = {

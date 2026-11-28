@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.ReorderMode
@@ -277,7 +278,7 @@ fun PaletteDialog(
         items.filter { it.sourceMenuId == selectedFilter }
     }
 
-    AlertDialog(
+    SwitchifyAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.add_menu_items_title)) },
         text = {
@@ -425,6 +426,7 @@ fun PaletteItemRow(
                 )
             } else {
                 Button(
+                    shape = MaterialTheme.shapes.small,
                     onClick = onAddClick,
                     modifier = Modifier.padding(start = 8.dp)
                 ) {

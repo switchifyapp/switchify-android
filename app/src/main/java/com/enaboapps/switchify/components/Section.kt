@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.enaboapps.switchify.activities.ui.theme.EyebrowTextStyle
 import com.enaboapps.switchify.activities.ui.theme.SwitchifyTheme
 import com.enaboapps.switchify.theme.Dimens
 
@@ -32,7 +33,7 @@ fun Section(
     ) {
         Text(
             text = stringResource(titleResId).uppercase(),
-            style = MaterialTheme.typography.labelLarge,
+            style = EyebrowTextStyle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .padding(horizontal = Dimens.spaceM, vertical = Dimens.spaceXs)
@@ -64,7 +65,7 @@ private fun SectionPreview() {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = "GENERAL",
-                style = MaterialTheme.typography.labelLarge,
+                style = EyebrowTextStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(
                     horizontal = Dimens.spaceM,
