@@ -1,6 +1,7 @@
 package com.enaboapps.switchify.screens.settings.switches.actions
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,10 +27,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.enaboapps.switchify.R
+import com.enaboapps.switchify.activities.ui.theme.EyebrowTextStyle
+import com.enaboapps.switchify.components.DefaultChevron
 import com.enaboapps.switchify.components.Panel
 import com.enaboapps.switchify.screens.settings.switches.SwitchProfileRoutes
 import com.enaboapps.switchify.switches.SwitchAction
@@ -98,7 +100,7 @@ fun SwitchActionField(
         }
     ) {
         BoxWithConstraints {
-            val compact = maxWidth < 360.dp
+            val compact = maxWidth < 360.dp && (reorderControls != null || onDelete != null)
             if (compact) {
                 Column(
                     modifier = Modifier
@@ -161,11 +163,9 @@ fun SwitchActionField(
                         }
                     }
 
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                        modifier = Modifier.padding(start = Dimens.spaceM)
-                    )
+                    Box(modifier = Modifier.padding(start = Dimens.spaceM)) {
+                        DefaultChevron()
+                    }
                 }
             }
         }
@@ -183,18 +183,18 @@ private fun SwitchActionText(
     ) {
         Text(
             text = title.uppercase(),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium
+            style = EyebrowTextStyle,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(Dimens.spaceXs))
         Text(
             text = switchAction.getDisplayName(androidx.compose.ui.platform.LocalContext.current),
-            style = MaterialTheme.typography.bodySmall
+            style = MaterialTheme.typography.titleMedium
         )
-        Spacer(modifier = Modifier.height(Dimens.spaceXs))
         Text(
             text = switchAction.getActionDescription(),
-            style = MaterialTheme.typography.bodySmall
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
