@@ -38,7 +38,7 @@ Point scan picks an exact spot with moving lines. Two modes:
 **Line speed** has five presets, from very slow to very fast. **Grid scan speed** (0.1 to 5 seconds) applies while you are choosing a block. Both are auto scan settings.
 
 <div class="screenshots">
-<figure><img src="/screenshots/point-scan.webp" alt="Android Settings with an orange vertical line and an orange horizontal line crossing over the Sound and vibration row, drawn by point scan" loading="lazy"><figcaption>Point scan: where the two lines cross is your point.</figcaption></figure>
+<figure><img src="/screenshots/point-scan.webp" alt="Two orange point scan lines crossing near the Google row in Android Settings" loading="lazy"><figcaption>Point scan: where the two lines cross is your point.</figcaption></figure>
 </div>
 
 ### Radar
@@ -46,7 +46,7 @@ Point scan picks an exact spot with moving lines. Two modes:
 A line rotates round the screen like a windscreen wiper. Press to lock the angle. A circle then travels out along that line; press again to drop the point there. It reaches awkward corners and overlaid menus that item scan cannot.
 
 <div class="screenshots">
-<figure><img src="/screenshots/radar.webp" alt="Android Settings with a blue radar line angled across the top-left corner and an orange circle travelling along it" loading="lazy"><figcaption>Radar: the circle travels along the locked line.</figcaption></figure>
+<figure><img src="/screenshots/radar.webp" alt="Android Settings with a blue radar line angled across the top-right corner and an orange circle on the line" loading="lazy"><figcaption>Radar: the circle travels along the locked line.</figcaption></figure>
 </div>
 
 - **Radar only** sweeps the whole screen. **Grid + radar** picks a grid block first, then sweeps inside it.
