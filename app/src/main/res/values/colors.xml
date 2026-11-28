@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="red_500">#F44336</color>
-
     <!-- Finger icon colors for light theme -->
     <color name="icon_finger_dot">#FFFFFFFF</color>
     <color name="icon_finger_label">#FF000000</color>
@@ -12,19 +10,21 @@
         the on-screen gesture feedback shares the app's brand. Keep these
         in sync with LightColorScheme/DarkColorScheme in Theme.kt.
     -->
-    <color name="gesture_visual_primary">#FFD32F2F</color>
+    <color name="gesture_visual_primary">#FFC62828</color>
     <color name="gesture_visual_on_primary">#FFFFFFFF</color>
 
 
     <!-- Home screen PC widget colours. Mirror LightColorScheme in Theme.kt. -->
-    <color name="pc_widget_primary">#FFD32F2F</color>
-    <color name="pc_widget_surface">#FFFFFBFF</color>
-    <color name="pc_widget_item">#FFF3EDF7</color>
-    <color name="pc_widget_item_icon">#FFE7E0EC</color>
-    <color name="pc_widget_highlight">#FFFFDAD6</color>
-    <color name="pc_widget_on_highlight">#FF410002</color>
+    <color name="pc_widget_primary">#FFC62828</color>
+    <color name="pc_widget_surface">#FFFFFFFF</color>
+    <color name="pc_widget_item">#FFF4F3F0</color>
+    <color name="pc_widget_item_icon">#FFECEAE5</color>
+    <color name="pc_widget_highlight">#FFFBE9E7</color>
+    <color name="pc_widget_on_highlight">#FF5F1412</color>
     <color name="pc_widget_highlight_icon">#88FFFFFF</color>
-    <color name="pc_widget_on_surface">#FF1C1B1F</color>
-    <color name="pc_widget_on_surface_variant">#FF49454F</color>
-    <color name="pc_widget_ripple">#1F1C1B1F</color>
+    <color name="pc_widget_on_surface">#FF1A1A1A</color>
+    <color name="pc_widget_on_surface_variant">#FF5C5A55</color>
+    <color name="pc_widget_ripple">#1F1A1A1A</color>
+    <color name="status_bar">#FFF4F3F0</color>
+    <bool name="light_status_bar">true</bool>
 </resources>

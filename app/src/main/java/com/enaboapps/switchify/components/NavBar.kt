@@ -54,7 +54,7 @@ fun NavBar(
 ) {
     val canGoBack = showBackButton ?: (navController?.previousBackStackEntry != null)
     val scheme = MaterialTheme.colorScheme
-    val showLargeTitle = !canGoBack && titleContent == null
+    val showLargeTitle = showBackButton == null && !canGoBack && titleContent == null
 
     Surface(color = scheme.background, contentColor = scheme.onBackground) {
         Row(
@@ -100,7 +100,7 @@ fun NavBar(
                         MaterialTheme.typography.titleLarge
                     },
                     color = scheme.onBackground,
-                    maxLines = 1,
+                    maxLines = if (showLargeTitle) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .padding(vertical = if (showLargeTitle) Dimens.spaceXs else 0.dp)
