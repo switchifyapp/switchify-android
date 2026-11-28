@@ -6,6 +6,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,8 +18,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -72,7 +73,7 @@ fun <T> Picker(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = 60.dp)
             .background(triggerColor)
             .settingsSearchHighlight(titleResId)
             .clickable(
@@ -83,7 +84,7 @@ fun <T> Picker(
                 onClick = { expanded = true }
             )
             .alpha(if (enabled) 1f else 0.55f)
-            .padding(Dimens.spaceM),
+            .padding(horizontal = Dimens.spaceM, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(Dimens.spaceM),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -108,7 +109,7 @@ fun <T> Picker(
     }
 
     if (expanded) {
-        AlertDialog(
+        SwitchifyAlertDialog(
             onDismissRequest = { expanded = false },
             title = {
                 Text(
@@ -153,28 +154,40 @@ fun <T> Picker(
                             shape = RoundedCornerShape(12.dp),
                             color = optionColor
                         ) {
-                            Column(
+                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(Dimens.spaceM)
+                                    .padding(horizontal = Dimens.spaceM, vertical = 14.dp),
+                                horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = itemToString(item),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    color = contentColor
-                                )
-                                val description = itemDescription(item)
-                                if (description.isNotBlank()) {
-                                    Spacer(modifier = Modifier.height(4.dp))
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = description,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = if (selected) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        }
+                                        text = itemToString(item),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        color = contentColor
+                                    )
+                                    val description = itemDescription(item)
+                                    if (description.isNotBlank()) {
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = description,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = if (selected) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            }
+                                        )
+                                    }
+                                }
+                                if (selected) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(22.dp)
                                     )
                                 }
                             }

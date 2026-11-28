@@ -14,7 +14,7 @@ import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LinkOff
-import androidx.compose.material3.AlertDialog
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -213,7 +213,7 @@ fun PcConnectionScreen(navController: NavController, tabBar: @Composable () -> U
 
     val target = pcs.firstOrNull { it.desktopId == unpairTarget && it.saved != null }
     if (target != null) {
-        AlertDialog(
+        SwitchifyAlertDialog(
             onDismissRequest = { unpairTarget = null },
             title = { Text(stringResource(R.string.pc_unpair_dialog_title, target.desktop.displayName)) },
             text = { Text(stringResource(R.string.pc_unpair_dialog_message)) },
@@ -444,7 +444,7 @@ private fun PairingDialog(
     onCancel: () -> Unit
 ) {
     val spokenCode = stringResource(R.string.pc_pairing_code_description, verificationCode.toList().joinToString(" "))
-    AlertDialog(
+    SwitchifyAlertDialog(
         onDismissRequest = onCancel,
         properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.pc_pairing_title)) },

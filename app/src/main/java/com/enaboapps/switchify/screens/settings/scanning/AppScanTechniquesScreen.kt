@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -71,7 +71,7 @@ fun AppScanTechniquesScreen(navController: NavController) {
         editingApp = it
     })
     editingApp?.let { app ->
-        AlertDialog(onDismissRequest = { editingApp = null },
+        SwitchifyAlertDialog(onDismissRequest = { editingApp = null },
             title = { Text(AppLauncher(context).label(app)) },
             confirmButton = {},
             dismissButton = { TextButton(onClick = { editingApp = null }) { Text(stringResource(android.R.string.cancel)) } },

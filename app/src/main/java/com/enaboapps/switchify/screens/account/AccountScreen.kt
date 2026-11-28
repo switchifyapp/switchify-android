@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.AlertDialog
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -129,7 +129,7 @@ fun AccountScreen(navController: NavController) {
         )
 
         if (showDeleteAccountDialog.value) {
-            AlertDialog(
+            SwitchifyAlertDialog(
                 onDismissRequest = { showDeleteAccountDialog.value = false },
                 title = { Text(stringResource(R.string.dialog_title_delete_account)) },
                 text = { Text(stringResource(R.string.dialog_message_delete_account)) },
@@ -155,7 +155,7 @@ fun AccountScreen(navController: NavController) {
 
         // Sign Out Confirmation Dialog
         if (showSignOutDialog.value) {
-            AlertDialog(
+            SwitchifyAlertDialog(
                 onDismissRequest = { showSignOutDialog.value = false },
                 title = { Text(stringResource(R.string.dialog_title_sign_out)) },
                 text = { Text(stringResource(R.string.dialog_message_clear_preferences_sign_out)) },
@@ -184,7 +184,7 @@ fun AccountScreen(navController: NavController) {
 
         // Delete Account Preferences Dialog  
         if (showDeletePrefsDialog.value) {
-            AlertDialog(
+            SwitchifyAlertDialog(
                 onDismissRequest = { showDeletePrefsDialog.value = false },
                 title = { Text(stringResource(R.string.dialog_title_delete_account)) },
                 text = { Text(stringResource(R.string.dialog_message_clear_preferences_delete)) },

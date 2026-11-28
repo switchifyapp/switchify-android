@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.AlertDialog
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -436,7 +436,7 @@ private fun Confirmation(confirmation: PcLayoutConfirmation, onConfirm: () -> Un
             R.string.pc_layout_cancel
         )
     }
-    AlertDialog(
+    SwitchifyAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(titleRes)) },
         text = { Text(stringResource(bodyRes)) },

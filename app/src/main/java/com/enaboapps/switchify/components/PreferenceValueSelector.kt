@@ -1,5 +1,7 @@
 package com.enaboapps.switchify.components
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -15,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -90,7 +91,7 @@ fun PreferenceValueSelector(
             (min!!..max!!).toList()
         }
 
-        AlertDialog(
+        SwitchifyAlertDialog(
             onDismissRequest = { showDialog = false },
             title = { Text(text = stringResource(titleResId)) },
             text = {
@@ -113,6 +114,7 @@ fun PreferenceValueSelector(
                                     label = "valueOptionColor"
                                 )
                                 FilledTonalButton(
+                                    shape = MaterialTheme.shapes.small,
                                     onClick = {
                                         currentValue = i
                                         onValueChanged(i)
@@ -120,7 +122,9 @@ fun PreferenceValueSelector(
                                     },
                                     modifier = Modifier
                                         .weight(1f)
-                                        .padding(horizontal = 2.dp),
+                                        .padding(horizontal = 2.dp)
+                                        .heightIn(min = 48.dp),
+                                    border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
                                     colors = ButtonDefaults.filledTonalButtonColors(
                                         containerColor = containerColor,
                                         contentColor = if (selected)

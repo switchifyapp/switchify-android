@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material3.AlertDialog
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -211,7 +211,7 @@ fun AddEditExternalSwitchScreen(
             }
 
             if (showDeleteConfirmation.value) {
-                AlertDialog(
+                SwitchifyAlertDialog(
                     onDismissRequest = { showDeleteConfirmation.value = false },
                     title = { Text(stringResource(R.string.dialog_title_delete)) },
                     text = { Text(stringResource(R.string.dialog_message_delete)) },
@@ -387,7 +387,7 @@ private fun SwitchRenameDialog(
     onSave: (String) -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf(currentName) }
-    AlertDialog(
+    SwitchifyAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rename_switch_title)) },
         text = {

@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.enaboapps.switchify.activities.ui.theme.EyebrowTextStyle
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.activities.ui.theme.SwitchifyTheme
 import com.enaboapps.switchify.components.springPressScale
@@ -93,7 +94,7 @@ fun HomeHeroCard(
                     )
                     Text(
                         text = stringResource(R.string.home_hero_eyebrow),
-                        style = MaterialTheme.typography.labelLarge,
+                        style = EyebrowTextStyle,
                         color = scheme.onSurfaceVariant
                     )
                 }
@@ -121,7 +122,7 @@ fun HomeHeroCard(
                         )
                         if (!enabled) {
                             Box(modifier = Modifier.padding(top = Dimens.spaceM)) {
-                                Button(onClick = onEnableService) {
+                                Button(onClick = onEnableService, shape = MaterialTheme.shapes.small) {
                                     Text(stringResource(R.string.home_hero_action_open_settings))
                                 }
                             }

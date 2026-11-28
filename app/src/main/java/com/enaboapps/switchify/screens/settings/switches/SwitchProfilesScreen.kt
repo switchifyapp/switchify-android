@@ -14,7 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
@@ -177,7 +177,7 @@ fun SwitchProfilesScreen(navController: NavController) {
     }
 
     deleteTarget?.let { profile ->
-        AlertDialog(
+        SwitchifyAlertDialog(
             onDismissRequest = { deleteTarget = null },
             title = { Text(stringResource(R.string.switch_profile_delete_title)) },
             text = { Text(stringResource(R.string.switch_profile_delete_message)) },
@@ -359,7 +359,7 @@ private fun ProfileNameDialog(
         is ProfileDialog.Duplicate -> R.string.switch_profile_duplicate_title
         is ProfileDialog.Rename -> R.string.switch_profile_rename_title
     }
-    AlertDialog(
+    SwitchifyAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(title)) },
         text = {
@@ -394,7 +394,7 @@ private fun VerificationDialog(
             delay(250L)
         }
     }
-    AlertDialog(
+    SwitchifyAlertDialog(
         onDismissRequest = onCancel,
         title = { Text(stringResource(R.string.switch_profile_testing_title, verification.name)) },
         text = {

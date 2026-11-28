@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -187,7 +187,7 @@ private fun ModelStateContent(state: ModelDownloadUiState, viewModel: ModelDownl
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
+        SwitchifyAlertDialog(
             onDismissRequest = { showDeleteDialog = false },
             title = { Text(stringResource(R.string.ai_model_delete_model)) },
             text = { Text(stringResource(R.string.ai_model_delete_confirm)) },

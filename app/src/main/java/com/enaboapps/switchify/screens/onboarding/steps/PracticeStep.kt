@@ -39,7 +39,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.AlertDialog
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -465,7 +465,7 @@ private fun AccessibilityServiceAlert(
     onSkipPractice: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    SwitchifyAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -482,6 +482,7 @@ private fun AccessibilityServiceAlert(
         },
         confirmButton = {
             Button(
+                shape = MaterialTheme.shapes.small,
                 onClick = onEnableService
             ) {
                 Text(stringResource(R.string.onboarding_practice_enable_service))
@@ -492,6 +493,7 @@ private fun AccessibilityServiceAlert(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilledTonalButton(
+                    shape = MaterialTheme.shapes.small,
                     onClick = onSkipPractice,
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,

@@ -2,7 +2,6 @@ package com.enaboapps.switchify.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Help
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -69,7 +68,7 @@ private fun ExplanationButton(titleResId: Int, explanationResId: Int) {
     }
 
     if (showExplanationDialog) {
-        AlertDialog(
+        SwitchifyAlertDialog(
             onDismissRequest = { showExplanationDialog = false },
             title = { Text(stringResource(titleResId)) },
             text = { Text(stringResource(explanationResId)) },

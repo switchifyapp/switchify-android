@@ -1,6 +1,7 @@
 package com.enaboapps.switchify.components
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -93,7 +94,8 @@ fun ActionButton(
             Button(
                 onClick = onClick,
                 enabled = enabled,
-                modifier = buttonModifier,
+                modifier = buttonModifier.heightIn(min = 52.dp),
+                shape = MaterialTheme.shapes.small,
                 contentPadding = contentPadding
             ) {
                 if (leadingIcon != null) {
@@ -111,7 +113,8 @@ fun ActionButton(
             FilledTonalButton(
                 onClick = onClick,
                 enabled = enabled,
-                modifier = buttonModifier,
+                modifier = buttonModifier.heightIn(min = 52.dp),
+                shape = MaterialTheme.shapes.small,
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.primary
@@ -133,7 +136,8 @@ fun ActionButton(
             FilledTonalButton(
                 onClick = onClick,
                 enabled = enabled,
-                modifier = buttonModifier,
+                modifier = buttonModifier.heightIn(min = 52.dp),
+                shape = MaterialTheme.shapes.small,
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                     contentColor = MaterialTheme.colorScheme.onErrorContainer

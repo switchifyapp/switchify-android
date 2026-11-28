@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.components.ActionButton
 import com.enaboapps.switchify.components.ActionButtonType
@@ -215,7 +216,7 @@ fun StatsScreen(navController: NavController) {
     // Clear data confirmation dialog
     val clearDataSuccessMessage = stringResource(R.string.stats_clear_data_success)
     if (showClearDialog) {
-        AlertDialog(
+        SwitchifyAlertDialog(
             onDismissRequest = { showClearDialog = false },
             title = { Text(stringResource(R.string.stats_clear_data)) },
             text = { Text(stringResource(R.string.stats_clear_data_confirm)) },

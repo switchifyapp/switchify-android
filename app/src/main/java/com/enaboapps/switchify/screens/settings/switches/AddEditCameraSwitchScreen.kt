@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -199,7 +199,7 @@ private fun MainContent(
 
     // Delete confirmation dialog
     if (viewModel.showDeleteConfirmation.value) {
-        AlertDialog(
+        SwitchifyAlertDialog(
             onDismissRequest = { viewModel.showDeleteConfirmation.value = false },
             title = { Text(stringResource(R.string.dialog_title_delete)) },
             text = { Text(stringResource(R.string.dialog_message_delete)) },

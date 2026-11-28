@@ -1,6 +1,5 @@
 package com.enaboapps.switchify.components
 
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,10 +39,9 @@ fun PreferenceSwitch(
             toggleableState = ToggleableState(isChecked)
         },
         trailing = {
-            Switch(
+            SwitchifyToggle(
                 checked = isChecked,
                 enabled = enabled,
-                onCheckedChange = null
             )
         }
     )
