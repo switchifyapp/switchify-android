@@ -19,6 +19,8 @@ Install [Switchify from Google Play](https://play.google.com/store/apps/details?
 
 The first time Switchify opens it walks you through setup. You can go back a step at any time, and it remembers where you were if you leave.
 
+On a small screen or with large text, scroll down on the diagnostics and Pro steps to reach the choices.
+
 1. **Welcome.** Choose *I'm new* or *I have an account* to sign in and restore your settings.
 2. **Share diagnostic data.** Off unless you choose *Share diagnostic data*. See [Privacy](/privacy/).
 3. **What best describes you.** User, specialist, carer or family, or other.

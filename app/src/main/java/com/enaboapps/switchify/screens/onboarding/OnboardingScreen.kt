@@ -9,8 +9,13 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.LinearProgressIndicator
@@ -145,12 +150,15 @@ fun OnboardingScreen(navController: NavController) {
                         }
                     )
 
-                    OnboardingStep.TELEMETRY_CONSENT -> TelemetryConsentStep(
-                        onChoice = { accepted ->
-                            viewModel.setTelemetryConsent(accepted)
-                            viewModel.nextStep()
-                        }
-                    )
+                    OnboardingStep.TELEMETRY_CONSENT -> ScrollableOnboardingStep { modifier ->
+                        TelemetryConsentStep(
+                            modifier = modifier,
+                            onChoice = { accepted ->
+                                viewModel.setTelemetryConsent(accepted)
+                                viewModel.nextStep()
+                            }
+                        )
+                    }
 
                     OnboardingStep.USER_TYPE -> UserTypeStep(
                         onUserTypeSelected = { userType ->
@@ -182,12 +190,15 @@ fun OnboardingScreen(navController: NavController) {
                         onRefreshStatus = { viewModel.checkAccessibilityService() }
                     )
 
-                    OnboardingStep.PRO_BENEFITS -> ProBenefitsStep(
-                        onLearnMore = {
-                            navController.navigate(NavigationRoute.Paywall.name)
-                        },
-                        onContinue = { viewModel.nextStep() }
-                    )
+                    OnboardingStep.PRO_BENEFITS -> ScrollableOnboardingStep { modifier ->
+                        ProBenefitsStep(
+                            modifier = modifier,
+                            onLearnMore = {
+                                navController.navigate(NavigationRoute.Paywall.name)
+                            },
+                            onContinue = { viewModel.nextStep() }
+                        )
+                    }
 
                     OnboardingStep.PRACTICE -> PracticeStep(
                         onComplete = {
@@ -207,5 +218,17 @@ fun OnboardingScreen(navController: NavController) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ScrollableOnboardingStep(content: @Composable (Modifier) -> Unit) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        content(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+        )
     }
 }
