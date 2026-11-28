@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import com.enaboapps.switchify.components.GroupPanel
 import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -164,16 +165,18 @@ private fun MainContent(
                 .switchAssignableIds()
                 .map { CameraSwitchFacialGesture(it) }
 
-            Picker(
-                titleResId = R.string.section_title_facial_gesture,
-                selectedItem = viewModel.selectedGesture.value,
-                items = gestures,
-                onItemSelected = { gesture ->
-                    viewModel.setGesture(gesture)
-                },
-                itemToString = { it.getName() },
-                itemDescription = { it.getDescription() }
-            )
+            GroupPanel(modifier = Modifier.padding(horizontal = 20.dp)) {
+                Picker(
+                    titleResId = R.string.section_title_facial_gesture,
+                    selectedItem = viewModel.selectedGesture.value,
+                    items = gestures,
+                    onItemSelected = { gesture ->
+                        viewModel.setGesture(gesture)
+                    },
+                    itemToString = { it.getName() },
+                    itemDescription = { it.getDescription() }
+                )
+            }
         } else {
             Text(
                 text = "This switch is already set up with ${viewModel.selectedGesture.value?.getName()}",
