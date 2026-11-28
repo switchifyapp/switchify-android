@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import com.enaboapps.switchify.activities.ui.theme.SwitchifyTheme
 import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -160,8 +161,8 @@ internal fun SwitchProfileIndicator(
                 if (confirmBeforeLeaving) showDiscardDialog = true else openProfiles()
             },
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.14f),
-        contentColor = MaterialTheme.colorScheme.onPrimary
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
@@ -173,13 +174,13 @@ internal fun SwitchProfileIndicator(
                     .then(
                         if (profileContext.isActive) {
                             Modifier.background(
-                                MaterialTheme.colorScheme.onPrimary,
+                                SwitchifyTheme.semanticColors.success,
                                 CircleShape
                             )
                         } else {
                             Modifier.border(
                                 1.5.dp,
-                                MaterialTheme.colorScheme.onPrimary,
+                                MaterialTheme.colorScheme.onSurfaceVariant,
                                 CircleShape
                             )
                         }
