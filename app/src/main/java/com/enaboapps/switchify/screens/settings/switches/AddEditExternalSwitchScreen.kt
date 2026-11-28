@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Edit
 import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.Icon
@@ -51,12 +51,13 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.enaboapps.switchify.theme.Dimens
 import com.enaboapps.switchify.R
+import com.enaboapps.switchify.activities.ui.theme.EyebrowTextStyle
 import com.enaboapps.switchify.components.ActionButton
+import com.enaboapps.switchify.components.DefaultChevron
 import com.enaboapps.switchify.components.ActionButtonType
 import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.LoadingIndicator
@@ -493,8 +494,8 @@ private fun LongPressActionsCard(
             ) {
                 Text(
                     text = stringResource(R.string.section_title_long_press_actions).uppercase(),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium
+                    style = EyebrowTextStyle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(Dimens.spaceXs))
                 Text(
@@ -506,20 +507,18 @@ private fun LongPressActionsCard(
                             actionCount
                         )
                     },
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.titleMedium
                 )
-                Spacer(modifier = Modifier.height(Dimens.spaceXs))
                 Text(
                     text = stringResource(R.string.switch_listener_each_switch_can_have_multiple_actions_for_long_press),
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                modifier = Modifier.padding(start = Dimens.spaceM)
-            )
+            Box(modifier = Modifier.padding(start = Dimens.spaceM)) {
+                DefaultChevron()
+            }
         }
     }
 }
