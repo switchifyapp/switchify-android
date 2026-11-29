@@ -5,6 +5,8 @@ description: A map of Switchify's Settings screen, its four tabs, and the pause,
 
 Open **Settings** from Switchify's home screen. It has four tabs, and remembers the one you were on. If you are not sure where a setting lives, use the search button at the top right.
 
+On a narrow screen or with larger text, the tabs can take up more than one row so you can read and select each one.
+
 ## Search settings
 
 Choose the search button (the magnifying glass) at the top right of Settings. A search box opens across the top of the screen. Type part of a setting's name, its description, or the screen it is on. For example, "pause" finds Pause Settings and the pause options inside it, and "speed" finds Scan Speeds. Results show the setting, its description, and the screen and section it belongs to.

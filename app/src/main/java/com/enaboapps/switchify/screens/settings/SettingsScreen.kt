@@ -124,7 +124,8 @@ fun SettingsScreen(navController: NavController) {
                         ),
                         selectedIndex = selectedTabIndex,
                         onTabSelected = { selectedTabIndex = it },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        wrapTabsOnOverflow = true
                     )
 
                     AnimatedTabContent(targetState = selectedTabIndex) { tabIndex ->
