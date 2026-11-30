@@ -379,6 +379,46 @@ class SwitchifyAccessibilityService : AccessibilityService(), LifecycleOwner,
 
 
     override fun onUnbind(intent: Intent?): Boolean {
+        releaseServiceResources()
+        SwitchifyLifecycleOwner.getInstance().handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+
+        Logger.log(LogEvent.ServiceUnbound)
+
+        return super.onUnbind(intent)
+    }
+
+    override fun onDestroy() {
+        // Hide and stop trial overlay updates
+        if (::trialOverlay.isInitialized) {
+            trialOverlay.hideOverlay()
+            trialOverlay.stopUpdates()
+        }
+
+        // Stop the trial when service is destroyed
+        if (::trialManager.isInitialized) {
+            trialManager.stopTrial()
+        }
+
+        releaseServiceResources()
+        SwitchifyLifecycleOwner.getInstance().handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+        SwitchifyLifecycleOwner.cleanup()
+
+        // Flush any pending stats before service is destroyed
+        // Use runBlocking to ensure flush completes before service destruction
+        try {
+            kotlinx.coroutines.runBlocking {
+                StatsCollector.getInstance().forceFlush()
+            }
+            Log.d(TAG, "Stats flushed successfully on service destroy")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error flushing stats on service destroy", e)
+        }
+
+        Logger.log(LogEvent.ServiceDestroyed)
+        super.onDestroy()
+    }
+
+    private fun releaseServiceResources() {
         SwitchifyRemoteBridgeCoordinator.clearActive()
         if (::cameraManager.isInitialized) {
             cameraManager.cleanup()
@@ -403,62 +443,6 @@ class SwitchifyAccessibilityService : AccessibilityService(), LifecycleOwner,
         GestureLockManager.instance.clearServiceState()
         GlobalActionManager.cleanup()
         AudioActionManager.cleanup()
-
-        SwitchifyLifecycleOwner.getInstance().handleLifecycleEvent(Lifecycle.Event.ON_STOP)
-
-        Logger.log(LogEvent.ServiceUnbound)
-
-        return super.onUnbind(intent)
-    }
-
-    override fun onDestroy() {
-        SwitchifyRemoteBridgeCoordinator.clearActive()
-        // Hide and stop trial overlay updates
-        if (::trialOverlay.isInitialized) {
-            trialOverlay.hideOverlay()
-            trialOverlay.stopUpdates()
-        }
-
-        // Stop the trial when service is destroyed
-        if (::trialManager.isInitialized) {
-            trialManager.stopTrial()
-        }
-
-        // Unregister ScreenWatcher to prevent receiver leak
-        screenWatcherManager.unregister()
-        unregisterAdbTestingBridgeIfNeeded()
-        if (::scanPreferenceChangeCoordinator.isInitialized) {
-            scanPreferenceChangeCoordinator.stop()
-        }
-        serviceScope.coroutineContext.cancelChildren()
-        if (::eventPipeline.isInitialized) {
-            eventPipeline.stop()
-        }
-
-        joystickSwitchRouter?.stop()
-        joystickSwitchRouter = null
-        ServiceCore.cleanup()
-        clearAccessibilityNodeSnapshots()
-        SwitchifyAccessibilityWindow.instance.onServiceDestroy()
-        AutoScrollManager.getInstance().clearServiceState()
-        GestureRepeatManager.instance.clearServiceState()
-        GestureLockManager.instance.clearServiceState()
-        SwitchifyLifecycleOwner.getInstance().handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
-        SwitchifyLifecycleOwner.cleanup()
-
-        // Flush any pending stats before service is destroyed
-        // Use runBlocking to ensure flush completes before service destruction
-        try {
-            kotlinx.coroutines.runBlocking {
-                StatsCollector.getInstance().forceFlush()
-            }
-            Log.d(TAG, "Stats flushed successfully on service destroy")
-        } catch (e: Exception) {
-            Log.e(TAG, "Error flushing stats on service destroy", e)
-        }
-
-        Logger.log(LogEvent.ServiceDestroyed)
-        super.onDestroy()
     }
 
     override fun onKeyEvent(event: KeyEvent?): Boolean {
