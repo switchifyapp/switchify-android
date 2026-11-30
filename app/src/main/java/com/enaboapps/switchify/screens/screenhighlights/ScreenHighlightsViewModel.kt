@@ -13,7 +13,7 @@ import com.enaboapps.switchify.service.llm.AiFailure
 import com.enaboapps.switchify.service.llm.AiResult
 import com.enaboapps.switchify.service.llm.ExtractedItem
 import com.enaboapps.switchify.service.llm.OnDeviceAi
-import com.enaboapps.switchify.service.llm.ScreenHighlightsScreenshotHolder
+import com.enaboapps.switchify.service.llm.ScreenHighlightsManager
 import com.enaboapps.switchify.service.llm.ScreenHighlightsTask
 import kotlinx.coroutines.launch
 
@@ -26,7 +26,7 @@ sealed interface ScreenHighlightsUiState {
 
 class ScreenHighlightsViewModel(context: Context) : ViewModel() {
     private val appContext = context.applicationContext
-    private val bitmap: Bitmap? = ScreenHighlightsScreenshotHolder.consume()
+    private val bitmap: Bitmap? = ScreenHighlightsManager.consumeScreenshot()
 
     private val _uiState = MutableLiveData<ScreenHighlightsUiState>(ScreenHighlightsUiState.Loading)
     val uiState: LiveData<ScreenHighlightsUiState> = _uiState
