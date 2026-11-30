@@ -59,6 +59,46 @@ class FaceProcessingService(context: Context) {
                 else -> 18.0f
             }
         }
+
+        fun getGestureHoldTime(preferenceManager: PreferenceManager, gestureId: String): Long {
+            return when (gestureId) {
+                CameraSwitchFacialGesture.SMILE ->
+                    preferenceManager.getLongValue(
+                        PreferenceManager.PREFERENCE_KEY_CAMERA_SMILE_TIME,
+                        500L
+                    )
+
+                CameraSwitchFacialGesture.LEFT_WINK ->
+                    preferenceManager.getLongValue(
+                        PreferenceManager.PREFERENCE_KEY_CAMERA_LEFT_WINK_TIME,
+                        300L
+                    )
+
+                CameraSwitchFacialGesture.RIGHT_WINK ->
+                    preferenceManager.getLongValue(
+                        PreferenceManager.PREFERENCE_KEY_CAMERA_RIGHT_WINK_TIME,
+                        300L
+                    )
+
+                CameraSwitchFacialGesture.BLINK ->
+                    preferenceManager.getLongValue(
+                        PreferenceManager.PREFERENCE_KEY_CAMERA_BLINK_TIME,
+                        400L
+                    )
+
+                CameraSwitchFacialGesture.PUCKER ->
+                    preferenceManager.getLongValue(
+                        PreferenceManager.PREFERENCE_KEY_CAMERA_PUCKER_TIME,
+                        500L
+                    )
+
+                CameraSwitchFacialGesture.HEAD_TURN_LEFT,
+                CameraSwitchFacialGesture.HEAD_TURN_RIGHT,
+                CameraSwitchFacialGesture.HEAD_TURN_UP,
+                CameraSwitchFacialGesture.HEAD_TURN_DOWN -> 0L
+                else -> 500L
+            }
+        }
     }
 
     /**
@@ -66,7 +106,7 @@ class FaceProcessingService(context: Context) {
      */
     data class FaceDetectionResult(
         val detectedGestures: Set<String>,
-        val faceState: FaceState,
+        val faceState: FaceStateManager.FaceState,
         val blendshapeScores: BlendshapeScores = BlendshapeScores(),
         val gestureConfidence: Map<String, Float> = emptyMap()
     )
@@ -82,47 +122,6 @@ class FaceProcessingService(context: Context) {
         val mouthCloseScore: Float = 1f, // Default to closed (1.0)
         val puckerScore: Float = 0f
     )
-
-    /**
-     * Data class representing the raw face state for comparison - preserved exactly as original
-     */
-    data class FaceState(
-        val leftEyeOpen: Boolean = true,
-        val rightEyeOpen: Boolean = true,
-        val isSmiling: Boolean = false,
-        val headRotationY: Float = 0f,
-        val headRotationX: Float = 0f,
-        val blendShapes: FloatArray? = null
-    ) {
-        override fun equals(other: Any?): Boolean {
-            if (this === other) return true
-            if (javaClass != other?.javaClass) return false
-
-            other as FaceState
-
-            if (leftEyeOpen != other.leftEyeOpen) return false
-            if (rightEyeOpen != other.rightEyeOpen) return false
-            if (isSmiling != other.isSmiling) return false
-            if (headRotationY != other.headRotationY) return false
-            if (headRotationX != other.headRotationX) return false
-            if (blendShapes != null || other.blendShapes != null) {
-                if (blendShapes == null || other.blendShapes == null) return false
-                if (!blendShapes.contentEquals(other.blendShapes)) return false
-            }
-
-            return true
-        }
-
-        override fun hashCode(): Int {
-            var result = leftEyeOpen.hashCode()
-            result = 31 * result + rightEyeOpen.hashCode()
-            result = 31 * result + isSmiling.hashCode()
-            result = 31 * result + headRotationY.hashCode()
-            result = 31 * result + headRotationX.hashCode()
-            result = 31 * result + (blendShapes?.contentHashCode() ?: 0)
-            return result
-        }
-    }
 
     /**
      * Configure camera orientation for coordinate system normalization
@@ -212,7 +211,7 @@ class FaceProcessingService(context: Context) {
         timestampMs: Long
     ): FaceDetectionResult {
         if (result == null || result.faceLandmarks().isEmpty()) {
-            return FaceDetectionResult(emptySet(), FaceState(), BlendshapeScores())
+            return FaceDetectionResult(emptySet(), FaceStateManager.FaceState(), BlendshapeScores())
         }
 
         val gestureConfidence = mutableMapOf<String, Float>()
@@ -271,16 +270,6 @@ class FaceProcessingService(context: Context) {
             currentTime = timestampMs
         )
 
-        // Convert face state manager result to original format for compatibility
-        val compatibleFaceState = FaceState(
-            leftEyeOpen = faceState.leftEyeOpen,
-            rightEyeOpen = faceState.rightEyeOpen,
-            isSmiling = faceState.isSmiling,
-            headRotationY = faceState.headRotationY,
-            headRotationX = faceState.headRotationX,
-            blendShapes = faceState.blendShapes
-        )
-
         // Detect gestures using the gesture detector
         val detectedGestures = gestureDetector.detectGestures(
             blendshapeScores = processedScores ?: BlendshapeProcessor.BlendshapeScores(),
@@ -295,53 +284,10 @@ class FaceProcessingService(context: Context) {
 
         return FaceDetectionResult(
             detectedGestures = detectedGestures,
-            faceState = compatibleFaceState,
+            faceState = faceState,
             blendshapeScores = blendshapeScores,
             gestureConfidence = gestureConfidence
         )
-    }
-
-    /**
-     * Get required hold time for gesture - preserved exactly as original
-     */
-    fun getGestureTime(gestureId: String): Long {
-        return when (gestureId) {
-            CameraSwitchFacialGesture.SMILE ->
-                preferenceManager.getLongValue(
-                    PreferenceManager.PREFERENCE_KEY_CAMERA_SMILE_TIME,
-                    500L
-                )
-
-            CameraSwitchFacialGesture.LEFT_WINK ->
-                preferenceManager.getLongValue(
-                    PreferenceManager.PREFERENCE_KEY_CAMERA_LEFT_WINK_TIME,
-                    300L
-                )
-
-            CameraSwitchFacialGesture.RIGHT_WINK ->
-                preferenceManager.getLongValue(
-                    PreferenceManager.PREFERENCE_KEY_CAMERA_RIGHT_WINK_TIME,
-                    300L
-                )
-
-            CameraSwitchFacialGesture.BLINK ->
-                preferenceManager.getLongValue(
-                    PreferenceManager.PREFERENCE_KEY_CAMERA_BLINK_TIME,
-                    400L
-                )
-
-            CameraSwitchFacialGesture.PUCKER ->
-                preferenceManager.getLongValue(
-                    PreferenceManager.PREFERENCE_KEY_CAMERA_PUCKER_TIME,
-                    500L
-                )
-
-            CameraSwitchFacialGesture.HEAD_TURN_LEFT,
-            CameraSwitchFacialGesture.HEAD_TURN_RIGHT,
-            CameraSwitchFacialGesture.HEAD_TURN_UP,
-            CameraSwitchFacialGesture.HEAD_TURN_DOWN -> 0L // No hold time for head turns
-            else -> 500L // Default
-        }
     }
 
     fun close() {

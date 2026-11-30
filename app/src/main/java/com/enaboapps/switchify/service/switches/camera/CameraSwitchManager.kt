@@ -203,7 +203,7 @@ class CameraSwitchManager(
 
         Log.d(TAG, "Gesture started: ${gesture.getName()}")
 
-        if (getRequiredHoldTime(gesture) == 0L) {
+        if (FaceProcessingService.getGestureHoldTime(preferenceManager, gesture.id) == 0L) {
             triggerSwitchAction(gesture)
         }
     }
@@ -218,49 +218,9 @@ class CameraSwitchManager(
         Log.d(TAG, "Gesture completed: ${gesture.getName()}, duration: ${duration}ms")
 
         // Check if this gesture meets the minimum hold time requirement
-        val requiredHoldTime = getRequiredHoldTime(gesture)
+        val requiredHoldTime = FaceProcessingService.getGestureHoldTime(preferenceManager, gesture.id)
         if (requiredHoldTime > 0L && duration >= requiredHoldTime) {
             triggerSwitchAction(gesture)
-        }
-    }
-
-    private fun getRequiredHoldTime(gesture: CameraSwitchFacialGesture): Long {
-        return when (gesture.id) {
-            CameraSwitchFacialGesture.SMILE ->
-                preferenceManager.getLongValue(
-                    PreferenceManager.PREFERENCE_KEY_CAMERA_SMILE_TIME,
-                    500L
-                )
-
-            CameraSwitchFacialGesture.LEFT_WINK ->
-                preferenceManager.getLongValue(
-                    PreferenceManager.PREFERENCE_KEY_CAMERA_LEFT_WINK_TIME,
-                    300L
-                )
-
-            CameraSwitchFacialGesture.RIGHT_WINK ->
-                preferenceManager.getLongValue(
-                    PreferenceManager.PREFERENCE_KEY_CAMERA_RIGHT_WINK_TIME,
-                    300L
-                )
-
-            CameraSwitchFacialGesture.BLINK ->
-                preferenceManager.getLongValue(
-                    PreferenceManager.PREFERENCE_KEY_CAMERA_BLINK_TIME,
-                    400L
-                )
-
-            CameraSwitchFacialGesture.PUCKER ->
-                preferenceManager.getLongValue(
-                    PreferenceManager.PREFERENCE_KEY_CAMERA_PUCKER_TIME,
-                    500L
-                )
-
-            CameraSwitchFacialGesture.HEAD_TURN_LEFT,
-            CameraSwitchFacialGesture.HEAD_TURN_RIGHT,
-            CameraSwitchFacialGesture.HEAD_TURN_UP,
-            CameraSwitchFacialGesture.HEAD_TURN_DOWN -> 0L
-            else -> 1000L
         }
     }
 

@@ -1,7 +1,5 @@
 package com.enaboapps.switchify.service.gestures.visuals
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
@@ -10,15 +8,11 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.view.View
 import android.widget.RelativeLayout
-import com.enaboapps.switchify.service.window.SwitchifyAccessibilityWindow
 
 internal class CountdownProgressVisual(private val context: Context) {
-    private var container: RelativeLayout? = null
-    private var animator: ValueAnimator? = null
-    private var pendingRemoval: Pair<View, Runnable>? = null
+    private val overlay = GestureOverlayAnimation()
 
     fun show(x: Int, y: Int, durationMs: Long) {
-        cancel()
         val tokens = GestureVisualTokens(context)
         val visual = CountdownView(context).apply {
             layoutParams = RelativeLayout.LayoutParams(
@@ -26,50 +20,22 @@ internal class CountdownProgressVisual(private val context: Context) {
                 tokens.progressContainer
             )
         }
-        val wrapper = RelativeLayout(context).apply { addView(visual) }
-        container = wrapper
-        SwitchifyAccessibilityWindow.instance.addView(
-            wrapper,
-            x - tokens.progressContainer / 2,
-            y - tokens.progressContainer / 2,
-            tokens.progressContainer,
-            tokens.progressContainer
-        )
-        if (!GestureVisualMotionPolicy.animationsEnabled()) {
-            val removal = Runnable { remove(wrapper, null) }
-            pendingRemoval = visual to removal
-            visual.postDelayed(removal, durationMs)
-            return
+        overlay.play(
+            wrapper = RelativeLayout(context).apply { addView(visual) },
+            x = x - tokens.progressContainer / 2,
+            y = y - tokens.progressContainer / 2,
+            width = tokens.progressContainer,
+            height = tokens.progressContainer,
+            staticDwellMs = durationMs
+        ) {
+            ValueAnimator.ofFloat(1f, 0f).apply {
+                duration = durationMs
+                addUpdateListener { visual.progress = it.animatedValue as Float }
+            }
         }
-        val animation = ValueAnimator.ofFloat(1f, 0f).apply {
-            duration = durationMs
-            addUpdateListener { visual.progress = it.animatedValue as Float }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    remove(wrapper, animation as ValueAnimator)
-                }
-            })
-        }
-        animator = animation
-        animation.start()
     }
 
-    fun cancel() {
-        pendingRemoval?.let { (view, runnable) -> view.removeCallbacks(runnable) }
-        pendingRemoval = null
-        val activeContainer = container
-        val activeAnimator = animator
-        activeAnimator?.removeAllListeners()
-        activeAnimator?.cancel()
-        if (activeContainer != null) remove(activeContainer, activeAnimator)
-    }
-
-    private fun remove(ownedContainer: RelativeLayout, ownedAnimator: ValueAnimator?) {
-        SwitchifyAccessibilityWindow.instance.removeView(ownedContainer)
-        if (container === ownedContainer) container = null
-        if (animator === ownedAnimator) animator = null
-        pendingRemoval = null
-    }
+    fun cancel() = overlay.cancel()
 
     private class CountdownView(context: Context) : View(context) {
         private val tokens = GestureVisualTokens(context)
