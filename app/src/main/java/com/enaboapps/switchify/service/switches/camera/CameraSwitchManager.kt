@@ -251,27 +251,7 @@ class CameraSwitchManager(
      * Clean up resources asynchronously.
      */
     override suspend fun cleanup(): Boolean = lifecycleMutex.withLock {
-        when (lifecycleState.value) {
-            CameraLifecycle.State.DESTROYED -> {
-                Log.d(TAG, "Already cleaned up")
-                return true
-            }
-
-            CameraLifecycle.State.CLEANING_UP -> {
-                Log.d(TAG, "Cleanup already in progress")
-                return false
-            }
-
-            CameraLifecycle.State.UNINITIALIZED -> {
-                Log.d(TAG, "Nothing to clean up")
-                _lifecycleState.value = CameraLifecycle.State.DESTROYED
-                return true
-            }
-
-            else -> {
-                // Proceed with cleanup
-            }
-        }
+        CameraLifecycle.skipCleanup(_lifecycleState, TAG)?.let { return it }
 
         return try {
             _lifecycleState.value = CameraLifecycle.State.CLEANING_UP
