@@ -104,80 +104,14 @@ class LinearGesturePerformer(
         showMessage: Boolean = true,
         startingPoint: PointF? = null
     ) {
-        val startPoint = startingPoint ?: GesturePoint.getPoint()
-
-        Log.d(
-            TAG,
-            "startGesture called with explicit finger count - type: $type, fingerCount: $explicitFingerCount, startPoint: $startPoint"
-        )
-
-        // Use unified state manager
-        if (!GestureStateManager.startGesture(type, startPoint)) {
-            Log.w(TAG, "startGesture failed - GestureStateManager.startGesture returned false")
-            Log.d(TAG, "GestureStateManager state: ${GestureStateManager.getStateSummary()}")
-            return // Already performing gesture or too soon since last gesture
-        }
-
-        acquireGestureTarget(startPoint)
-
-        Log.d(TAG, "startGesture successful - state set in GestureStateManager")
-        Log.d(
-            TAG,
-            "GestureStateManager state after start: ${GestureStateManager.getStateSummary()}"
-        )
-
-        // Calculate finger placement using explicit finger count (pattern playback mode)
-        var fingerPlacement: com.enaboapps.switchify.service.gestures.placement.FingerPlacement? =
-            null
-        try {
-            // Convert finger count to appropriate FingerMode for algorithm
-            val overrideFingerMode = when (explicitFingerCount.coerceIn(1, 5)) {
-                1 -> com.enaboapps.switchify.service.gestures.placement.FingerMode.ONE
-                2 -> com.enaboapps.switchify.service.gestures.placement.FingerMode.TWO
-                3 -> com.enaboapps.switchify.service.gestures.placement.FingerMode.THREE
-                4 -> com.enaboapps.switchify.service.gestures.placement.FingerMode.FOUR
-                5 -> com.enaboapps.switchify.service.gestures.placement.FingerMode.FIVE
-                else -> com.enaboapps.switchify.service.gestures.placement.FingerMode.ONE
+        beginGesture(type, showMessage, startingPoint) {
+            when (explicitFingerCount.coerceIn(1, 5)) {
+                2 -> FingerMode.TWO
+                3 -> FingerMode.THREE
+                4 -> FingerMode.FOUR
+                5 -> FingerMode.FIVE
+                else -> FingerMode.ONE
             }
-
-            val screenBounds = getScreenBounds()
-
-            fingerPlacement = fingerPlacementAlgorithm.calculateFingerPlacement(
-                gestureType = type,
-                targetPoint = startPoint,
-                userFingerMode = overrideFingerMode, // Use explicit finger mode override
-                screenBounds = screenBounds
-            )
-
-            // Store finger placement in state manager for use in endGesture()
-            GestureStateManager.setCurrentFingerPlacement(fingerPlacement)
-
-            Log.d(
-                TAG,
-                "Explicit finger placement calculated and stored: ${fingerPlacement.getDescription()}"
-            )
-        } catch (e: Exception) {
-            Log.e(
-                TAG,
-                "Failed to calculate explicit finger placement, falling back to single-finger",
-                e
-            )
-            Log.e(TAG, "Exception details: ${e.message}")
-            e.printStackTrace()
-            // Continue with single-finger gesture - finger placement will be null
-        }
-
-        if (showMessage) {
-            showGestureMessage(type)
-        }
-
-        // Show appropriate visual feedback based on finger placement
-        if (fingerPlacement != null && fingerPlacement.fingerCount > 1) {
-            showMultiFingerStartVisual(fingerPlacement)
-            Log.d(
-                TAG,
-                "Showing multi-finger start visual for ${fingerPlacement.fingerCount} fingers (explicit count)"
-            )
         }
     }
 
@@ -215,6 +149,15 @@ class LinearGesturePerformer(
         showMessage: Boolean = true,
         startingPoint: PointF? = null
     ) {
+        beginGesture(type, showMessage, startingPoint) { getCurrentFingerMode() }
+    }
+
+    private fun beginGesture(
+        type: GestureType,
+        showMessage: Boolean,
+        startingPoint: PointF?,
+        resolveFingerMode: () -> FingerMode
+    ) {
         val startPoint = startingPoint ?: GesturePoint.getPoint()
 
         Log.d(TAG, "startGesture called - type: $type, startPoint: $startPoint")
@@ -238,7 +181,7 @@ class LinearGesturePerformer(
         var fingerPlacement: com.enaboapps.switchify.service.gestures.placement.FingerPlacement? =
             null
         try {
-            val fingerMode = getCurrentFingerMode()
+            val fingerMode = resolveFingerMode()
             val screenBounds = getScreenBounds()
 
             fingerPlacement = fingerPlacementAlgorithm.calculateFingerPlacement(

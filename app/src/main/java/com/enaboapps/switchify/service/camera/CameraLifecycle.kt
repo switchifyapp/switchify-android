@@ -1,5 +1,7 @@
 package com.enaboapps.switchify.service.camera
 
+import android.util.Log
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -51,4 +53,33 @@ interface CameraLifecycle {
      * Check if the component has been destroyed.
      */
     fun isDestroyed(): Boolean = lifecycleState.value == State.DESTROYED
+
+    companion object {
+        /**
+         * Settles a cleanup call that has nothing to do.
+         *
+         * @return the result cleanup should return straight away, or null when it should proceed
+         */
+        fun skipCleanup(state: MutableStateFlow<State>, tag: String): Boolean? {
+            return when (state.value) {
+                State.DESTROYED -> {
+                    Log.d(tag, "Already cleaned up")
+                    true
+                }
+
+                State.CLEANING_UP -> {
+                    Log.d(tag, "Cleanup already in progress")
+                    false
+                }
+
+                State.UNINITIALIZED -> {
+                    Log.d(tag, "Nothing to clean up")
+                    state.value = State.DESTROYED
+                    true
+                }
+
+                else -> null
+            }
+        }
+    }
 }

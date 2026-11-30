@@ -390,7 +390,7 @@ object GesturePathBuilder {
             GestureType.TAP_AND_HOLD_2S,
             GestureType.TAP_AND_HOLD_3S,
             GestureType.TAP_AND_HOLD_5S,
-            GestureType.TAP_AND_HOLD_10S -> createMultiFingerTapAndHoldPath(
+            GestureType.TAP_AND_HOLD_10S -> createMultiFingerTapPath(
                 placement.fingerPoints,
                 duration
             )
@@ -567,24 +567,6 @@ object GesturePathBuilder {
                     tapDuration
                 )
             )
-        }
-
-        return builder.build()
-    }
-
-    /**
-     * Creates a multi-finger tap and hold path.
-     */
-    private fun createMultiFingerTapAndHoldPath(
-        fingerPoints: List<PointF>,
-        duration: Long
-    ): GestureDescription {
-        val builder = GestureDescription.Builder()
-
-        fingerPoints.forEach { point ->
-            val path = Path().apply { moveTo(point.x, point.y) }
-            val stroke = GestureDescription.StrokeDescription(path, 0, duration)
-            builder.addStroke(stroke)
         }
 
         return builder.build()

@@ -160,20 +160,7 @@ fun AddEditExternalSwitchScreen(
                                 ).show()
                             } else addEditExternalSwitchScreenModel.save(context) { success ->
                                 scope.launch {
-                                    if (success) {
-                                        Toast.makeText(
-                                            context,
-                                            R.string.toast_switch_saved,
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                        navController.popBackStack()
-                                    } else {
-                                        Toast.makeText(
-                                            context,
-                                            R.string.toast_switch_save_error,
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    }
+                                    onSwitchSaveResult(success, context, navController)
                                 }
                             }
                         },
@@ -222,15 +209,7 @@ fun AddEditExternalSwitchScreen(
                                 showDeleteConfirmation.value = false
                                 addEditExternalSwitchScreenModel.delete(context) { success ->
                                     scope.launch {
-                                        if (success) {
-                                            navController.popBackStack()
-                                        } else {
-                                            Toast.makeText(
-                                                context,
-                                                R.string.toast_switch_delete_error,
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                        }
+                                        onSwitchDeleteResult(success, context, navController)
                                     }
                                 }
                             }

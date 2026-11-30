@@ -90,20 +90,7 @@ fun AddEditCameraSwitchScreen(
                             Toast.makeText(context, blockReason, Toast.LENGTH_SHORT).show()
                         } else viewModel.save(context) { success ->
                             scope.launch {
-                                if (success) {
-                                    Toast.makeText(
-                                        context,
-                                        R.string.toast_switch_saved,
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                    navController.popBackStack()
-                                } else {
-                                    Toast.makeText(
-                                        context,
-                                        R.string.toast_switch_save_error,
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
+                                onSwitchSaveResult(success, context, navController)
                             }
                         }
                     },
@@ -212,16 +199,7 @@ private fun MainContent(
                         viewModel.showDeleteConfirmation.value = false
                         viewModel.delete(context) { success ->
                             scope.launch {
-                                if (success) {
-                                    navController.popBackStack()
-                                } else {
-                                    Toast.makeText(
-                                        context,
-                                        R.string.toast_switch_delete_error,
-                                        Toast.LENGTH_SHORT
-                                    )
-                                        .show()
-                                }
+                                onSwitchDeleteResult(success, context, navController)
                             }
                         }
                     }
