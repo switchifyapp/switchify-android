@@ -12,7 +12,7 @@ import com.enaboapps.switchify.R
 import com.enaboapps.switchify.service.llm.AiFailure
 import com.enaboapps.switchify.service.llm.AiResult
 import com.enaboapps.switchify.service.llm.OnDeviceAi
-import com.enaboapps.switchify.service.llm.ReplyDrafterScreenshotHolder
+import com.enaboapps.switchify.service.llm.ReplyDrafterManager
 import com.enaboapps.switchify.service.llm.ReplyDrafterTask
 import kotlinx.coroutines.launch
 
@@ -24,7 +24,7 @@ sealed interface ReplyDrafterUiState {
 
 class ReplyDrafterViewModel(context: Context) : ViewModel() {
     private val appContext = context.applicationContext
-    private val bitmap: Bitmap? = ReplyDrafterScreenshotHolder.consume()
+    private val bitmap: Bitmap? = ReplyDrafterManager.consumeScreenshot()
 
     private val _uiState = MutableLiveData<ReplyDrafterUiState>(ReplyDrafterUiState.Loading)
     val uiState: LiveData<ReplyDrafterUiState> = _uiState
