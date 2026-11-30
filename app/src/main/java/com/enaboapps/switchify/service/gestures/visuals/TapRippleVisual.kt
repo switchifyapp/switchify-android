@@ -1,7 +1,5 @@
 package com.enaboapps.switchify.service.gestures.visuals
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
@@ -10,15 +8,11 @@ import android.graphics.Paint
 import android.view.View
 import android.view.animation.PathInterpolator
 import android.widget.RelativeLayout
-import com.enaboapps.switchify.service.window.SwitchifyAccessibilityWindow
 
 class TapRippleVisual(private val context: Context) {
-    private var container: RelativeLayout? = null
-    private var animator: ValueAnimator? = null
-    private var pendingRemoval: Pair<View, Runnable>? = null
+    private val overlay = GestureOverlayAnimation()
 
     fun show(x: Int, y: Int, durationMs: Long = DEFAULT_DURATION_MS) {
-        cancel()
         val tokens = GestureVisualTokens(context)
         val visual = TapLandingView(context).apply {
             layoutParams = RelativeLayout.LayoutParams(tokens.tapHalo, tokens.tapHalo)
@@ -26,52 +20,24 @@ class TapRippleVisual(private val context: Context) {
             isFocusable = false
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
-        val wrapper = RelativeLayout(context).apply { addView(visual) }
-        container = wrapper
-        SwitchifyAccessibilityWindow.instance.addView(
-            wrapper,
-            x - tokens.tapHalo / 2,
-            y - tokens.tapHalo / 2,
-            tokens.tapHalo,
-            tokens.tapHalo
-        )
-        if (!GestureVisualMotionPolicy.animationsEnabled()) {
-            visual.progress = STATIC_PROGRESS
-            val removal = Runnable { remove(wrapper, null) }
-            pendingRemoval = visual to removal
-            visual.postDelayed(removal, durationMs)
-            return
+        overlay.play(
+            wrapper = RelativeLayout(context).apply { addView(visual) },
+            x = x - tokens.tapHalo / 2,
+            y = y - tokens.tapHalo / 2,
+            width = tokens.tapHalo,
+            height = tokens.tapHalo,
+            staticDwellMs = durationMs,
+            onStatic = { visual.progress = STATIC_PROGRESS }
+        ) {
+            ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = durationMs
+                interpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
+                addUpdateListener { visual.progress = it.animatedValue as Float }
+            }
         }
-        val animation = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = durationMs
-            interpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
-            addUpdateListener { visual.progress = it.animatedValue as Float }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    remove(wrapper, animation as ValueAnimator)
-                }
-            })
-        }
-        animator = animation
-        animation.start()
     }
 
-    fun cancel() {
-        pendingRemoval?.let { (view, runnable) -> view.removeCallbacks(runnable) }
-        pendingRemoval = null
-        val activeContainer = container
-        val activeAnimator = animator
-        activeAnimator?.removeAllListeners()
-        activeAnimator?.cancel()
-        if (activeContainer != null) remove(activeContainer, activeAnimator)
-    }
-
-    private fun remove(ownedContainer: RelativeLayout, ownedAnimator: ValueAnimator?) {
-        SwitchifyAccessibilityWindow.instance.removeView(ownedContainer)
-        if (container === ownedContainer) container = null
-        if (animator === ownedAnimator) animator = null
-        pendingRemoval = null
-    }
+    fun cancel() = overlay.cancel()
 
     private class TapLandingView(context: Context) : View(context) {
         private val tokens = GestureVisualTokens(context)

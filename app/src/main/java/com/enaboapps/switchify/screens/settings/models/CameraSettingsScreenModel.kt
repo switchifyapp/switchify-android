@@ -27,6 +27,7 @@ import androidx.lifecycle.viewModelScope
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.service.face.FaceProcessingService
 import com.enaboapps.switchify.service.face.FacialGestureRegistry
+import com.enaboapps.switchify.service.face.state.FaceStateManager
 import com.enaboapps.switchify.switches.CameraSwitchFacialGesture
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.Dispatchers
@@ -58,8 +59,8 @@ class CameraSettingsScreenModel(application: Application) : AndroidViewModel(app
         .associateWith { GestureState() }
         .toMutableMap()
 
-    private var lastProcessedState = FaceProcessingService.FaceState()
-    private var currentFaceState = FaceProcessingService.FaceState()
+    private var lastProcessedState = FaceStateManager.FaceState()
+    private var currentFaceState = FaceStateManager.FaceState()
 
     // Threshold state flows for UI
     private val _smileTime = MutableStateFlow(getSmileTime())
@@ -342,7 +343,7 @@ class CameraSettingsScreenModel(application: Application) : AndroidViewModel(app
         gestureStates.forEach { (gestureId, state) ->
             if (state.isActive && state.startTime > 0) {
                 val timeElapsed = System.currentTimeMillis() - state.startTime
-                val requiredTime = faceProcessingService.getGestureTime(gestureId)
+                val requiredTime = FaceProcessingService.getGestureHoldTime(preferenceManager, gestureId)
 
                 // Add gesture to display if it's been held long enough
                 if (timeElapsed >= requiredTime) {
@@ -369,7 +370,7 @@ class CameraSettingsScreenModel(application: Application) : AndroidViewModel(app
             // Stop timing the gesture
             if (state.isActive) {
                 val timeElapsed = System.currentTimeMillis() - state.startTime
-                val requiredTime = faceProcessingService.getGestureTime(gestureId)
+                val requiredTime = FaceProcessingService.getGestureHoldTime(preferenceManager, gestureId)
 
                 // Only add to validated gestures if held long enough
                 if (timeElapsed >= requiredTime) {
@@ -395,7 +396,7 @@ class CameraSettingsScreenModel(application: Application) : AndroidViewModel(app
                 state.isActive = false
                 state.startTime = 0
             }
-            lastProcessedState = FaceProcessingService.FaceState()
+            lastProcessedState = FaceStateManager.FaceState()
 
             Log.d(TAG, "Camera cleaned up successfully")
         } catch (e: Exception) {
@@ -408,40 +409,20 @@ class CameraSettingsScreenModel(application: Application) : AndroidViewModel(app
     }
 
     // Preference getter methods
-    fun getSmileTime(): Long {
-        return preferenceManager.getLongValue(
-            PreferenceManager.PREFERENCE_KEY_CAMERA_SMILE_TIME,
-            500L
-        )
-    }
+    fun getSmileTime(): Long =
+        FaceProcessingService.getGestureHoldTime(preferenceManager, CameraSwitchFacialGesture.SMILE)
 
-    fun getLeftWinkTime(): Long {
-        return preferenceManager.getLongValue(
-            PreferenceManager.PREFERENCE_KEY_CAMERA_LEFT_WINK_TIME,
-            300L
-        )
-    }
+    fun getLeftWinkTime(): Long =
+        FaceProcessingService.getGestureHoldTime(preferenceManager, CameraSwitchFacialGesture.LEFT_WINK)
 
-    fun getRightWinkTime(): Long {
-        return preferenceManager.getLongValue(
-            PreferenceManager.PREFERENCE_KEY_CAMERA_RIGHT_WINK_TIME,
-            300L
-        )
-    }
+    fun getRightWinkTime(): Long =
+        FaceProcessingService.getGestureHoldTime(preferenceManager, CameraSwitchFacialGesture.RIGHT_WINK)
 
-    fun getBlinkTime(): Long {
-        return preferenceManager.getLongValue(
-            PreferenceManager.PREFERENCE_KEY_CAMERA_BLINK_TIME,
-            400L
-        )
-    }
+    fun getBlinkTime(): Long =
+        FaceProcessingService.getGestureHoldTime(preferenceManager, CameraSwitchFacialGesture.BLINK)
 
-    fun getPuckerTime(): Long {
-        return preferenceManager.getLongValue(
-            PreferenceManager.PREFERENCE_KEY_CAMERA_PUCKER_TIME,
-            500L
-        )
-    }
+    fun getPuckerTime(): Long =
+        FaceProcessingService.getGestureHoldTime(preferenceManager, CameraSwitchFacialGesture.PUCKER)
 
 
     // Preference setter methods

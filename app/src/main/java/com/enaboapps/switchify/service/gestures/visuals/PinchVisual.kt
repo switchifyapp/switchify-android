@@ -1,7 +1,5 @@
 package com.enaboapps.switchify.service.gestures.visuals
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
@@ -15,15 +13,11 @@ import com.enaboapps.switchify.service.gestures.execution.GestureTouchPath
 import com.enaboapps.switchify.service.gestures.execution.GesturePathMath
 import com.enaboapps.switchify.service.gestures.execution.PinchGestureGeometry
 import com.enaboapps.switchify.service.utils.ScreenUtils
-import com.enaboapps.switchify.service.window.SwitchifyAccessibilityWindow
 
 class PinchVisual(private val context: Context) {
-    private var container: RelativeLayout? = null
-    private var animator: ValueAnimator? = null
-    private var pendingRemoval: Pair<View, Runnable>? = null
+    private val overlay = GestureOverlayAnimation()
 
     fun start(geometry: PinchGestureGeometry, time: Long) {
-        stop()
         val visual = PinchOverlayView(context, geometry).apply {
             isClickable = false
             isFocusable = false
@@ -38,51 +32,24 @@ class PinchVisual(private val context: Context) {
                 )
             )
         }
-        container = wrapper
-        SwitchifyAccessibilityWindow.instance.addView(
-            wrapper,
-            0,
-            0,
-            ScreenUtils.getWidth(context),
-            ScreenUtils.getHeight(context)
-        )
-        if (!GestureVisualMotionPolicy.animationsEnabled()) {
-            visual.progress = 1f
-            val removal = Runnable { remove(wrapper, null) }
-            pendingRemoval = visual to removal
-            visual.postDelayed(removal, STATIC_DWELL_MS)
-            return
+        overlay.play(
+            wrapper = wrapper,
+            x = 0,
+            y = 0,
+            width = ScreenUtils.getWidth(context),
+            height = ScreenUtils.getHeight(context),
+            staticDwellMs = STATIC_DWELL_MS,
+            onStatic = { visual.progress = 1f }
+        ) {
+            ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = time
+                interpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
+                addUpdateListener { visual.progress = it.animatedValue as Float }
+            }
         }
-        val animation = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = time
-            interpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
-            addUpdateListener { visual.progress = it.animatedValue as Float }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    remove(wrapper, animation as ValueAnimator)
-                }
-            })
-        }
-        animator = animation
-        animation.start()
     }
 
-    fun stop() {
-        pendingRemoval?.let { (view, runnable) -> view.removeCallbacks(runnable) }
-        pendingRemoval = null
-        val activeContainer = container
-        val activeAnimator = animator
-        activeAnimator?.removeAllListeners()
-        activeAnimator?.cancel()
-        if (activeContainer != null) remove(activeContainer, activeAnimator)
-    }
-
-    private fun remove(ownedContainer: RelativeLayout, ownedAnimator: ValueAnimator?) {
-        SwitchifyAccessibilityWindow.instance.removeView(ownedContainer)
-        if (container === ownedContainer) container = null
-        if (animator === ownedAnimator) animator = null
-        pendingRemoval = null
-    }
+    fun stop() = overlay.cancel()
 
     private class PinchOverlayView(
         context: Context,
