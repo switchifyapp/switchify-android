@@ -133,10 +133,16 @@ class PersistentPcLayoutStoreTest {
 
     @Test
     fun unreadableStorageLeavesOriginalSections() = runTest {
+        PersistentPcLayoutStore(storage).save(PcLayoutSurface.Mouse, "clicks", click)
+        val saved = storage.values.getValue(key)
         storage.failGet = { true }
         val store = PersistentPcLayoutStore(storage)
-        store.load()
-        assertTrue(store.layouts.value.isEmpty())
+        assertFailedRead { store.load() }
+        assertFailedRead { store.save(PcLayoutSurface.Mouse, "speed", speed) }
+        assertEquals(saved, storage.values[key])
+        storage.failGet = { false }
+        store.save(PcLayoutSurface.Mouse, "speed", speed)
+        assertEquals(mapOf(PcLayoutSurface.Mouse to mapOf("clicks" to click, "speed" to speed)), store.layouts.value)
     }
 
     @Test
@@ -216,6 +222,15 @@ class PersistentPcLayoutStoreTest {
         JSONObject()
             .put("columns", layout.columns)
             .put("cells", JSONArray().apply { layout.cells.forEach { put(it ?: JSONObject.NULL) } })
+
+    private suspend fun assertFailedRead(block: suspend () -> Unit) {
+        try {
+            block()
+            fail("Expected the read to fail")
+        } catch (error: IllegalStateException) {
+            assertEquals("fixture read failed", error.message)
+        }
+    }
 
     private suspend fun assertInvalid(block: suspend () -> Unit) {
         try {

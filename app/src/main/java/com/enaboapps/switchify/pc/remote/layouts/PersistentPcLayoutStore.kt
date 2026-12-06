@@ -1,7 +1,6 @@
 package com.enaboapps.switchify.pc.remote.layouts
 
 import com.enaboapps.switchify.pc.storage.PcKeyValueStore
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,13 +23,7 @@ class PersistentPcLayoutStore(private val storage: PcKeyValueStore) : PcLayoutSt
         if (loaded) return
         loadLock.withLock {
             if (loaded) return
-            _layouts.value = try {
-                PcLayoutCodec.decode(storage.get(KEY))
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                emptyMap()
-            }
+            _layouts.value = PcLayoutCodec.decode(storage.get(KEY))
             loaded = true
         }
     }
