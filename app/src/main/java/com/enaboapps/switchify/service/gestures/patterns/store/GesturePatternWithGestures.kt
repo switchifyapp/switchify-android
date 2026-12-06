@@ -12,7 +12,9 @@ data class GesturePatternWithGestures(
     )
     val gestures: List<GestureDataEntity>
 ) {
-    fun toGesturePattern(): GesturePattern {
-        return pattern.toGesturePattern(gestures.map { it.toGestureData() })
+    /** Returns null when a gesture has a type this version does not know, since playing part of a pattern would be wrong. */
+    fun toGesturePattern(): GesturePattern? {
+        val gestureData = gestures.map { it.toGestureData() ?: return null }
+        return pattern.toGesturePattern(gestureData)
     }
-} 
+}
