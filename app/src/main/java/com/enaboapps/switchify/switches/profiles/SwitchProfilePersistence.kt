@@ -3,6 +3,7 @@ package com.enaboapps.switchify.switches.profiles
 import android.content.Context
 import android.util.AtomicFile
 import com.enaboapps.switchify.switches.SwitchEvent
+import com.enaboapps.switchify.utils.backUpAsCorrupt
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonParseException
@@ -105,17 +106,11 @@ internal class SwitchProfileLocalPersistence(context: Context) : SwitchProfilePe
     }
 
     override suspend fun backUpCorruptProfiles(): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching { backUp(profileFile.baseFile) }
+        runCatching { profileFile.baseFile.backUpAsCorrupt() }
     }
 
     override suspend fun backUpCorruptLegacyEvents(): Result<Unit> = withContext(Dispatchers.IO) {
-        runCatching { legacyFiles.filter { it.exists() }.forEach(::backUp) }
-    }
-
-    private fun backUp(file: File) {
-        val backup = File(file.parentFile, "${file.name}$CORRUPT_SUFFIX")
-        if (backup.exists()) check(backup.delete())
-        check(file.renameTo(backup))
+        runCatching { legacyFiles.filter { it.exists() }.forEach { it.backUpAsCorrupt() } }
     }
 
     private inline fun <T> parseOrCorrupt(block: () -> T): T = try {
@@ -129,6 +124,5 @@ internal class SwitchProfileLocalPersistence(context: Context) : SwitchProfilePe
     private companion object {
         const val PROFILE_FILE_NAME = "switch_profiles.json"
         const val LEGACY_FILE_NAME = "switch_events.json"
-        const val CORRUPT_SUFFIX = ".corrupt"
     }
 }

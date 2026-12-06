@@ -7,8 +7,12 @@ import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import androidx.annotation.RequiresApi
 import androidx.core.util.AtomicFile
+import com.enaboapps.switchify.utils.LogEvent
+import com.enaboapps.switchify.utils.Logger
+import com.enaboapps.switchify.utils.backUpAsCorrupt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.security.KeyStore
@@ -31,13 +35,15 @@ class DeviceProtectedPcKeyValueStore(
     private fun read(): JSONObject {
         val file = file()
         if (!file.exists()) return JSONObject()
-        return JSONObject(String(AtomicFile(file).readFully(), Charsets.UTF_8))
-    }
-
-    private fun readForWrite(): JSONObject = try {
-        read()
-    } catch (_: Exception) {
-        JSONObject()
+        val text = String(AtomicFile(file).readFully(), Charsets.UTF_8)
+        return try {
+            JSONObject(text)
+        } catch (_: JSONException) {
+            // The parse error quotes the file, which holds pairing tokens, so only the file name is logged.
+            file.backUpAsCorrupt()
+            Logger.log(LogEvent.PcStorageCorrupt, mapOf("file" to fileName))
+            JSONObject()
+        }
     }
 
     private fun write(value: JSONObject) {
@@ -58,12 +64,12 @@ class DeviceProtectedPcKeyValueStore(
     }
 
     override suspend fun put(key: String, value: String) = withContext(Dispatchers.IO) {
-        synchronized(lock) { write(readForWrite().put(key, value)) }
+        synchronized(lock) { write(read().put(key, value)) }
     }
 
     override suspend fun remove(key: String) = withContext(Dispatchers.IO) {
         synchronized(lock) {
-            val current = readForWrite()
+            val current = read()
             if (current.has(key)) {
                 current.remove(key)
                 write(current)
