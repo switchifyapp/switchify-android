@@ -7,6 +7,7 @@ import com.enaboapps.switchify.service.stats.database.StatsEntity
 import com.enaboapps.switchify.service.utils.DeviceLockObserver
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -14,6 +15,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -38,6 +40,7 @@ class StatsCollector private constructor() : AutoCloseable {
         private const val BATCH_DELAY_MS = 5000L  // 5 second batching
         private const val MAX_QUEUE_SIZE = 1000
         private const val MAX_RETRY_COUNT = 3  // Drop events after 3 failed attempts
+        private const val BACKGROUND_FLUSH_TIMEOUT_MS = 5000L
 
         @SuppressLint("StaticFieldLeak")
         @Volatile
@@ -202,6 +205,9 @@ class StatsCollector private constructor() : AutoCloseable {
                     return
                 }
                 repository?.batchInsertEvents(statsEntities)
+            } catch (e: CancellationException) {
+                requeueEventsWithRetry(queuedEvents)
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error flushing events", e)
                 Logger.log(
@@ -257,6 +263,18 @@ class StatsCollector private constructor() : AutoCloseable {
     suspend fun forceFlush() {
         batchJob.getAndSet(null)?.cancel()
         flushEvents()
+    }
+
+    /**
+     * Flushes all queued events on the collector's own IO scope, so a caller on the main
+     * thread does not wait on the database. Gives up after a timeout; events whose write was
+     * cut short are queued again for the next flush.
+     */
+    fun flushInBackground() {
+        coroutineScope.launch {
+            withTimeoutOrNull(BACKGROUND_FLUSH_TIMEOUT_MS) { forceFlush() }
+                ?: Log.w(TAG, "Background flush timed out after $BACKGROUND_FLUSH_TIMEOUT_MS ms")
+        }
     }
 
     /**
