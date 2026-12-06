@@ -81,7 +81,6 @@ fun PcControlSettingsScreen(navController: NavController, tabBar: @Composable ()
         )
     }
     val connection by viewModel.state.collectAsStateWithLifecycle()
-    val surface by viewModel.preferences.surface.collectAsStateWithLifecycle()
     val typingMode by viewModel.preferences.typingMode.collectAsStateWithLifecycle()
     val saved by viewModel.saved.collectAsStateWithLifecycle()
     val defaultDesktopId by viewModel.defaultDesktopId.collectAsStateWithLifecycle()
@@ -108,10 +107,6 @@ fun PcControlSettingsScreen(navController: NavController, tabBar: @Composable ()
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-
-            SettingCard(R.string.pc_settings_surface_title, R.string.pc_settings_surface_summary) {
-                PcSurfaceRadioGroup(selected = surface, onSelect = viewModel::setSurface)
-            }
 
             SettingCard(R.string.pc_settings_remote_name_title, R.string.pc_settings_remote_name_summary) {
                 RemoteNameEditor(

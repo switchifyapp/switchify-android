@@ -8,7 +8,6 @@ import com.enaboapps.switchify.pc.connection.PcRemoteNameSync
 import com.enaboapps.switchify.pc.control.PcControlConnection
 import com.enaboapps.switchify.pc.forwarding.PcForwardingPreferenceStore
 import com.enaboapps.switchify.pc.remote.PcRemotePreferences
-import com.enaboapps.switchify.pc.remote.PcRemoteSurface
 import com.enaboapps.switchify.pc.remote.PcTypingMode
 import com.enaboapps.switchify.pc.storage.PcSavedPc
 import kotlinx.coroutines.CancellationException
@@ -68,8 +67,6 @@ class PcControlSettingsViewModel(
         _remoteName.value = remoteNames.savedName()
         viewModelScope.launch { refreshSaved() }
     }
-
-    fun setSurface(surface: PcRemoteSurface) = preferences.setSurface(surface)
 
     fun setTypingMode(mode: PcTypingMode) = preferences.setTypingMode(mode)
 

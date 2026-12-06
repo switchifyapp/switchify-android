@@ -37,8 +37,6 @@
     <string name="pc_setup_not_now">Not now</string>
 
     <string name="pc_settings_description">PC control settings are stored only on this device.</string>
-    <string name="pc_settings_surface_title">Opening surface</string>
-    <string name="pc_settings_surface_summary">Shown first when the remote connects.</string>
     <string name="pc_settings_remote_name_title">Device name</string>
     <string name="pc_settings_remote_name_summary">Shown on computers when pairing and in their saved device list.</string>
     <string name="pc_settings_remote_name_save">Save name</string>

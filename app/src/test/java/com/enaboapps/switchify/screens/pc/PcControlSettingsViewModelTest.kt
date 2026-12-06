@@ -7,7 +7,6 @@ import com.enaboapps.switchify.pc.control.InMemoryPcPreferenceStorage
 import com.enaboapps.switchify.pc.forwarding.PcForwardingPreferenceStore
 import com.enaboapps.switchify.pc.forwarding.PcForwardingPreferences
 import com.enaboapps.switchify.pc.protocol.PcPlatform
-import com.enaboapps.switchify.pc.remote.PcRemoteSurface
 import com.enaboapps.switchify.pc.remote.PcTypingMode
 import com.enaboapps.switchify.pc.remote.PersistedPcRemotePreferences
 import com.enaboapps.switchify.pc.storage.PcSavedPc
@@ -62,11 +61,9 @@ class PcControlSettingsViewModelTest {
     }
 
     @Test
-    fun openingSurfaceAndTypingModeArePersisted() = viewModelTest { f ->
-        f.viewModel.setSurface(PcRemoteSurface.Window)
+    fun typingModeIsPersisted() = viewModelTest { f ->
         f.viewModel.setTypingMode(PcTypingMode.Draft)
         val reloaded = PersistedPcRemotePreferences(f.remoteStorage)
-        assertEquals(PcRemoteSurface.Window, reloaded.surface.value)
         assertEquals(PcTypingMode.Draft, reloaded.typingMode.value)
     }
 

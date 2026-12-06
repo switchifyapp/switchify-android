@@ -15,7 +15,7 @@ PC control is built into Switchify. Once paired with a computer running [Switchi
 Open **PC control** from Switchify's home screen. The first time, a three-step setup runs:
 
 1. **Meet PC control**: what it does, and a link to get Switchify PC.
-2. **Choose what opens first**: the surface shown on the Remote tab when a PC connects (Mouse, Typing, Window or Forwarding). You can change this later in PC control's Settings.
+2. **Choose what opens first**: the surface shown on the Remote tab when a PC connects (Mouse, Typing, Window or Forwarding). After that, the Remote tab opens on the surface you used last.
 3. **Connect with Bluetooth**: Android asks to allow **Nearby devices**. On versions before Android 12 it asks for **Location** instead, and Location must be turned on; Switchify does not use your location.
 
 <div class="screenshots">
@@ -40,7 +40,7 @@ In PC control's **Settings** tab:
 
 - **Default PC**: the computer used for automatic connection, or the most recently connected one.
 - **Device name**: how this device appears on computers when pairing (up to 40 characters, or the device model name).
-- **Opening surface** and **Typing mode** (live or draft).
+- **Typing mode**: live or draft.
 - **Pointer controls**: the pointer speed, movement repeat and displays reported by the connected computer. These are set on the computer.
 - **Switch Forwarding**: the hold-to-stop time. See [Switch Forwarding](/pc-control/switch-forwarding/).
 - **Connection diagnostics**: a log of connection events that stays on the device. Typed text and credentials are never recorded. You can copy, export or clear it.
@@ -49,7 +49,7 @@ PC control settings are stored only on this device.
 
 <div class="screenshots">
 <figure><img src="/screenshots/pc-list.webp" alt="The PCs tab searching for computers, with Looking for PCs, a Connection diagnostics row, and tabs for PCs, Remote and Settings at the bottom" loading="lazy"><figcaption>The PCs tab while searching.</figcaption></figure>
-<figure><img src="/screenshots/pc-settings.webp" alt="The PC control Settings tab with Opening surface options and a Device name field" loading="lazy"><figcaption>PC control's Settings tab.</figcaption></figure>
+<figure><img src="/screenshots/pc-settings.webp" alt="The PC control Settings tab with a Device name field" loading="lazy"><figcaption>PC control's Settings tab.</figcaption></figure>
 </div>
 
 ## Opening PC control quickly
