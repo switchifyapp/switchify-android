@@ -12,7 +12,7 @@ All code must follow [`CODE_STANDARDS.md`](CODE_STANDARDS.md), including its rul
 - Use existing libraries and utilities already in the codebase
 - Check imports and dependencies - never assume libraries are available
 - Look at neighboring files and existing components for patterns
-- NO comments unless explicitly requested
+- No comments except to explain a non-obvious why (see `CODE_STANDARDS.md`)
 - Use meaningful variable and function names that are self-documenting
 
 ### Architecture Patterns
