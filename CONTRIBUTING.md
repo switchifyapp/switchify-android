@@ -41,6 +41,8 @@ See the [README](README.md#setup) for cloning, configuring `local.properties`, a
 
 ## Code style
 
+All code must follow [CODE_STANDARDS.md](CODE_STANDARDS.md). In short:
+
 - Follow the patterns of neighboring files. Use meaningful, self-documenting names; avoid comments unless the *why* is non-obvious.
 - Compose UI: Material 3, reuse existing components, theme via `MaterialTheme.colorScheme`.
 - Coroutines: `Default` for CPU work, `IO` for network/disk. Be careful inside the accessibility service — ANRs there break the whole point of the app.

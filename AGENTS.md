@@ -5,6 +5,8 @@ Switchify is an Android accessibility service app that helps users with mobility
 
 ## Code Style & Standards
 
+All code must follow [`CODE_STANDARDS.md`](CODE_STANDARDS.md), including its rules on reuse and deduplication. Read it before writing or reviewing code.
+
 ### Kotlin Conventions
 - Follow existing code patterns and naming conventions
 - Use existing libraries and utilities already in the codebase
