@@ -171,7 +171,7 @@ class GestureMenuStructure(
                             labelResource = R.string.save_recording,
                             descriptionResource = R.string.menu_item_save_recording_description,
                             drawableId = R.drawable.ic_save_recording,
-                            action = { GesturePatternRecorder.saveRecording(context) }
+                            action = { GesturePatternRecorder.saveRecording(context, coroutineScope) }
                         )
                     } else if (!GesturePatternRecorder.isRecording()) {
                         MenuItem(

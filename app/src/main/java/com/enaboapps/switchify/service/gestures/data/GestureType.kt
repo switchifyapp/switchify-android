@@ -86,4 +86,9 @@ enum class GestureType {
             else -> false
         }
     }
+
+    companion object {
+        /** Returns the gesture type stored as [name], or null when this version does not know it. */
+        fun fromName(name: String): GestureType? = entries.firstOrNull { it.name == name }
+    }
 }

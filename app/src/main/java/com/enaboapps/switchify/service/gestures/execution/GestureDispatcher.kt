@@ -197,7 +197,7 @@ class GestureDispatcher(
                             // system confirms the gesture actually ran
                             gestureData?.let { data ->
                                 GestureCaptureRouter.onGesturePerformed(data)
-                                GesturePatternRecorder.addGesture(data, accessibilityService)
+                                GesturePatternRecorder.addGesture(data, accessibilityService, accessibilityService.getServiceScope())
                             }
                             handler.onGestureCompleted(gestureType)
                         } catch (e: Exception) {
@@ -355,7 +355,7 @@ class GestureDispatcher(
                 mainHandler.removeCallbacks(watchdog)
                 try {
                     GestureCaptureRouter.onGesturePerformed(gestureData)
-                    GesturePatternRecorder.addGesture(gestureData, accessibilityService)
+                    GesturePatternRecorder.addGesture(gestureData, accessibilityService, accessibilityService.getServiceScope())
                     GestureStateManager.notifyGestureDispatchCompleted(gestureType)
                     onCompleted?.invoke()
                 } catch (error: Throwable) {

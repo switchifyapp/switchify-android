@@ -48,6 +48,8 @@ A gesture pattern is a recorded sequence of gestures that plays back with one se
 2. Perform the gestures you want, one after another, through the menu as usual.
 3. Open the Gesture Patterns submenu again and choose **Save Recording**, or **Cancel Recording** to discard it.
 
+A message confirms the save. If the pattern could not be saved, a message says so and you can record it again.
+
 Saved patterns appear in the same submenu. **Settings → Gestures → Gesture Patterns** is where you rename, reorder and delete them, and where two options live:
 
 - **Manual Pattern Progression**: advance through the steps by pressing a switch instead of on a timer.

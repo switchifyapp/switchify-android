@@ -8,7 +8,6 @@ import com.enaboapps.switchify.service.gestures.patterns.store.GesturePatternSto
 import com.enaboapps.switchify.service.window.MessageSeverity
 import com.enaboapps.switchify.service.window.ServiceMessageHUD
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
@@ -56,8 +55,10 @@ object GesturePatternRecorder {
 
     /**
      * Saves the current recording.
+     *
+     * @param scope The service scope the save runs in, so it is cancelled when the service stops.
      */
-    fun saveRecording(context: Context) {
+    fun saveRecording(context: Context, scope: CoroutineScope) {
         if (!isRecording) {
             Log.w(TAG, "No recording in progress")
             return
@@ -70,14 +71,23 @@ object GesturePatternRecorder {
             return
         }
 
-        val scope = CoroutineScope(Dispatchers.IO)
+        val gestures = recordedGestures.toList()
+        recordedGestures.clear()
+
         scope.launch {
             val store = createGesturePatternStore(context)
 
-            val name = recordedGestures.joinToString(separator = ", ") { it.gestureType.name }
-            val patternId = store.addPattern(name, recordedGestures)
+            val name = gestures.joinToString(separator = ", ") { it.gestureType.name }
+            val patternId = store.addPattern(name, gestures)
+            if (patternId == null) {
+                ServiceMessageHUD.instance.showMessage(
+                    R.string.save_gesture_pattern_failed,
+                    ServiceMessageHUD.MessageType.DISAPPEARING,
+                    severity = MessageSeverity.Error
+                )
+                return@launch
+            }
             Log.i(TAG, "Saved gesture pattern with ID: $patternId")
-            recordedGestures.clear()
 
             ServiceMessageHUD.instance.showMessage(
                 R.string.saved_gesture_pattern,
@@ -107,9 +117,10 @@ object GesturePatternRecorder {
      *
      * @param gesture The gesture data to add
      * @param context The application context
+     * @param scope The service scope a full recording is saved in
      * @return true if the gesture was added, false if not recording
      */
-    fun addGesture(gesture: GestureData, context: Context): Boolean {
+    fun addGesture(gesture: GestureData, context: Context, scope: CoroutineScope): Boolean {
         if (!isRecording) {
             Log.w(TAG, "Cannot add gesture: not recording")
             return false
@@ -117,7 +128,7 @@ object GesturePatternRecorder {
 
         recordedGestures.add(gesture)
         if (recordedGestures.size == 10) {
-            saveRecording(context)
+            saveRecording(context, scope)
         }
         Log.d(TAG, "Added gesture to recording, total gestures: ${recordedGestures.size}")
         return true

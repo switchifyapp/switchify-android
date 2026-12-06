@@ -40,6 +40,7 @@
     <string name="save_recording">Save Recording</string>
     <string name="cancel_recording">Cancel Recording</string>
     <string name="saved_gesture_pattern">Saved gesture pattern. You can give it a more descriptive name in the app settings.</string>
+    <string name="save_gesture_pattern_failed">Couldn\'t save the gesture pattern. Try recording it again.</string>
     <string name="recording_canceled">Recording canceled. It will not be saved.</string>
 
 

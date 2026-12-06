@@ -25,7 +25,8 @@ data class GestureDataEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val patternId: String,
-    val gestureType: GestureType,
+    // Stored as the raw name so a type this version does not know skips its pattern instead of failing every read.
+    val gestureType: String,
     val startX: Float,
     val startY: Float,
     val endX: Float?,
@@ -33,9 +34,10 @@ data class GestureDataEntity(
     val fingerCount: Int = 1,
     val fingerMode: String? = null
 ) {
-    fun toGestureData(): GestureData {
+    fun toGestureData(): GestureData? {
+        val knownGestureType = GestureType.fromName(gestureType) ?: return null
         return GestureData(
-            gestureType = gestureType,
+            gestureType = knownGestureType,
             startPoint = android.graphics.PointF(startX, startY),
             endPoint = if (endX != null && endY != null) android.graphics.PointF(
                 endX,
@@ -56,7 +58,7 @@ data class GestureDataEntity(
         fun fromGestureData(patternId: String, gestureData: GestureData): GestureDataEntity {
             return GestureDataEntity(
                 patternId = patternId,
-                gestureType = gestureData.gestureType,
+                gestureType = gestureData.gestureType.name,
                 startX = gestureData.startPoint.x,
                 startY = gestureData.startPoint.y,
                 endX = gestureData.endPoint?.x,
