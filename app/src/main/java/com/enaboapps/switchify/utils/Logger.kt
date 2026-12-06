@@ -169,7 +169,7 @@ object Logger {
 
     internal fun currentUserId(prefs: PreferenceManager? = preferenceManager): String {
         return userIdOverride?.invoke()
-            ?: runCatching { AuthRepository.instance.getCurrentUser()?.email }.getOrNull()
+            ?: runCatching { AuthRepository.instance.getCurrentUser()?.id }.getOrNull()
             ?: deviceUserId(prefs)
     }
 

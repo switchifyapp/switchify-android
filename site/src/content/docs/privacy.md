@@ -11,7 +11,7 @@ Switchify does not send usage events or crash reports unless you turn on **Share
 <figure><img src="/screenshots/onboarding-diagnostics.webp" alt="The Help improve Switchify setup step explaining diagnostic data, stating that Switchify never sends the content of your screen, with Share diagnostic data and No thanks buttons" loading="lazy"><figcaption>The setup step. No thanks is the default.</figcaption></figure>
 </div>
 
-When it is on, Switchify sends usage events (which features you use) and crash reports so problems can be found and fixed. If you are signed in, the reports are linked to your account email. **Switchify never sends the content of your screen.**
+When it is on, Switchify sends usage events (which features you use) and crash reports so problems can be found and fixed. If you are signed in, the reports are linked to your account ID, not your email address. If you are not signed in, they are linked to a random ID created for this install. **Switchify never sends the content of your screen.**
 
 Sending feedback from the app also uses this channel, so **Send Feedback** only works while diagnostic data sharing is on. Feedback can include an email address if you want a reply.
 
