@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.activities.ui.theme.EyebrowTextStyle
@@ -41,7 +42,9 @@ import com.enaboapps.switchify.theme.Dimens
  * A field that displays the current switch action and navigates to
  * [SwitchActionSelectionScreen] when clicked to select a different action.
  *
- * @param navController Navigation controller for navigating and receiving results.
+ * @param navController Navigation controller for navigating to the selection screen.
+ * @param backStackEntry The back stack entry of the screen hosting this field; the selected
+ * action is returned through its saved state handle.
  * @param titleResId Resource ID for the field title.
  * @param titleResIdArgs Optional format arguments for the title resource.
  * @param switchAction The currently selected action.
@@ -52,6 +55,7 @@ import com.enaboapps.switchify.theme.Dimens
 @Composable
 fun SwitchActionField(
     navController: NavController,
+    backStackEntry: NavBackStackEntry,
     titleResId: Int,
     titleResIdArgs: Array<Any>? = null,
     switchAction: SwitchAction,
@@ -71,8 +75,7 @@ fun SwitchActionField(
     val requestId = "$profileId:$titleResId:${titleResIdArgs?.joinToString()}"
 
     // Observe the SavedStateHandle result using LaunchedEffect with the result as key
-    val entry = androidx.lifecycle.compose.LocalLifecycleOwner.current as androidx.navigation.NavBackStackEntry
-    val savedStateHandle = entry.savedStateHandle
+    val savedStateHandle = backStackEntry.savedStateHandle
     val resultActionId by savedStateHandle.getStateFlow<Int?>(SELECTED_ACTION_ID_KEY, null).collectAsState()
 
     // When we have a result and we're waiting for it, consume it
@@ -93,7 +96,7 @@ fun SwitchActionField(
         shape = MaterialTheme.shapes.medium,
         onClick = {
             waitingForResult = true
-            savedStateHandle?.set("action_request_id", requestId)
+            savedStateHandle.set("action_request_id", requestId)
             navController.navigate(
                 SwitchProfileRoutes.actionSelection(profileId, switchAction.id)
             )

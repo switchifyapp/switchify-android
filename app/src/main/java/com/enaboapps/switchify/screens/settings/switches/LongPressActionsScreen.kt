@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.height
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
@@ -45,6 +46,7 @@ import com.enaboapps.switchify.switches.SwitchHoldPolicy
 @Composable
 fun LongPressActionsScreen(
     navController: NavController,
+    backStackEntry: NavBackStackEntry,
     code: String,
     profileId: String? = null
 ) {
@@ -130,6 +132,7 @@ fun LongPressActionsScreen(
                 Column {
                     SwitchActionField(
                         navController = navController,
+                        backStackEntry = backStackEntry,
                         titleResId = R.string.section_title_long_press_action,
                         titleResIdArgs = arrayOf(index + 1),
                         switchAction = action,

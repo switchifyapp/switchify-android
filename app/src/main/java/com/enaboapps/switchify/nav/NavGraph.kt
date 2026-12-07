@@ -171,23 +171,23 @@ fun NavGraph(navController: NavHostController) {
             }
         }
         composable(NavigationRoute.AddNewExternalSwitch.name) {
-            AddEditExternalSwitchScreen(navController)
+            AddEditExternalSwitchScreen(navController, it)
         }
         composable("${NavigationRoute.AddNewExternalSwitch.name}/{profileId}") {
             it.arguments?.getString("profileId")?.let { profileId ->
-                AddEditExternalSwitchScreen(navController, profileId = profileId)
+                AddEditExternalSwitchScreen(navController, it, profileId = profileId)
             }
         }
         composable("${NavigationRoute.EditExternalSwitch.name}/{code}") {
             it.arguments?.getString("code")?.let { code ->
-                AddEditExternalSwitchScreen(navController, code)
+                AddEditExternalSwitchScreen(navController, it, code)
             }
         }
         composable("${NavigationRoute.EditExternalSwitch.name}/{profileId}/{code}") {
             val profileId = it.arguments?.getString("profileId")
             val code = it.arguments?.getString("code")
             if (profileId != null && code != null) {
-                AddEditExternalSwitchScreen(navController, code, profileId)
+                AddEditExternalSwitchScreen(navController, it, code, profileId)
             }
         }
         composable(NavigationRoute.EnableAccessibilityService.name) {
@@ -203,23 +203,23 @@ fun NavGraph(navController: NavHostController) {
             AccessTechniqueSettingsScreen(navController)
         }
         composable(NavigationRoute.AddNewCameraSwitch.name) {
-            AddEditCameraSwitchScreen(navController)
+            AddEditCameraSwitchScreen(navController, it)
         }
         composable("${NavigationRoute.AddNewCameraSwitch.name}/{profileId}") {
             it.arguments?.getString("profileId")?.let { profileId ->
-                AddEditCameraSwitchScreen(navController, profileId = profileId)
+                AddEditCameraSwitchScreen(navController, it, profileId = profileId)
             }
         }
         composable("${NavigationRoute.EditCameraSwitch.name}/{code}") {
             it.arguments?.getString("code")?.let { code ->
-                AddEditCameraSwitchScreen(navController, code)
+                AddEditCameraSwitchScreen(navController, it, code)
             }
         }
         composable("${NavigationRoute.EditCameraSwitch.name}/{profileId}/{code}") {
             val profileId = it.arguments?.getString("profileId")
             val code = it.arguments?.getString("code")
             if (profileId != null && code != null) {
-                AddEditCameraSwitchScreen(navController, code, profileId)
+                AddEditCameraSwitchScreen(navController, it, code, profileId)
             }
         }
         composable(NavigationRoute.Debug.name) {
@@ -287,14 +287,14 @@ fun NavGraph(navController: NavHostController) {
         }
         composable("${NavigationRoute.LongPressActions.name}/{code}") {
             it.arguments?.getString("code")?.let { code ->
-                LongPressActionsScreen(navController, code)
+                LongPressActionsScreen(navController, it, code)
             }
         }
         composable("${NavigationRoute.LongPressActions.name}/{profileId}/{code}") {
             val profileId = it.arguments?.getString("profileId")
             val code = it.arguments?.getString("code")
             if (profileId != null && code != null) {
-                LongPressActionsScreen(navController, code, profileId)
+                LongPressActionsScreen(navController, it, code, profileId)
             }
         }
     }

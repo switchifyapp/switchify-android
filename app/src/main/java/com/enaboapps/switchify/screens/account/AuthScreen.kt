@@ -40,6 +40,7 @@ import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.OfficialGoogleSignInButton
 import com.enaboapps.switchify.components.TextArea
 import com.enaboapps.switchify.nav.NavigationRoute
+import com.enaboapps.switchify.utils.findActivity
 import kotlinx.coroutines.delay
 
 @Composable
@@ -51,11 +52,6 @@ fun AuthScreen(
 
     val viewModel: AuthViewModel = viewModel {
         AuthViewModel() // No context stored
-    }
-
-    // Initialize Google Sign-In with Context
-    LaunchedEffect(Unit) {
-        viewModel.initializeGoogleSignIn(context)
     }
 
     val uiState by viewModel.uiState.collectAsState()
@@ -78,7 +74,7 @@ fun AuthScreen(
                     errorMessage = errorMessage,
                     onClearError = viewModel::clearError,
                     onGoogleSignInClick = {
-                        viewModel.signInWithGoogle()
+                        context.findActivity()?.let(viewModel::signInWithGoogle)
                     }
                 )
             }

@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.components.ActionButton
@@ -40,6 +41,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun AddEditCameraSwitchScreen(
     navController: NavController,
+    backStackEntry: NavBackStackEntry,
     code: String? = null,
     profileId: String? = null
 ) {
@@ -120,7 +122,7 @@ fun AddEditCameraSwitchScreen(
             }
         }
         key(refresh) {
-            MainContent(code, viewModel, navController, targetProfileId)
+            MainContent(code, viewModel, navController, backStackEntry, targetProfileId)
         }
     }
 }
@@ -130,6 +132,7 @@ private fun MainContent(
     code: String?,
     viewModel: AddEditCameraSwitchScreenModel,
     navController: NavController,
+    backStackEntry: NavBackStackEntry,
     profileId: String
 ) {
     val context = LocalContext.current
@@ -178,6 +181,7 @@ private fun MainContent(
         // Action Selection
         SwitchActionField(
             navController = navController,
+            backStackEntry = backStackEntry,
             titleResId = R.string.section_title_action,
             switchAction = viewModel.action.value,
             profileId = profileId,

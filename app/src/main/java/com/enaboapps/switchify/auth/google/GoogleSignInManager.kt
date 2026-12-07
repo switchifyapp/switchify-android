@@ -1,6 +1,6 @@
 package com.enaboapps.switchify.auth.google
 
-import android.content.Context
+import android.app.Activity
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetCredentialResponse
@@ -16,16 +16,19 @@ import java.util.UUID
  * Modern Google Sign-In implementation using Credential Manager API
  * This replaces the deprecated GoogleSignInHelper
  */
-class GoogleSignInManager(private val context: Context) {
-
-    private val credentialManager = CredentialManager.create(context)
+class GoogleSignInManager {
 
     /**
      * Sign in with Google using Credential Manager
+     * @param activity Hosts the account picker. It is used for this call only and never stored,
+     * so a caller that outlives the Activity (such as a ViewModel) does not leak it.
      * @param filterByAuthorizedAccounts If true, only shows accounts that have previously authorized the app
      * @return GoogleSignInResult containing the authentication result
      */
-    suspend fun signIn(filterByAuthorizedAccounts: Boolean = false): GoogleSignInResult {
+    suspend fun signIn(
+        activity: Activity,
+        filterByAuthorizedAccounts: Boolean = false
+    ): GoogleSignInResult {
         return try {
             // Google receives the hashed nonce; Supabase receives the raw nonce and
             // verifies that its hash matches the one embedded in the ID token.
@@ -46,8 +49,8 @@ class GoogleSignInManager(private val context: Context) {
                 .build()
 
             // Get credentials
-            val result = credentialManager.getCredential(
-                context = context,
+            val result = CredentialManager.create(activity).getCredential(
+                context = activity,
                 request = request
             )
 
@@ -65,15 +68,8 @@ class GoogleSignInManager(private val context: Context) {
     /**
      * Sign in with Google for new users (shows all Google accounts)
      */
-    suspend fun signInForNewUser(): GoogleSignInResult {
-        return signIn(filterByAuthorizedAccounts = false)
-    }
-
-    /**
-     * Sign in with Google for returning users (shows only authorized accounts)
-     */
-    suspend fun signInForReturningUser(): GoogleSignInResult {
-        return signIn(filterByAuthorizedAccounts = true)
+    suspend fun signInForNewUser(activity: Activity): GoogleSignInResult {
+        return signIn(activity, filterByAuthorizedAccounts = false)
     }
 
     private fun handleCredentialResponse(
