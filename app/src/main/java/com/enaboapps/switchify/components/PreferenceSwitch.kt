@@ -34,6 +34,7 @@ fun PreferenceSwitch(
         } else {
             null
         },
+        role = Role.Switch,
         rowSemantics = {
             role = Role.Switch
             toggleableState = ToggleableState(isChecked)

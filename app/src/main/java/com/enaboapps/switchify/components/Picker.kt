@@ -1,7 +1,6 @@
 package com.enaboapps.switchify.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -76,12 +75,10 @@ fun <T> Picker(
             .heightIn(min = 60.dp)
             .background(triggerColor)
             .settingsSearchHighlight(titleResId)
-            .clickable(
-                enabled = enabled,
+            .pressFeedbackClickable(
                 interactionSource = interactionSource,
-                indication = null,
-                role = Role.Button,
-                onClick = { expanded = true }
+                onClick = { expanded = true },
+                enabled = enabled
             )
             .alpha(if (enabled) 1f else 0.55f)
             .padding(horizontal = Dimens.spaceM, vertical = 14.dp),
@@ -146,6 +143,8 @@ fun <T> Picker(
     }
 }
 
+private val PickerOptionShape = RoundedCornerShape(12.dp)
+
 @Composable
 fun PickerOption(
     label: String,
@@ -171,8 +170,9 @@ fun PickerOption(
                 indication = null,
                 role = Role.RadioButton,
                 onClick = onClick
-            ),
-        shape = RoundedCornerShape(12.dp),
+            )
+            .focusBorder(interactionSource, PickerOptionShape),
+        shape = PickerOptionShape,
         color = optionColor
     ) {
         Row(

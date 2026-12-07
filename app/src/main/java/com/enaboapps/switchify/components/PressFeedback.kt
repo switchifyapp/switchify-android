@@ -4,13 +4,22 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import com.enaboapps.switchify.theme.Dimens
 
 /**
  * Spring-driven press scale used across the app (matches the PC control tiles).
@@ -60,4 +69,41 @@ fun animatedPressContainerColor(
         label = "pressContainerColor"
     )
     return color
+}
+
+/**
+ * Clickable without a ripple, for controls whose press feedback comes from
+ * [animatedPressContainerColor] and [springPressScale]; pass them the same [interactionSource].
+ * Adds [focusBorder] so keyboard users can see which control has focus.
+ */
+@Composable
+fun Modifier.pressFeedbackClickable(
+    interactionSource: MutableInteractionSource,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    role: Role = Role.Button,
+    shape: Shape = RectangleShape
+): Modifier = clickable(
+    enabled = enabled,
+    role = role,
+    interactionSource = interactionSource,
+    indication = null,
+    onClick = onClick
+).focusBorder(interactionSource, shape)
+
+/**
+ * Primary-coloured border while [interactionSource] has keyboard focus. Setting
+ * `indication = null` also removes the default focus highlight, so those controls need this.
+ */
+@Composable
+fun Modifier.focusBorder(
+    interactionSource: InteractionSource,
+    shape: Shape = RectangleShape
+): Modifier {
+    val focused by interactionSource.collectIsFocusedAsState()
+    return if (focused) {
+        border(Dimens.focusBorderWidth, MaterialTheme.colorScheme.primary, shape)
+    } else {
+        this
+    }
 }

@@ -12,4 +12,6 @@ object Dimens {
 
     val heroIconSize = 56.dp
     val heroPipSize = 12.dp
+
+    val focusBorderWidth = 2.dp
 }
