@@ -25,6 +25,7 @@ import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.lifecycle.awaitInstance
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
@@ -32,13 +33,16 @@ import androidx.lifecycle.Observer
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.service.core.ServiceCore
 import com.enaboapps.switchify.service.face.FaceProcessingService
+import com.enaboapps.switchify.service.utils.launchTeardown
 import com.enaboapps.switchify.service.window.MessageSeverity
 import com.enaboapps.switchify.service.window.ServiceMessageHUD
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +51,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeout
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -124,6 +129,7 @@ class CameraForegroundService : Service(), CameraLifecycle {
         // Performance tuning
         private const val TARGET_FPS = 15 // Reduced from 30fps to reduce processing load
         private const val MIN_FRAME_INTERVAL_MS = 1000L / TARGET_FPS // ~67ms between frames
+        private const val CAMERA_PROVIDER_TIMEOUT_MS = 10_000L
         private const val MAX_PROCESSING_TIME_MS =
             150L // Skip if processing takes longer than 150ms
     }
@@ -181,22 +187,16 @@ class CameraForegroundService : Service(), CameraLifecycle {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.d(TAG, "Service started")
-        return START_STICKY
+        // CameraServiceController starts and binds this service whenever a camera switch
+        // needs it. A system restart would come back with no client to drive the camera,
+        // holding the wake lock and notification for nothing.
+        return START_NOT_STICKY
     }
 
     override fun onDestroy() {
         Log.d(TAG, "Service destroyed")
-
-        // Release wake lock
-        wakeLock?.let { wl ->
-            if (wl.isHeld) {
-                wl.release()
-                Log.d(TAG, "Wake lock released")
-            }
-            wakeLock = null
-        }
-
-        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+        releaseWakeLock()
+        serviceScope.launchTeardown {
             try {
                 cleanup()
             } finally {
@@ -204,6 +204,16 @@ class CameraForegroundService : Service(), CameraLifecycle {
             }
         }
         super.onDestroy()
+    }
+
+    private fun releaseWakeLock() {
+        wakeLock?.let { wl ->
+            if (wl.isHeld) {
+                wl.release()
+                Log.d(TAG, "Wake lock released")
+            }
+            wakeLock = null
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -536,18 +546,34 @@ class CameraForegroundService : Service(), CameraLifecycle {
             retryJob = null
             val owner = currentLifecycleOwner ?: return@launch
             try {
-                if (cameraProvider == null) {
-                    val future = ProcessCameraProvider.getInstance(this@CameraForegroundService)
-                    cameraProvider = future.get()
-                }
+                cameraProvider = cameraProvider ?: awaitCameraProvider()
                 setupImageAnalysis()
                 bindCameraUseCases(owner)
                 isProcessing = true
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                Log.e(TAG, "Camera retry failed", e)
+                Logger.log(
+                    LogEvent.CameraStartFailed,
+                    data = mapOf(
+                        "result" to "failure",
+                        "reason" to "retry_exception"
+                    ),
+                    throwable = e
+                )
                 retryAttempt++
                 handleRecoverableIssue()
             }
         }
+    }
+
+    private suspend fun awaitCameraProvider(): ProcessCameraProvider = try {
+        withTimeout(CAMERA_PROVIDER_TIMEOUT_MS) {
+            ProcessCameraProvider.awaitInstance(this@CameraForegroundService)
+        }
+    } catch (e: TimeoutCancellationException) {
+        throw IllegalStateException("Camera provider not ready after ${CAMERA_PROVIDER_TIMEOUT_MS}ms", e)
     }
 
     private fun handleRecoverableIssue() {
@@ -818,14 +844,7 @@ class CameraForegroundService : Service(), CameraLifecycle {
             availabilityCallback = null
             cameraManager = null
 
-            // Ensure wake lock is released during cleanup
-            wakeLock?.let { wl ->
-                if (wl.isHeld) {
-                    wl.release()
-                    Log.d(TAG, "Wake lock released during cleanup")
-                }
-                wakeLock = null
-            }
+            releaseWakeLock()
 
             _lifecycleState.value = CameraLifecycle.State.DESTROYED
             Log.i(TAG, "Camera service cleaned up successfully")

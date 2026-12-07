@@ -3,32 +3,55 @@ package com.enaboapps.switchify.service.face.processing
 import android.content.Context
 import android.graphics.Bitmap
 import android.util.Log
+import com.enaboapps.switchify.utils.LogEvent
+import com.enaboapps.switchify.utils.Logger
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.facelandmarker.FaceLandmarker
+import com.google.mediapipe.tasks.vision.facelandmarker.FaceLandmarkerResult
 
 /**
- * Manages MediaPipe face landmarker initialization and processing
+ * Manages MediaPipe face landmarker loading and processing.
+ *
+ * The model is loaded at most once. A failed load is not retried, because the
+ * causes (a missing or corrupt model asset, an unsupported device) do not change
+ * from one frame to the next and every attempt is expensive.
  */
-class MediaPipeManager {
-    private var faceLandmarker: FaceLandmarker? = null
+class MediaPipeManager(
+    private val createFaceLandmarker: () -> FaceLandmarker,
+    private val onLoadFailed: (Exception) -> Unit
+) {
+    private sealed interface LandmarkerState {
+        data object NotLoaded : LandmarkerState
+        data class Loaded(val landmarker: FaceLandmarker) : LandmarkerState
+        data object LoadFailed : LandmarkerState
+    }
+
+    private var state: LandmarkerState = LandmarkerState.NotLoaded
 
     companion object {
         private const val TAG = "MediaPipeManager"
-    }
+        private const val MODEL_ASSET_PATH = "face_landmarker.task"
 
-    fun ensureFaceLandmarker(context: Context): Boolean {
-        if (faceLandmarker == null) {
-            initFaceLandmarker(context)
-        }
-        return faceLandmarker != null
-    }
+        fun forContext(context: Context): MediaPipeManager = MediaPipeManager(
+            createFaceLandmarker = { createVideoFaceLandmarker(context) },
+            onLoadFailed = { e ->
+                Log.e(TAG, "Failed to load face landmarker", e)
+                Logger.log(
+                    LogEvent.CameraStartFailed,
+                    data = mapOf(
+                        "result" to "failure",
+                        "reason" to "face_landmarker_load_failed"
+                    ),
+                    throwable = e
+                )
+            }
+        )
 
-    private fun initFaceLandmarker(context: Context) {
-        try {
+        private fun createVideoFaceLandmarker(context: Context): FaceLandmarker {
             val baseOptions = BaseOptions.builder()
-                .setModelAssetPath("face_landmarker.task")
+                .setModelAssetPath(MODEL_ASSET_PATH)
                 .build()
 
             val options = FaceLandmarker.FaceLandmarkerOptions.builder()
@@ -39,19 +62,26 @@ class MediaPipeManager {
                 .setNumFaces(1)
                 .build()
 
-            faceLandmarker = FaceLandmarker.createFromOptions(context, options)
-            Log.d(TAG, "Face landmarker initialized successfully")
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to initialize face landmarker", e)
-            faceLandmarker = null
+            return FaceLandmarker.createFromOptions(context, options)
         }
     }
 
-    fun detectForVideo(
-        bitmap: Bitmap,
-        timestampMs: Long
-    ): com.google.mediapipe.tasks.vision.facelandmarker.FaceLandmarkerResult? {
-        val landmarker = faceLandmarker ?: return null
+    fun ensureFaceLandmarker(): Boolean {
+        if (state == LandmarkerState.NotLoaded) {
+            state = loadFaceLandmarker()
+        }
+        return state is LandmarkerState.Loaded
+    }
+
+    private fun loadFaceLandmarker(): LandmarkerState = try {
+        LandmarkerState.Loaded(createFaceLandmarker())
+    } catch (e: Exception) {
+        onLoadFailed(e)
+        LandmarkerState.LoadFailed
+    }
+
+    fun detectForVideo(bitmap: Bitmap, timestampMs: Long): FaceLandmarkerResult? {
+        val landmarker = (state as? LandmarkerState.Loaded)?.landmarker ?: return null
         return try {
             val mpImage = BitmapImageBuilder(bitmap).build()
             landmarker.detectForVideo(mpImage, timestampMs)
@@ -62,7 +92,7 @@ class MediaPipeManager {
     }
 
     fun close() {
-        faceLandmarker?.close()
-        faceLandmarker = null
+        (state as? LandmarkerState.Loaded)?.landmarker?.close()
+        state = LandmarkerState.NotLoaded
     }
 }

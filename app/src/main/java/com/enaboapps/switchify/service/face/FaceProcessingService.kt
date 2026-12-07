@@ -32,7 +32,7 @@ class FaceProcessingService(context: Context) {
     private var isCleanedUp = false
 
     // Modular components
-    private val mediaPipeManager = MediaPipeManager()
+    private val mediaPipeManager = MediaPipeManager.forContext(appContext)
     private val blendshapeProcessor = BlendshapeProcessor()
     private val faceStateManager = FaceStateManager()
     private val headPoseCalculator = HeadPoseCalculator(appContext)
@@ -181,7 +181,7 @@ class FaceProcessingService(context: Context) {
                 }
 
                 // Ensure MediaPipe is initialized
-                if (!mediaPipeManager.ensureFaceLandmarker(appContext)) {
+                if (!mediaPipeManager.ensureFaceLandmarker()) {
                     callback(null)
                     return@post
                 }
@@ -294,12 +294,18 @@ class FaceProcessingService(context: Context) {
         isCleanedUp = true
         processingHandler.removeCallbacksAndMessages(null)
 
-        // Clean up modular components
+        // Released on the processing thread so a frame already inside detectForVideo
+        // finishes before the native landmarker is closed underneath it.
+        if (!processingHandler.post(::releaseComponents)) {
+            releaseComponents()
+        }
+        processingThread.quitSafely()
+    }
+
+    private fun releaseComponents() {
         mediaPipeManager.close()
         blendshapeProcessor.reset()
         faceStateManager.reset()
         headPoseCalculator.reset()
-
-        processingThread.quitSafely()
     }
 }
