@@ -6,7 +6,7 @@ import android.graphics.Typeface
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.TypedValue
-import com.enaboapps.switchify.service.menu.structure.MenuConstants
+import com.enaboapps.switchify.service.menu.structure.MenuId
 import com.enaboapps.switchify.service.window.MenuHighlightHud
 import kotlin.math.ceil
 
@@ -77,6 +77,6 @@ internal object MenuGridMeasurer {
      * exactly where the title sits, so the row is dropped to give that height
      * back to content.
      */
-    fun showsTitle(context: Context, menuId: String?): Boolean =
-        MenuConstants.getTitleResource(menuId) != null && MenuHighlightHud.reservedTopPx(context) > 0
+    fun showsTitle(context: Context, menuId: MenuId): Boolean =
+        menuId.titleResource != null && MenuHighlightHud.reservedTopPx(context) > 0
 }

@@ -36,7 +36,7 @@ import com.enaboapps.switchify.screens.settings.menu.models.MenuCustomizationScr
 import com.enaboapps.switchify.screens.settings.menu.models.PaletteItem
 import com.enaboapps.switchify.service.menu.MenuItem
 import com.enaboapps.switchify.service.menu.MenuGridMeasurer
-import com.enaboapps.switchify.service.menu.structure.MenuConstants
+import com.enaboapps.switchify.service.menu.structure.MenuId
 
 /**
  * Hosts the editor for a single menu's customization. Reached from
@@ -44,23 +44,20 @@ import com.enaboapps.switchify.service.menu.structure.MenuConstants
  * route; the menu is fixed for the lifetime of this screen.
  *
  * @param navController Navigation controller used to handle navigation from this screen.
- * @param menuId Identifier of the menu being customized (eg `"main_menu"`).
+ * @param menuId The menu being customized.
  */
 @Composable
-fun MenuCustomizationScreen(navController: NavController, menuId: String) {
+fun MenuCustomizationScreen(navController: NavController, menuId: MenuId) {
     val context = LocalContext.current
-    val screenModel: MenuCustomizationScreenModel = viewModel(key = menuId) {
+    val screenModel: MenuCustomizationScreenModel = viewModel(key = menuId.storedId) {
         MenuCustomizationScreenModel(
             context.applicationContext as android.app.Application,
             initialMenuId = menuId
         )
     }
 
-    val titleResId = MenuConstants.customizableMenus.firstOrNull { it.first == menuId }?.second
-        ?: R.string.screen_title_menu_customization
-
     BaseView(
-        titleResId = titleResId,
+        titleResId = menuId.customizationLabel,
         navController = navController,
         enableScroll = false,
         padding = 0.dp,
@@ -89,7 +86,7 @@ fun MenuCustomizationScreen(navController: NavController, menuId: String) {
  * @param menuId The menu being customized — used to compute the palette filter list.
  */
 @Composable
-fun MenuCustomizationContent(screenModel: MenuCustomizationScreenModel, menuId: String) {
+fun MenuCustomizationContent(screenModel: MenuCustomizationScreenModel, menuId: MenuId) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val menuItems by screenModel.menuItems.collectAsState()
@@ -119,12 +116,12 @@ fun MenuCustomizationContent(screenModel: MenuCustomizationScreenModel, menuId: 
     if (paletteDialogVisible) {
         PaletteDialog(
             items = availablePaletteItems,
-            availableMenus = MenuConstants.customizableMenus.filter { it.first != menuId },
+            availableMenus = MenuId.customizable.filter { it != menuId },
             selectedFilter = paletteFilter,
             onFilterChange = { screenModel.setPaletteFilter(it) },
             onDismiss = { screenModel.closePalette() },
-            onAddItem = { sourceMenuId, itemId ->
-                screenModel.addItemToMenu(sourceMenuId, itemId)
+            onAddItem = { sourceMenu, itemId ->
+                screenModel.addItemToMenu(sourceMenu, itemId)
             }
         )
     }
@@ -265,17 +262,17 @@ fun MenuCustomizationContent(screenModel: MenuCustomizationScreenModel, menuId: 
 @Composable
 fun PaletteDialog(
     items: List<PaletteItem>,
-    availableMenus: List<Pair<String, Int>>,
-    selectedFilter: String?,
-    onFilterChange: (String?) -> Unit,
+    availableMenus: List<MenuId>,
+    selectedFilter: MenuId?,
+    onFilterChange: (MenuId?) -> Unit,
     onDismiss: () -> Unit,
-    onAddItem: (sourceMenuId: String, itemId: String) -> Unit
+    onAddItem: (sourceMenu: MenuId, itemId: String) -> Unit
 ) {
     // Filter items based on selected filter
     val filteredItems = if (selectedFilter == null) {
         items
     } else {
-        items.filter { it.sourceMenuId == selectedFilter }
+        items.filter { it.sourceMenu == selectedFilter }
     }
 
     SwitchifyAlertDialog(
@@ -296,7 +293,7 @@ fun PaletteDialog(
                         value = if (selectedFilter == null) {
                             stringResource(R.string.filter_all_menus)
                         } else {
-                            availableMenus.find { it.first == selectedFilter }?.second?.let { stringResource(it) } ?: ""
+                            stringResource(selectedFilter.customizationLabel)
                         },
                         onValueChange = {},
                         readOnly = true,
@@ -323,11 +320,11 @@ fun PaletteDialog(
                         )
 
                         // Individual menu options
-                        availableMenus.forEach { (menuId, nameResId) ->
+                        availableMenus.forEach { menu ->
                             DropdownMenuItem(
-                                text = { Text(stringResource(nameResId)) },
+                                text = { Text(stringResource(menu.customizationLabel)) },
                                 onClick = {
-                                    onFilterChange(menuId)
+                                    onFilterChange(menu)
                                     expanded = false
                                 }
                             )
@@ -342,13 +339,13 @@ fun PaletteDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     // Group items by source menu
-                    val groupedItems = filteredItems.groupBy { it.sourceMenuId }
+                    val groupedItems = filteredItems.groupBy { it.sourceMenu }
 
-                    groupedItems.forEach { (sourceMenuId, menuItems) ->
+                    groupedItems.forEach { (sourceMenu, menuItems) ->
                         // Menu section header
-                        item(key = "header_$sourceMenuId") {
+                        item(key = "header_${sourceMenu.storedId}") {
                             Text(
-                                text = stringResource(menuItems.first().sourceMenuName),
+                                text = stringResource(sourceMenu.customizationLabel),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,
@@ -359,18 +356,18 @@ fun PaletteDialog(
                         // Menu items
                         items(
                             items = menuItems,
-                            key = { paletteItem -> "${paletteItem.sourceMenuId}_${paletteItem.itemId}" }
+                            key = { paletteItem -> "${paletteItem.sourceMenu.storedId}_${paletteItem.itemId}" }
                         ) { paletteItem ->
                             PaletteItemRow(
                                 item = paletteItem,
                                 onAddClick = {
-                                    onAddItem(paletteItem.sourceMenuId, paletteItem.itemId)
+                                    onAddItem(paletteItem.sourceMenu, paletteItem.itemId)
                                     onDismiss()
                                 }
                             )
                         }
 
-                        item(key = "spacer_$sourceMenuId") { Spacer(modifier = Modifier.height(8.dp)) }
+                        item(key = "spacer_${sourceMenu.storedId}") { Spacer(modifier = Modifier.height(8.dp)) }
                     }
                 }
             }

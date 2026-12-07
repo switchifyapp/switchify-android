@@ -220,33 +220,6 @@ object MenuItemRegistry {
     }
 
     /**
-     * Retrieve the menu item definitions for a given menu ID.
-     *
-     * @param menuId Identifier of the menu. Recognized values: "main_menu", "ai_menu", "device_menu", "volume_control_menu",
-     * "gestures_menu", "tap_gestures_menu", "tap_and_hold_menu", "swipe_gestures_menu", "pinch_gestures_menu",
-     * "scroll_menu", "media_control_menu", "edit_menu", "settings_menu".
-     * @return A list of MenuItemDefinition for the specified menu, or an empty list if the menuId is not recognized.
-     */
-    fun getDefinitionsForMenu(menuId: String): List<MenuItemDefinition> {
-        return when (menuId) {
-            MenuConstants.MenuIds.MAIN_MENU -> getMainMenuDefinitions()
-            MenuConstants.MenuIds.AI_MENU -> getAiMenuDefinitions()
-            MenuConstants.MenuIds.DEVICE_MENU -> getDeviceMenuDefinitions()
-            MenuConstants.MenuIds.VOLUME_CONTROL_MENU -> getVolumeControlMenuDefinitions()
-            MenuConstants.MenuIds.GESTURES_MENU -> getGesturesMenuDefinitions()
-            MenuConstants.MenuIds.TAP_GESTURES_MENU -> getTapGesturesMenuDefinitions()
-            MenuConstants.MenuIds.TAP_AND_HOLD_MENU -> getTapAndHoldGesturesMenuDefinitions()
-            MenuConstants.MenuIds.SWIPE_GESTURES_MENU -> getSwipeGesturesMenuDefinitions()
-            MenuConstants.MenuIds.PINCH_GESTURES_MENU -> getPinchGesturesMenuDefinitions()
-            MenuConstants.MenuIds.SCROLL_MENU -> getScrollMenuDefinitions()
-            MenuConstants.MenuIds.MEDIA_CONTROL_MENU -> getMediaControlMenuDefinitions()
-            MenuConstants.MenuIds.EDIT_MENU -> getEditMenuDefinitions()
-            MenuConstants.MenuIds.SETTINGS_MENU -> getSettingsMenuDefinitions()
-            else -> emptyList()
-        }
-    }
-
-    /**
      * Retrieves the definition for a main-menu item by its identifier.
      *
      * @param id The menu item identifier to look up.
@@ -263,7 +236,7 @@ object MenuItemRegistry {
      * @param itemId Identifier of the menu item to find within the specified menu.
      * @return The matching MenuItemDefinition, or `null` if no matching item exists.
      */
-    fun getDefinition(menuId: String, itemId: String): MenuItemDefinition? {
-        return getDefinitionsForMenu(menuId).find { it.id == itemId }
+    fun getDefinition(menuId: MenuId, itemId: String): MenuItemDefinition? {
+        return menuId.itemDefinitions().find { it.id == itemId }
     }
 }

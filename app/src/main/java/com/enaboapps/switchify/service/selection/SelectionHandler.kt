@@ -9,6 +9,7 @@ import com.enaboapps.switchify.service.gestures.visuals.GestureVisualManager
 import com.enaboapps.switchify.service.gestures.visuals.GestureVisualManagerRole
 import com.enaboapps.switchify.service.keyboard.KeyboardManager
 import com.enaboapps.switchify.service.menu.MenuManager
+import com.enaboapps.switchify.service.menu.structure.MenuId
 import com.enaboapps.switchify.service.scanning.ScanSettings
 import com.enaboapps.switchify.service.techniques.AccessTechnique
 import com.enaboapps.switchify.utils.LogEvent
@@ -92,7 +93,7 @@ object SelectionHandler {
 
         // Check if a linear gesture is in progress
         if (GestureManager.instance.isPerformingLinearGesture()) {
-            MenuManager.getInstance().openCustomGestureConfirmationMenu()
+            MenuManager.getInstance().openMenu(MenuId.CUSTOM_GESTURE_CONFIRMATION)
             return
         }
 
@@ -110,7 +111,7 @@ object SelectionHandler {
 
         // If auto-select is in progress, cancel it and open the main menu
         if (GestureStateManager.isAutoSelectInProgress()) {
-            MenuManager.getInstance().openMainMenu()
+            MenuManager.getInstance().openMenu(MenuId.MAIN)
             GestureStateManager.cancelAutoSelect()
             gestureVisualManager?.hideCircle()
             return
@@ -140,7 +141,7 @@ object SelectionHandler {
                 }
             }
         } else { // If auto-select is disabled, open the main menu
-            MenuManager.getInstance().openMainMenu()
+            MenuManager.getInstance().openMenu(MenuId.MAIN)
         }
     }
 

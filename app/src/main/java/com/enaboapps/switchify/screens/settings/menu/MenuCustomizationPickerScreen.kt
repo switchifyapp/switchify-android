@@ -14,7 +14,7 @@ import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.PanelListRow
 import com.enaboapps.switchify.nav.NavigationRoute
 import com.enaboapps.switchify.nav.navigateIfResumed
-import com.enaboapps.switchify.service.menu.structure.MenuConstants
+import com.enaboapps.switchify.service.menu.structure.MenuId
 import com.enaboapps.switchify.theme.Dimens
 
 /**
@@ -38,12 +38,12 @@ fun MenuCustomizationPickerScreen(navController: NavController) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            MenuConstants.customizableMenus.forEach { (menuId, nameResId) ->
+            MenuId.customizable.forEach { menuId ->
                 PanelListRow(
-                    titleResId = nameResId,
+                    titleResId = menuId.customizationLabel,
                     onClick = {
                         navController.navigateIfResumed(
-                            "${NavigationRoute.MenuCustomizationEdit.name}/$menuId"
+                            "${NavigationRoute.MenuCustomizationEdit.name}/${menuId.storedId}"
                         )
                     }
                 )

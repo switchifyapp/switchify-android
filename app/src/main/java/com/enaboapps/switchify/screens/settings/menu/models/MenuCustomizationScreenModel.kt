@@ -3,12 +3,12 @@ package com.enaboapps.switchify.screens.settings.menu.models
 import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.enaboapps.switchify.R
 import com.enaboapps.switchify.service.menu.MenuItem
+import com.enaboapps.switchify.service.menu.MenuItemOrdering
 import com.enaboapps.switchify.service.menu.database.MenuConfigurationRepository
 import com.enaboapps.switchify.service.menu.structure.MenuConstants
+import com.enaboapps.switchify.service.menu.structure.MenuId
 import com.enaboapps.switchify.service.menu.structure.MenuItemDefinition
-import com.enaboapps.switchify.service.menu.structure.MenuItemRegistry
 import com.enaboapps.switchify.service.menu.structure.MenuUserItemsHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,8 +19,7 @@ import kotlinx.coroutines.launch
  * Data class representing an item in the palette dialog.
  */
 data class PaletteItem(
-    val sourceMenuId: String,
-    val sourceMenuName: Int,
+    val sourceMenu: MenuId,
     val itemId: String,
     val definition: MenuItemDefinition,
     val isAlreadyAdded: Boolean
@@ -28,13 +27,13 @@ data class PaletteItem(
 
 class MenuCustomizationScreenModel(
     application: Application,
-    initialMenuId: String
+    initialMenuId: MenuId
 ) : ViewModel() {
 
     private val repository = MenuConfigurationRepository(application)
 
     private val _selectedMenuId = MutableStateFlow(initialMenuId)
-    val selectedMenuId: StateFlow<String> = _selectedMenuId.asStateFlow()
+    val selectedMenuId: StateFlow<MenuId> = _selectedMenuId.asStateFlow()
 
     private val _menuItems = MutableStateFlow<List<MenuItem>>(emptyList())
     val menuItems: StateFlow<List<MenuItem>> = _menuItems.asStateFlow()
@@ -51,8 +50,8 @@ class MenuCustomizationScreenModel(
     private val _userAddedItemIds = MutableStateFlow<Set<String>>(emptySet())
     val userAddedItemIds: StateFlow<Set<String>> = _userAddedItemIds.asStateFlow()
 
-    private val _paletteFilter = MutableStateFlow<String?>(null)
-    val paletteFilter: StateFlow<String?> = _paletteFilter.asStateFlow()
+    private val _paletteFilter = MutableStateFlow<MenuId?>(null)
+    val paletteFilter: StateFlow<MenuId?> = _paletteFilter.asStateFlow()
 
     private val _selectedItemId = MutableStateFlow<String?>(null)
     val selectedItemId: StateFlow<String?> = _selectedItemId.asStateFlow()
@@ -82,108 +81,30 @@ class MenuCustomizationScreenModel(
     )
 
     /**
-     * Loads and initializes the configurable menu items and their visibility for the currently selected menu.
-     *
-     * Fetches default definitions and persisted user configurations, computes a deterministic item order and
-     * a complete visibility map, updates the ViewModel's state (menu items, visibility snapshot and originals),
-     * and clears the unsaved-changes flag.
+     * Loads the selected menu's items, including ones the user added from other menus,
+     * in the user's saved order with their visibility.
      */
     fun loadMenuItems() {
         viewModelScope.launch {
             val menuId = _selectedMenuId.value
-
-            // Get default items for the menu from code
-            val defaultItems = getDefaultMenuItemsForMenu(menuId)
-
-            val filterableDefaultItems = defaultItems.filter {
-                !it.isMenuHierarchyManipulator
-            }
-
-            // Load user-added items
-            val userConfigs = repository.getUserAddedItems(menuId)
-
-            val userAddedItems = userConfigs.mapNotNull { config ->
-                val sourceMenuId = config.sourceMenuId ?: return@mapNotNull null
-                val definition = MenuItemRegistry.getDefinition(sourceMenuId, config.itemId)
-                    ?: return@mapNotNull null
-
-                MenuItem(
-                    definition = definition,
-                    action = {} // Empty action for customization UI
-                )
-            }
-
-            // Combine default and user-added items
-            val filterableItems = filterableDefaultItems + userAddedItems
-
-            // Load configurations from database
             val configurations = repository.getMenuConfigurations(menuId)
+            val defaultDefinitions = menuId.itemDefinitions().filterNot { it.isMenuHierarchyManipulator }
+            val userAddedDefinitions = MenuUserItemsHelper
+                .userAddedItems(configurations.filter { it.sourceMenuId != null })
+                .map { it.definition }
+            val items = (defaultDefinitions + userAddedDefinitions).map { definition ->
+                MenuItem(definition = definition, action = {})
+            }
 
-            // Extract user-added item IDs for StateFlow
-            val userAddedIds = configurations
+            if (_selectedMenuId.value != menuId) return@launch
+
+            _userAddedItemIds.value = configurations
                 .filter { it.sourceMenuId != null }
                 .map { it.itemId }
                 .toSet()
-            _userAddedItemIds.value = userAddedIds
-
-            // Build visibility map
-            val visibilityMap = configurations.associate {
-                it.itemId to it.isVisible
-            }.toMutableMap()
-
-            // Ensure all items have a visibility entry
-            filterableItems.forEach { item ->
-                if (!visibilityMap.containsKey(item.id)) {
-                    visibilityMap[item.id] = true
-                }
-            }
-
-            // Order items based on configurations
-            val orderedItems = if (configurations.isNotEmpty()) {
-                val configMap = configurations.associateBy { it.itemId }
-                val itemMap = filterableItems.associateBy { it.id }
-
-                // Items with configurations first, sorted by position
-                val configuredItems = configurations
-                    .filter { itemMap.containsKey(it.itemId) }
-                    .sortedBy { it.position }
-                    .mapNotNull { itemMap[it.itemId] }
-
-                // Then items without configurations
-                val unconfiguredItems = filterableItems.filter {
-                    !configMap.containsKey(it.id)
-                }
-
-                configuredItems + unconfiguredItems
-            } else {
-                filterableItems
-            }
-
-            // Check if the menu is still selected (guard against stale results)
-            if (_selectedMenuId.value != menuId) {
-                return@launch
-            }
-
-            // Store state
-            _menuItems.value = orderedItems
-            _visibilityMap.value = visibilityMap
-        }
-    }
-
-    /**
-     * Builds default MenuItem instances for the given menu by converting registry definitions into MenuItem objects with no-op actions used by the customization UI.
-     *
-     * @param menuId The identifier of the menu whose default items to retrieve.
-     * @return A list of MenuItem instances corresponding to the menu's default definitions, each with an empty action.
-     */
-    private fun getDefaultMenuItemsForMenu(menuId: String): List<MenuItem> {
-        // Get definitions from the shared registry and convert to MenuItem instances
-        val definitions = MenuItemRegistry.getDefinitionsForMenu(menuId)
-        return definitions.map { def ->
-            MenuItem(
-                definition = def,
-                action = {} // Empty action for customization UI
-            )
+            _menuItems.value = MenuItemOrdering.inConfiguredOrder(items, configurations, MenuItem::id)
+            _visibilityMap.value = items.associate { it.id to true } +
+                configurations.associate { it.itemId to it.isVisible }
         }
     }
 
@@ -315,7 +236,7 @@ class MenuCustomizationScreenModel(
      * Sets the filter for palette items.
      * @param menuId The menu ID to filter by, or null for "All"
      */
-    fun setPaletteFilter(menuId: String?) {
+    fun setPaletteFilter(menuId: MenuId?) {
         _paletteFilter.value = menuId
     }
 
@@ -330,10 +251,10 @@ class MenuCustomizationScreenModel(
         val paletteItems = mutableListOf<PaletteItem>()
 
         // Get all available menus and filter out the current menu
-        val sourceMenus = MenuConstants.customizableMenus.filter { it.first != currentMenuId }
+        val sourceMenus = MenuId.customizable.filter { it != currentMenuId }
 
-        for ((menuId, menuNameRes) in sourceMenus) {
-            val definitions = MenuItemRegistry.getDefinitionsForMenu(menuId)
+        for (sourceMenu in sourceMenus) {
+            val definitions = sourceMenu.itemDefinitions()
 
             for (definition in definitions) {
                 // Skip submenu links
@@ -341,8 +262,7 @@ class MenuCustomizationScreenModel(
 
                 paletteItems.add(
                     PaletteItem(
-                        sourceMenuId = menuId,
-                        sourceMenuName = menuNameRes,
+                        sourceMenu = sourceMenu,
                         itemId = definition.id,
                         definition = definition,
                         isAlreadyAdded = currentMenuItems.contains(definition.id)
@@ -357,7 +277,7 @@ class MenuCustomizationScreenModel(
     /**
      * Adds an item from another menu to the currently selected menu.
      */
-    fun addItemToMenu(sourceMenuId: String, itemId: String) {
+    fun addItemToMenu(sourceMenuId: MenuId, itemId: String) {
         viewModelScope.launch {
             try {
                 repository.addUserItemToMenu(
@@ -398,12 +318,5 @@ class MenuCustomizationScreenModel(
                 loadAvailablePaletteItems()
             }
         }
-    }
-
-    /**
-     * Checks if an item is user-added (has a source menu) in the currently selected menu.
-     */
-    suspend fun isUserAddedItem(itemId: String): Boolean {
-        return repository.isUserAddedItem(_selectedMenuId.value, itemId)
     }
 }

@@ -25,7 +25,7 @@ class AdbTestingBridgeReceiver : BroadcastReceiver() {
         val actionName = intent.getStringExtra(EXTRA_ACTION)?.lowercase()
         if (actionName == "open_menu" || actionName == "close_menu") {
             val menus = com.enaboapps.switchify.service.menu.MenuManager.getInstance()
-            if (actionName == "open_menu") menus.openMainMenu() else menus.closeMenuHierarchy()
+            if (actionName == "open_menu") menus.openMenu(com.enaboapps.switchify.service.menu.structure.MenuId.MAIN) else menus.closeMenuHierarchy()
             return
         }
         if (actionName == "scan_state") {

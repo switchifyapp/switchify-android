@@ -10,8 +10,7 @@ import android.view.ViewTreeObserver
 import android.widget.LinearLayout
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.service.gestures.GesturePoint
-import com.enaboapps.switchify.service.menu.menus.BaseMenu
-import com.enaboapps.switchify.service.menu.structure.MenuConstants
+import com.enaboapps.switchify.service.menu.structure.MenuId
 import com.enaboapps.switchify.service.scanning.ScanNodeInterface
 import com.enaboapps.switchify.service.scanning.ScanningManager
 import com.enaboapps.switchify.service.scanning.tree.ScanTree
@@ -31,8 +30,8 @@ interface MenuViewListener {
     fun onMenuViewClosed()
 }
 
-class MenuView(val context: Context, private val menu: BaseMenu) {
-    val menuId: String? get() = menu.menuId
+class MenuView(val context: Context, private val menu: Menu) {
+    val menuId: MenuId get() = menu.id
     var menuViewListener: MenuViewListener? = null
     val scanTree = ScanTree(context, visualEffectsEnabled = true)
     private val preferenceManager = PreferenceManager(context)
@@ -73,7 +72,7 @@ class MenuView(val context: Context, private val menu: BaseMenu) {
             } catch (failure: Exception) {
                 Logger.log(LogEvent.MenuDynamicItemsLoadFailed,
                     data = mapOf("result" to "failure", "reason" to "dynamic_items_exception",
-                        "menu_id" to menuId, "static_items_count" to staticItems.size),
+                        "menu_id" to menuId.storedId, "static_items_count" to staticItems.size),
                     throwable = failure)
                 staticItems
             }
@@ -90,8 +89,8 @@ class MenuView(val context: Context, private val menu: BaseMenu) {
         val back = items.firstOrNull { it.id == "previous_menu_first" }
         val content = items.filterNot { it.id in contextualIds || it === back }
         val close = if (menu.shouldShowNavMenuItems()) menu.buildCloseItem() else null
-        val title = MenuConstants.getTitleResource(menu.menuId)
-            ?.takeIf { MenuGridMeasurer.showsTitle(context, menu.menuId) }
+        val title = menuId.titleResource
+            ?.takeIf { MenuGridMeasurer.showsTitle(context, menuId) }
         var metrics = MenuGridMeasurer.measure(context, content, contextual.size,
             title != null, close != null || back != null)
         if (metrics.grid.pages(content).size > 1 && close == null && back == null) {
@@ -156,7 +155,6 @@ class MenuView(val context: Context, private val menu: BaseMenu) {
                         if (page != null && page.isMeasured()) {
                             pendingTree = false
                             scanTree.buildMenuRows(page.translateMenuRowsToNodes())
-                            MenuManager.getInstance().notifyMenuNodesChanged(this)
                         }
                     }
                 }
