@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.service.utils.ServiceUtils
+import com.enaboapps.switchify.switches.SwitchConfigValidator
 import com.enaboapps.switchify.switches.SwitchEventStore
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
@@ -198,8 +199,8 @@ class OnboardingViewModel(context: Context) : ViewModel() {
     }
 
     fun checkSwitches() {
-        val invalidReason = switchEventStore.isConfigInvalid(applicationContext)
-        _uiState.update { it.copy(switchesValid = invalidReason == null) }
+        val validation = SwitchConfigValidator.validate(applicationContext, switchEventStore.getSwitchEvents())
+        _uiState.update { it.copy(switchesValid = validation.isValid) }
     }
 
     fun checkAccessibilityService() {

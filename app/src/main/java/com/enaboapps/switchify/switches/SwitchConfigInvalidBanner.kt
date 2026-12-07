@@ -37,8 +37,9 @@ fun SwitchConfigInvalidBanner(
     onClick: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val validator = remember { SwitchConfigValidator(context) }
-    val missingActions = remember { validator.getMissingActions() }
+    val missingActions = remember {
+        SwitchConfigValidator.validate(context, SwitchEventStore.getInstance().getSwitchEvents()).missingActionIds
+    }
 
     Card(
         modifier = Modifier

@@ -3,9 +3,8 @@ package com.enaboapps.switchify.switches
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.service.core.ServiceBridge
-import com.enaboapps.switchify.service.scanning.ScanMode
+import com.enaboapps.switchify.switches.profiles.SwitchEventEditResult
 import com.enaboapps.switchify.switches.profiles.SwitchProfileRepository
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
@@ -24,7 +23,7 @@ import java.util.Collections
  * Features:
  * - Local storage using JSON file
  * - CRUD operations for switches
- * - Switch configuration validation
+ * - Switch data validation
  * - Broadcasts an event to all listeners when switch events are updated
  */
 class SwitchEventStore private constructor() {
@@ -98,7 +97,7 @@ class SwitchEventStore private constructor() {
 
     fun getSwitchEvents(profileId: String? = null): Set<SwitchEvent> {
         if (profileId == null || profileId == profileRepository?.document?.value?.activeProfileId) {
-            return switchEvents.toSet()
+            return synchronized(switchEvents) { switchEvents.toSet() }
         }
         return profileRepository?.events(profileId)?.toSet().orEmpty()
     }
@@ -177,42 +176,26 @@ class SwitchEventStore private constructor() {
                 it.initialize()
             }
             val targetProfileId = profileId ?: repository.document.value.activeProfileId
-            val events = repository.events(targetProfileId).toMutableList()
-            val added = events.none { it.code == switchEvent.code }
-            if (added) events.add(switchEvent)
-
-            if (added) {
-                if (repository.replaceEvents(targetProfileId, events)) {
+            when (repository.addEvent(targetProfileId, switchEvent)) {
+                SwitchEventEditResult.SAVED -> {
                     refreshActiveCache(repository)
                     Log.d(tag, "Successfully added and saved switch event")
                     completion(true)
                     broadcastReloadEvent(context, targetProfileId == repository.document.value.activeProfileId)
                     Logger.log(LogEvent.SwitchAdded)
-                } else {
+                }
+
+                SwitchEventEditResult.STORAGE_FAILURE -> {
                     Log.e(tag, "Failed to save switch event to file")
-                    Logger.log(
-                        LogEvent.SwitchSaveFailed,
-                        data = mapOf(
-                            "result" to "failure",
-                            "reason" to "add_save_failed",
-                            "switch_type" to switchEvent.type,
-                            "switch_code" to switchEvent.code
-                        )
-                    )
+                    logEditFailure("add_save_failed", switchEvent)
                     completion(false)
                 }
-            } else {
-                Log.e(tag, "Failed to add switch event to set")
-                Logger.log(
-                    LogEvent.SwitchSaveFailed,
-                    data = mapOf(
-                        "result" to "failure",
-                        "reason" to "add_to_set_failed",
-                        "switch_type" to switchEvent.type,
-                        "switch_code" to switchEvent.code
-                    )
-                )
-                completion(false)
+
+                SwitchEventEditResult.REJECTED -> {
+                    Log.e(tag, "Failed to add switch event to set")
+                    logEditFailure("add_to_set_failed", switchEvent)
+                    completion(false)
+                }
             }
         }
     }
@@ -285,42 +268,38 @@ class SwitchEventStore private constructor() {
                 it.initialize()
             }
             val targetProfileId = profileId ?: repository.document.value.activeProfileId
-            val events = repository.events(targetProfileId).toMutableList()
-            val removed = events.removeIf { it.code == switchEvent.code }
-
-            if (removed) {
-                if (repository.replaceEvents(targetProfileId, events)) {
+            when (repository.removeEvent(targetProfileId, switchEvent.code)) {
+                SwitchEventEditResult.SAVED -> {
                     refreshActiveCache(repository)
                     Logger.log(LogEvent.SwitchRemoved)
                     broadcastReloadEvent(context, targetProfileId == repository.document.value.activeProfileId)
                     handler(true)
-                } else {
-                    Logger.log(
-                        LogEvent.SwitchSaveFailed,
-                        data = mapOf(
-                            "result" to "failure",
-                            "reason" to "remove_save_failed",
-                            "switch_type" to switchEvent.type,
-                            "switch_code" to switchEvent.code
-                        )
-                    )
+                }
+
+                SwitchEventEditResult.STORAGE_FAILURE -> {
+                    logEditFailure("remove_save_failed", switchEvent)
                     handler(false)
                 }
-            } else {
-                Logger.log(
-                    LogEvent.SwitchSaveFailed,
-                    data = mapOf(
-                        "result" to "failure",
-                        "reason" to "remove_not_found",
-                        "switch_type" to switchEvent.type,
-                        "switch_code" to switchEvent.code
-                    )
-                )
-                handler(false)
+
+                SwitchEventEditResult.REJECTED -> {
+                    logEditFailure("remove_not_found", switchEvent)
+                    handler(false)
+                }
             }
         }
     }
 
+    private fun logEditFailure(reason: String, switchEvent: SwitchEvent) {
+        Logger.log(
+            LogEvent.SwitchSaveFailed,
+            data = mapOf(
+                "result" to "failure",
+                "reason" to reason,
+                "switch_type" to switchEvent.type,
+                "switch_code" to switchEvent.code
+            )
+        )
+    }
 
     /**
      * Validates a switch event's data.
@@ -334,38 +313,6 @@ class SwitchEventStore private constructor() {
 
         Log.d(tag, "Switch event validation - hasName: $hasName, hasCode: $hasCode")
         return hasName && hasCode
-    }
-
-    /**
-     * Validates the current switch configuration based on the scan mode.
-     */
-    fun isConfigInvalid(context: Context): String? {
-        val preferenceManager = PreferenceManager(context)
-        val mode = ScanMode.fromId(
-            preferenceManager.getStringValue(PreferenceManager.PREFERENCE_KEY_SCAN_MODE)
-        )
-
-        val configuredActions = SwitchHoldPolicy.configuredActionIds(
-            switchEvents,
-            SwitchHoldPolicy.isEnabled(preferenceManager)
-        )
-        val containsSelect = configuredActions.contains(SwitchAction.ACTION_SELECT)
-        val containsNext = configuredActions.contains(SwitchAction.ACTION_MOVE_TO_NEXT_ITEM)
-        val containsPrevious = configuredActions.contains(SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM)
-
-        return when (mode.id) {
-            ScanMode.Modes.MODE_AUTO -> {
-                if (containsSelect) null
-                else "At least one switch must be configured to the select action."
-            }
-
-            ScanMode.Modes.MODE_MANUAL -> {
-                if (containsSelect && containsNext && containsPrevious) null
-                else "At least one switch must be configured to the next, previous, and select actions."
-            }
-
-            else -> null
-        }
     }
 
     /**

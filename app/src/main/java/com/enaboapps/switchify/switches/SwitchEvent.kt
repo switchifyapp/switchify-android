@@ -30,6 +30,9 @@ data class SwitchEvent(
         )
     }
 
+    fun normalized(): SwitchEvent =
+        copy(pressAction = pressAction.normalized(), holdActions = holdActions.map { it.normalized() })
+
     fun containsAction(actionId: Int): Boolean {
         return pressAction.id == actionId || holdActions.any { it.id == actionId }
     }

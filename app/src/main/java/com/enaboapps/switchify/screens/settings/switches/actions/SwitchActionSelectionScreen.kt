@@ -34,15 +34,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.enaboapps.switchify.R
-import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.GroupPanel
 import com.enaboapps.switchify.components.PanelListRow
-import com.enaboapps.switchify.switches.RequiredActionsPolicy
 import com.enaboapps.switchify.switches.SupportedActionsPolicy
 import com.enaboapps.switchify.switches.SwitchAction
+import com.enaboapps.switchify.switches.SwitchConfigValidator
 import com.enaboapps.switchify.switches.SwitchEventStore
-import com.enaboapps.switchify.switches.SwitchHoldPolicy
 import com.enaboapps.switchify.screens.settings.switches.HandleMissingSwitchProfile
 import com.enaboapps.switchify.screens.settings.switches.SwitchProfileIndicator
 import com.enaboapps.switchify.screens.settings.switches.rememberSwitchProfileContext
@@ -81,14 +79,12 @@ fun SwitchActionSelectionScreen(
     // Compute missing required actions
     LaunchedEffect(currentActionId, availableActions, targetProfileId) {
         val resolvedProfileId = targetProfileId ?: return@LaunchedEffect
-        val required = RequiredActionsPolicy.requiredActionIds(context)
-        val configured = SwitchHoldPolicy.configuredActionIds(
-            SwitchEventStore.getInstance().getSwitchEvents(resolvedProfileId),
-            SwitchHoldPolicy.isEnabled(PreferenceManager(context))
+        val validation = SwitchConfigValidator.validate(
+            context,
+            SwitchEventStore.getInstance().getSwitchEvents(resolvedProfileId)
         )
-        val current = setOf(currentActionId)
         val allowedIds = availableActions.map { it.id }.toSet()
-        val missingIds = required - (configured + current)
+        val missingIds = validation.missingActionIds - currentActionId
         missingActions = missingIds
             .filter { allowedIds.contains(it) }
             .map { SwitchAction(it) }

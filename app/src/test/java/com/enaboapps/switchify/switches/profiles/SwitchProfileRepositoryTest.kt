@@ -402,6 +402,93 @@ class SwitchProfileRepositoryTest {
         )
     }
 
+    @Test
+    fun addAndRemoveEditOnlyTheTargetProfile() = runBlocking {
+        val persistence = FakePersistence(stored = SwitchProfileDocument(
+            activeProfileId = "one",
+            profiles = listOf(SwitchProfile("one", "One", listOf(event("62"))),
+                SwitchProfile("two", "Two", listOf(event("62"))))
+        ))
+        val repository = repository(persistence)
+        repository.initialize()
+
+        assertEquals(SwitchEventEditResult.SAVED, repository.addEvent("one", event("66")))
+        assertEquals(listOf(event("62"), event("66")), repository.events("one"))
+        assertEquals(SwitchEventEditResult.SAVED, repository.removeEvent("one", "62"))
+        assertEquals(listOf(event("66")), repository.events("one"))
+        assertEquals(listOf(event("62")), repository.events("two"))
+        assertEquals(repository.document.value, persistence.stored)
+    }
+
+    @Test
+    fun rejectedAddsAndRemovesDoNotWrite() = runBlocking {
+        val persistence = FakePersistence(legacy = listOf(event("62")))
+        val repository = repository(persistence)
+        repository.initialize()
+        val profileId = repository.activeProfile().id
+        val writes = persistence.writeCount
+
+        assertEquals(SwitchEventEditResult.REJECTED, repository.addEvent(profileId, event("62").copy(name = "Copy")))
+        assertEquals(SwitchEventEditResult.REJECTED, repository.removeEvent(profileId, "missing"))
+        assertEquals(SwitchEventEditResult.REJECTED, repository.addEvent("missing", event("66")))
+        assertEquals(SwitchEventEditResult.REJECTED, repository.removeEvent("missing", "62"))
+        assertEquals(writes, persistence.writeCount)
+        assertEquals(listOf(event("62")), repository.events())
+    }
+
+    @Test
+    fun failedAddsAndRemovesPreserveState() = runBlocking {
+        val persistence = FakePersistence(legacy = listOf(event("62")))
+        val repository = repository(persistence)
+        repository.initialize()
+        val profileId = repository.activeProfile().id
+        val before = repository.document.value
+        persistence.failWrites = true
+
+        assertEquals(SwitchEventEditResult.STORAGE_FAILURE, repository.addEvent(profileId, event("66")))
+        assertEquals(SwitchEventEditResult.STORAGE_FAILURE, repository.removeEvent(profileId, "62"))
+        assertEquals(before, repository.document.value)
+        assertEquals(before, persistence.stored)
+    }
+
+    @Test
+    fun addedEventsAreNormalized() = runBlocking {
+        val persistence = FakePersistence(legacy = emptyList())
+        val repository = repository(persistence)
+        repository.initialize()
+        val remote = SwitchAction(SwitchAction.ACTION_LAUNCH_APP, "com.enaboapps.switchify.remote")
+
+        repository.addEvent(repository.activeProfile().id, event("62").copy(pressAction = remote))
+
+        assertEquals(SwitchAction(SwitchAction.ACTION_OPEN_PC_MOUSE), repository.events().single().pressAction)
+    }
+
+    @Test(timeout = 5000)
+    fun concurrentAddsAndRemovesReadLatestStateAfterWaitingForPersistence() = runBlocking {
+        val persistence = FakePersistence(legacy = listOf(event("62")))
+        val repository = repository(persistence)
+        repository.initialize()
+        val profileId = repository.activeProfile().id
+        val enteredWrite = CompletableDeferred<Unit>()
+        val finishWrite = CompletableDeferred<Unit>()
+        persistence.beforeWrite = { enteredWrite.complete(Unit); finishWrite.await() }
+
+        val adding = async { repository.addEvent(profileId, event("66")) }
+        enteredWrite.await()
+        val addingAnother = async(start = CoroutineStart.UNDISPATCHED) {
+            repository.addEvent(profileId, event("70"))
+        }
+        val removing = async(start = CoroutineStart.UNDISPATCHED) {
+            repository.removeEvent(profileId, "62")
+        }
+        finishWrite.complete(Unit)
+
+        assertEquals(SwitchEventEditResult.SAVED, adding.await())
+        assertEquals(SwitchEventEditResult.SAVED, addingAnother.await())
+        assertEquals(SwitchEventEditResult.SAVED, removing.await())
+        assertEquals(listOf(event("66"), event("70")), repository.events())
+    }
+
     private fun repository(persistence: FakePersistence): SwitchProfileRepository {
         var id = 0
         return SwitchProfileRepository(persistence) { "profile-${++id}" }
