@@ -36,6 +36,7 @@ import com.enaboapps.switchify.service.face.FaceProcessingService
 import com.enaboapps.switchify.service.utils.launchTeardown
 import com.enaboapps.switchify.service.window.MessageSeverity
 import com.enaboapps.switchify.service.window.ServiceMessageHUD
+import com.enaboapps.switchify.switches.profiles.SwitchProfileActivationCancelReason
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
 import kotlinx.coroutines.CancellationException
@@ -502,7 +503,7 @@ class CameraForegroundService : Service(), CameraLifecycle {
     private fun onCameraInUse() {
         if (!isPausedForConflict) {
             ServiceCore.getSwitchProfileActivationCoordinator()?.cancel(
-                reason = "camera_initialization_failure",
+                reason = SwitchProfileActivationCancelReason.CAMERA_INITIALIZATION_FAILURE,
                 showMessage = false
             )
             ServiceMessageHUD.instance.showMessage(
@@ -518,7 +519,7 @@ class CameraForegroundService : Service(), CameraLifecycle {
 
     private fun onCameraFatal() {
         ServiceCore.getSwitchProfileActivationCoordinator()?.cancel(
-            reason = "camera_initialization_failure",
+            reason = SwitchProfileActivationCancelReason.CAMERA_INITIALIZATION_FAILURE,
             showMessage = false
         )
         ServiceMessageHUD.instance.showMessage(

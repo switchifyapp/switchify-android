@@ -1,6 +1,7 @@
 package com.enaboapps.switchify.service.switches
 
 import com.enaboapps.switchify.switches.SwitchAction
+import com.enaboapps.switchify.switches.SwitchActionType
 import com.enaboapps.switchify.switches.profiles.SwitchProfile
 import com.enaboapps.switchify.switches.profiles.SwitchProfileActivationState
 import com.enaboapps.switchify.switches.profiles.SwitchProfileConfirmationMode
@@ -22,7 +23,7 @@ class SwitchProfileVerificationInputPolicyTest {
             SwitchProfileVerificationInputDecision.PASS_THROUGH,
             SwitchProfileVerificationInputPolicy.decide(
                 SwitchProfileActivationState.Idle,
-                SwitchAction(SwitchAction.ACTION_SELECT)
+                SwitchAction(SwitchActionType.SELECT)
             )
         )
     }
@@ -33,7 +34,7 @@ class SwitchProfileVerificationInputPolicyTest {
             SwitchProfileVerificationInputDecision.CONSUME,
             SwitchProfileVerificationInputPolicy.decide(
                 verifying,
-                SwitchAction(SwitchAction.ACTION_SYS_HOME)
+                SwitchAction(SwitchActionType.SYS_HOME)
             )
         )
     }
@@ -46,7 +47,7 @@ class SwitchProfileVerificationInputPolicyTest {
                 SwitchProfileVerificationInputDecision.CONFIRM,
                 SwitchProfileVerificationInputPolicy.decide(
                     verifying,
-                    SwitchAction(SwitchAction.ACTION_SELECT)
+                    SwitchAction(SwitchActionType.SELECT)
                 )
             )
         }
@@ -55,9 +56,9 @@ class SwitchProfileVerificationInputPolicyTest {
     @Test
     fun menuConfirmationPassesScanningActionsThrough() {
         listOf(
-            SwitchAction.ACTION_SELECT,
-            SwitchAction.ACTION_MOVE_TO_NEXT_ITEM,
-            SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM
+            SwitchActionType.SELECT.id,
+            SwitchActionType.MOVE_TO_NEXT_ITEM.id,
+            SwitchActionType.MOVE_TO_PREVIOUS_ITEM.id
         ).forEach { actionId ->
             assertEquals(
                 SwitchProfileVerificationInputDecision.PASS_THROUGH,
@@ -75,7 +76,7 @@ class SwitchProfileVerificationInputPolicyTest {
             SwitchProfileVerificationInputDecision.CONSUME,
             SwitchProfileVerificationInputPolicy.decide(
                 verifyingWithMenu,
-                SwitchAction(SwitchAction.ACTION_SYS_HOME)
+                SwitchAction(SwitchActionType.SYS_HOME)
             )
         )
     }

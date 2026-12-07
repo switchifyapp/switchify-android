@@ -33,7 +33,7 @@ internal object SwitchConfigValidator {
     ): SwitchConfigValidationResult {
         val scanMode = ScanMode.fromId(storedScanMode).id
         val configured = SwitchHoldPolicy.configuredActionIds(events, holdEnabled)
-        val supported = SupportedActionsPolicy.supportedActionIdsForMode(scanMode) + SwitchAction.ACTION_NONE
+        val supported = SupportedActionsPolicy.supportedActionIdsForMode(scanMode) + SwitchActionType.NONE.id
         return SwitchConfigValidationResult(
             missingActionIds = requiredActionIds(scanMode) - configured,
             unsupportedActionIds = configured - supported
@@ -42,11 +42,11 @@ internal object SwitchConfigValidator {
 
     private fun requiredActionIds(scanMode: String): Set<Int> = when (scanMode) {
         ScanMode.Modes.MODE_MANUAL -> setOf(
-            SwitchAction.ACTION_SELECT,
-            SwitchAction.ACTION_MOVE_TO_NEXT_ITEM,
-            SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM
+            SwitchActionType.SELECT.id,
+            SwitchActionType.MOVE_TO_NEXT_ITEM.id,
+            SwitchActionType.MOVE_TO_PREVIOUS_ITEM.id
         )
 
-        else -> setOf(SwitchAction.ACTION_SELECT)
+        else -> setOf(SwitchActionType.SELECT.id)
     }
 }

@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class TypedPreferenceValue(
     val value: String,
-    val type: String // "string", "boolean", "int", "long", "float"
+    val type: String
 )
 
 @Serializable
@@ -16,35 +16,48 @@ data class TypedUserPreferences(
     val updated_at: String? = null
 )
 
-/**
- * Helper class to convert between typed values and TypedPreferenceValue
- */
+/** The value types a synced preference can hold. [wireName] is stored in Supabase and must not change. */
+enum class PreferenceValueType(val wireName: String) {
+    STRING("string"),
+    BOOLEAN("boolean"),
+    INT("int"),
+    LONG("long"),
+    FLOAT("float");
+
+    companion object {
+        fun fromWireName(wireName: String): PreferenceValueType? =
+            entries.firstOrNull { it.wireName == wireName }
+    }
+}
+
 object PreferenceTypeConverter {
     fun toTypedValue(value: Any): TypedPreferenceValue {
-        return when (value) {
-            is String -> TypedPreferenceValue(value, "string")
-            is Boolean -> TypedPreferenceValue(value.toString(), "boolean")
-            is Int -> TypedPreferenceValue(value.toString(), "int")
-            is Long -> TypedPreferenceValue(value.toString(), "long")
-            is Float -> TypedPreferenceValue(value.toString(), "float")
-            else -> TypedPreferenceValue(value.toString(), "string")
+        val type = when (value) {
+            is Boolean -> PreferenceValueType.BOOLEAN
+            is Int -> PreferenceValueType.INT
+            is Long -> PreferenceValueType.LONG
+            is Float -> PreferenceValueType.FLOAT
+            else -> PreferenceValueType.STRING
+        }
+        return TypedPreferenceValue(value.toString(), type.wireName)
+    }
+
+    /** Returns null when the type is unknown or the value does not parse, so a bad remote value never overwrites a local setting. */
+    fun fromTypedValue(typedValue: TypedPreferenceValue): Any? {
+        val type = PreferenceValueType.fromWireName(typedValue.type) ?: return null
+        return when (type) {
+            PreferenceValueType.STRING -> typedValue.value
+            PreferenceValueType.BOOLEAN -> typedValue.value.toBooleanStrictOrNull()
+            PreferenceValueType.INT -> typedValue.value.toIntOrNull()
+            PreferenceValueType.LONG -> typedValue.value.toLongOrNull()
+            PreferenceValueType.FLOAT -> typedValue.value.toFloatOrNull()
         }
     }
 
-    fun fromTypedValue(typedValue: TypedPreferenceValue): Any {
-        return when (typedValue.type) {
-            "boolean" -> typedValue.value.toBooleanStrictOrNull() ?: false
-            "int" -> typedValue.value.toIntOrNull() ?: 0
-            "long" -> typedValue.value.toLongOrNull() ?: 0L
-            "float" -> typedValue.value.toFloatOrNull() ?: 0f
-            "string" -> typedValue.value
-            else -> typedValue.value
-        }
-    }
-
-    fun fromTypedPreferences(typedPrefs: Map<String, TypedPreferenceValue>): Map<String, Any> {
-        return typedPrefs.mapValues { (_, typedValue) -> fromTypedValue(typedValue) }
-    }
+    fun fromTypedPreferences(typedPrefs: Map<String, TypedPreferenceValue>): Map<String, Any> =
+        typedPrefs.mapNotNull { (key, typedValue) ->
+            fromTypedValue(typedValue)?.let { key to it }
+        }.toMap()
 
     fun toTypedPreferences(prefs: Map<String, Any>): Map<String, TypedPreferenceValue> {
         return prefs.mapValues { (_, value) -> toTypedValue(value) }

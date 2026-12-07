@@ -53,6 +53,12 @@ object AccessTechnique {
          * This type represents the menu
          */
         const val MENU = "menu"
+
+        /** Older versions stored Point Scan as "cursor". */
+        private const val LEGACY_POINT_SCAN = "cursor"
+
+        /** The one place a stored technique value is read, so the legacy alias is handled once. */
+        fun fromStored(stored: String): String = if (stored == LEGACY_POINT_SCAN) POINT_SCAN else stored
     }
 
     /**
@@ -67,8 +73,8 @@ object AccessTechnique {
      * @return The name of the access technique
      */
     fun getName(accessTechnique: String): String {
-        return when (accessTechnique) {
-            Technique.POINT_SCAN, "cursor" -> Resources.getString(R.string.access_technique_point_scan)
+        return when (Technique.fromStored(accessTechnique)) {
+            Technique.POINT_SCAN -> Resources.getString(R.string.access_technique_point_scan)
             Technique.RADAR -> Resources.getString(R.string.access_technique_radar)
             Technique.ITEM_SCAN -> Resources.getString(R.string.access_technique_item_scan)
             else -> Resources.getString(R.string.unknown)
@@ -81,8 +87,8 @@ object AccessTechnique {
      * @return The description of the scanning method
      */
     fun getDescription(accessTechnique: String): String {
-        return when (accessTechnique) {
-            Technique.POINT_SCAN, "cursor" -> Resources.getString(R.string.access_technique_desc_point_scan)
+        return when (Technique.fromStored(accessTechnique)) {
+            Technique.POINT_SCAN -> Resources.getString(R.string.access_technique_desc_point_scan)
             Technique.RADAR -> Resources.getString(R.string.access_technique_desc_radar)
             Technique.ITEM_SCAN -> Resources.getString(R.string.access_technique_desc_item_scan)
             else -> Resources.getString(R.string.unknown)
@@ -128,7 +134,7 @@ object AccessTechnique {
             ?.getStringValue(PreferenceManager.PREFERENCE_KEY_ACCESS_TECHNIQUE)
             .orEmpty()
         if (stored.isEmpty()) return null
-        return if (stored == "cursor") Technique.POINT_SCAN else stored
+        return Technique.fromStored(stored)
     }
 
     /**
@@ -147,12 +153,11 @@ object AccessTechnique {
         val wasTemporaryTechniqueActive = temporaryTechniqueActive
         temporaryTechniqueActive = false
         preferenceManager?.let { preferenceManager ->
-            var storedType = preferenceManager.getStringValue(
+            val storedType = preferenceManager.getStringValue(
                 PreferenceManager.PREFERENCE_KEY_ACCESS_TECHNIQUE
             )
             if (storedType.isNotEmpty()) {
-                if (storedType == "cursor") storedType = Technique.POINT_SCAN
-                currentTechnique = storedType
+                currentTechnique = Technique.fromStored(storedType)
             } else {
                 // Set default technique for new users and save it
                 currentTechnique = Technique.ITEM_SCAN

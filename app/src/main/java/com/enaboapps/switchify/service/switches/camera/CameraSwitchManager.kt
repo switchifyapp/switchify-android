@@ -23,6 +23,7 @@ import com.enaboapps.switchify.service.stats.StatsCollector
 import com.enaboapps.switchify.service.switches.SwitchEventProvider
 import com.enaboapps.switchify.switches.CameraSwitchFacialGesture
 import com.enaboapps.switchify.switches.SwitchEvent
+import com.enaboapps.switchify.switches.SwitchEventKind
 import com.enaboapps.switchify.switches.isScanMovementAction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -227,7 +228,7 @@ class CameraSwitchManager(
     private fun triggerSwitchAction(gesture: CameraSwitchFacialGesture) {
         coroutineScope.launch(Dispatchers.Main) {
             if (KeyboardManager.shouldSuppressSwitchInput()) return@launch
-            StatsCollector.getInstance().recordSwitchPress("camera", gesture.id)
+            StatsCollector.getInstance().recordSwitchPress(SwitchEventKind.CAMERA, gesture.id)
             val switchEvent = findSwitchEventForGesture(gesture)
             if (switchEvent != null) {
                 Log.i(TAG, "Triggering switch action for gesture: ${gesture.getName()}")

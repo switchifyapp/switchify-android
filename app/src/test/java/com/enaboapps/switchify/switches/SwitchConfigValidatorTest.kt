@@ -10,21 +10,21 @@ class SwitchConfigValidatorTest {
     @Test
     fun autoScanRequiresSelect() {
         val result = SwitchConfigValidator.validate(
-            listOf(event("stop", SwitchAction.ACTION_STOP_SCANNING)),
+            listOf(event("stop", SwitchActionType.STOP_SCANNING.id)),
             ScanMode.Modes.MODE_AUTO,
             true
         )
 
         assertFalse(result.isValid)
-        assertEquals(setOf(SwitchAction.ACTION_SELECT), result.missingActionIds)
+        assertEquals(setOf(SwitchActionType.SELECT.id), result.missingActionIds)
     }
 
     @Test
     fun manualScanRequiresSelectNextAndPreviousAcrossPressAndHold() {
         val result = SwitchConfigValidator.validate(
             listOf(
-                event("select", SwitchAction.ACTION_SELECT, SwitchAction.ACTION_MOVE_TO_NEXT_ITEM),
-                event("previous", SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM)
+                event("select", SwitchActionType.SELECT.id, SwitchActionType.MOVE_TO_NEXT_ITEM.id),
+                event("previous", SwitchActionType.MOVE_TO_PREVIOUS_ITEM.id)
             ),
             ScanMode.Modes.MODE_MANUAL,
             true
@@ -36,20 +36,20 @@ class SwitchConfigValidatorTest {
     @Test
     fun manualScanReportsEveryMissingAction() {
         val result = SwitchConfigValidator.validate(
-            listOf(event("select", SwitchAction.ACTION_SELECT)),
+            listOf(event("select", SwitchActionType.SELECT.id)),
             ScanMode.Modes.MODE_MANUAL,
             true
         )
 
         assertEquals(
-            setOf(SwitchAction.ACTION_MOVE_TO_NEXT_ITEM, SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM),
+            setOf(SwitchActionType.MOVE_TO_NEXT_ITEM.id, SwitchActionType.MOVE_TO_PREVIOUS_ITEM.id),
             result.missingActionIds
         )
     }
 
     @Test
     fun unknownAndUnsetScanModesAreValidatedAsAutoScan() {
-        val selectOnly = listOf(event("select", SwitchAction.ACTION_SELECT))
+        val selectOnly = listOf(event("select", SwitchActionType.SELECT.id))
 
         listOf("", "unknown").forEach { mode ->
             val result = SwitchConfigValidator.validate(selectOnly, mode, true)
@@ -61,13 +61,13 @@ class SwitchConfigValidatorTest {
     @Test
     fun legacyDirectionalScanModeIsValidatedAsManualScan() {
         val result = SwitchConfigValidator.validate(
-            listOf(event("select", SwitchAction.ACTION_SELECT)),
+            listOf(event("select", SwitchActionType.SELECT.id)),
             "directional",
             true
         )
 
         assertEquals(
-            setOf(SwitchAction.ACTION_MOVE_TO_NEXT_ITEM, SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM),
+            setOf(SwitchActionType.MOVE_TO_NEXT_ITEM.id, SwitchActionType.MOVE_TO_PREVIOUS_ITEM.id),
             result.missingActionIds
         )
     }
@@ -76,8 +76,8 @@ class SwitchConfigValidatorTest {
     fun actionsUnsupportedByTheScanModeAreRejected() {
         val result = SwitchConfigValidator.validate(
             listOf(
-                event("select", SwitchAction.ACTION_SELECT),
-                event("next", SwitchAction.ACTION_MOVE_TO_NEXT_ITEM),
+                event("select", SwitchActionType.SELECT.id),
+                event("next", SwitchActionType.MOVE_TO_NEXT_ITEM.id),
                 event("unknown", 999)
             ),
             ScanMode.Modes.MODE_AUTO,
@@ -86,13 +86,13 @@ class SwitchConfigValidatorTest {
 
         assertFalse(result.isValid)
         assertTrue(result.missingActionIds.isEmpty())
-        assertEquals(setOf(SwitchAction.ACTION_MOVE_TO_NEXT_ITEM, 999), result.unsupportedActionIds)
+        assertEquals(setOf(SwitchActionType.MOVE_TO_NEXT_ITEM.id, 999), result.unsupportedActionIds)
     }
 
     @Test
     fun noActionIsAlwaysSupported() {
         val result = SwitchConfigValidator.validate(
-            listOf(event("select", SwitchAction.ACTION_SELECT, SwitchAction.ACTION_NONE)),
+            listOf(event("select", SwitchActionType.SELECT.id, SwitchActionType.NONE.id)),
             ScanMode.Modes.MODE_AUTO,
             true
         )
@@ -103,19 +103,19 @@ class SwitchConfigValidatorTest {
     @Test
     fun disabledHoldActionsDoNotSatisfyRequirements() {
         val result = SwitchConfigValidator.validate(
-            listOf(event("select", SwitchAction.ACTION_NONE, SwitchAction.ACTION_SELECT)),
+            listOf(event("select", SwitchActionType.NONE.id, SwitchActionType.SELECT.id)),
             ScanMode.Modes.MODE_AUTO,
             false
         )
 
         assertFalse(result.isValid)
-        assertEquals(setOf(SwitchAction.ACTION_SELECT), result.missingActionIds)
+        assertEquals(setOf(SwitchActionType.SELECT.id), result.missingActionIds)
     }
 
     @Test
     fun disabledUnsupportedHoldActionsAreIgnored() {
         val result = SwitchConfigValidator.validate(
-            listOf(event("select", SwitchAction.ACTION_SELECT, 999)),
+            listOf(event("select", SwitchActionType.SELECT.id, 999)),
             ScanMode.Modes.MODE_AUTO,
             false
         )

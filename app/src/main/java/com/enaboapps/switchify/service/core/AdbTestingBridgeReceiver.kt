@@ -10,6 +10,7 @@ import com.enaboapps.switchify.service.window.ServiceMessageHUD
 import com.enaboapps.switchify.service.window.ServiceStartupSplash
 import com.enaboapps.switchify.service.window.SwitchifyAccessibilityWindow
 import com.enaboapps.switchify.switches.SwitchAction
+import com.enaboapps.switchify.switches.SwitchActionType
 
 class AdbTestingBridgeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
@@ -97,23 +98,23 @@ class AdbTestingBridgeReceiver : BroadcastReceiver() {
         private const val TAG = "AdbTestingBridge"
 
         val actionNameToId = mapOf(
-            "none" to SwitchAction.ACTION_NONE,
-            "select" to SwitchAction.ACTION_SELECT,
-            "stop_scanning" to SwitchAction.ACTION_STOP_SCANNING,
-            "change_scanning_direction" to SwitchAction.ACTION_CHANGE_SCANNING_DIRECTION,
-            "next" to SwitchAction.ACTION_MOVE_TO_NEXT_ITEM,
-            "previous" to SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM,
-            "toggle_gesture_lock" to SwitchAction.ACTION_TOGGLE_GESTURE_LOCK,
-            "home" to SwitchAction.ACTION_SYS_HOME,
-            "back" to SwitchAction.ACTION_SYS_BACK,
-            "recents" to SwitchAction.ACTION_SYS_RECENTS,
-            "quick_settings" to SwitchAction.ACTION_SYS_QUICK_SETTINGS,
-            "notifications" to SwitchAction.ACTION_SYS_NOTIFICATIONS,
-            "lock_screen" to SwitchAction.ACTION_SYS_LOCK_SCREEN,
-            "media_play_pause" to SwitchAction.ACTION_SYS_HEADSET_HOOK,
-            "pause" to SwitchAction.ACTION_PAUSE,
-            "toggle_gesture_lock_rearm" to SwitchAction.ACTION_TOGGLE_GESTURE_LOCK_REARM,
-            "toggle_gesture_repeat" to SwitchAction.ACTION_TOGGLE_GESTURE_REPEAT,
+            "none" to SwitchActionType.NONE.id,
+            "select" to SwitchActionType.SELECT.id,
+            "stop_scanning" to SwitchActionType.STOP_SCANNING.id,
+            "change_scanning_direction" to SwitchActionType.CHANGE_SCANNING_DIRECTION.id,
+            "next" to SwitchActionType.MOVE_TO_NEXT_ITEM.id,
+            "previous" to SwitchActionType.MOVE_TO_PREVIOUS_ITEM.id,
+            "toggle_gesture_lock" to SwitchActionType.TOGGLE_GESTURE_LOCK.id,
+            "home" to SwitchActionType.SYS_HOME.id,
+            "back" to SwitchActionType.SYS_BACK.id,
+            "recents" to SwitchActionType.SYS_RECENTS.id,
+            "quick_settings" to SwitchActionType.SYS_QUICK_SETTINGS.id,
+            "notifications" to SwitchActionType.SYS_NOTIFICATIONS.id,
+            "lock_screen" to SwitchActionType.SYS_LOCK_SCREEN.id,
+            "media_play_pause" to SwitchActionType.SYS_HEADSET_HOOK.id,
+            "pause" to SwitchActionType.PAUSE.id,
+            "toggle_gesture_lock_rearm" to SwitchActionType.TOGGLE_GESTURE_LOCK_REARM.id,
+            "toggle_gesture_repeat" to SwitchActionType.TOGGLE_GESTURE_REPEAT.id,
         )
     }
 }

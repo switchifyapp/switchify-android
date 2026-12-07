@@ -11,6 +11,18 @@ enum class PcDisplayDirection(val protocolValue: String) {
     Right("right")
 }
 
+enum class PcMouseButton(val protocolValue: String) {
+    Left("left"),
+    Right("right")
+}
+
+enum class PcModifierKey(val protocolValue: String) {
+    Ctrl("Ctrl"),
+    Alt("Alt"),
+    Shift("Shift"),
+    Meta("Meta")
+}
+
 sealed class PcRepeatCommand {
     data class Move(val dx: Double, val dy: Double) : PcRepeatCommand()
     data class Scroll(val dx: Double, val dy: Double) : PcRepeatCommand()
@@ -91,15 +103,15 @@ object PcCommands {
 
     fun repeatStop() = PcCommand(PcCommandTypes.MOUSE_REPEAT_STOP)
 
-    fun dragStart(button: String = LEFT_BUTTON) =
-        PcCommand(PcCommandTypes.MOUSE_DRAG_START, linkedMapOf("button" to button))
+    fun dragStart(button: PcMouseButton = PcMouseButton.Left) =
+        PcCommand(PcCommandTypes.MOUSE_DRAG_START, linkedMapOf("button" to button.protocolValue))
 
-    fun dragEnd(button: String = LEFT_BUTTON) = PcCommand(PcCommandTypes.MOUSE_DRAG_END, linkedMapOf("button" to button))
+    fun dragEnd(button: PcMouseButton = PcMouseButton.Left) = PcCommand(PcCommandTypes.MOUSE_DRAG_END, linkedMapOf("button" to button.protocolValue))
 
-    fun click(button: String = LEFT_BUTTON) = PcCommand(PcCommandTypes.MOUSE_CLICK, linkedMapOf("button" to button))
+    fun click(button: PcMouseButton = PcMouseButton.Left) = PcCommand(PcCommandTypes.MOUSE_CLICK, linkedMapOf("button" to button.protocolValue))
 
-    fun doubleClick(button: String = LEFT_BUTTON) =
-        PcCommand(PcCommandTypes.MOUSE_DOUBLE_CLICK, linkedMapOf("button" to button))
+    fun doubleClick(button: PcMouseButton = PcMouseButton.Left) =
+        PcCommand(PcCommandTypes.MOUSE_DOUBLE_CLICK, linkedMapOf("button" to button.protocolValue))
 
     fun rightClick() = PcCommand(PcCommandTypes.MOUSE_RIGHT_CLICK)
 
@@ -126,9 +138,11 @@ object PcCommands {
 
     fun shortcut(keys: List<String>) = PcCommand(PcCommandTypes.KEYBOARD_SHORTCUT, linkedMapOf("keys" to keys))
 
-    fun modifierDown(key: String) = PcCommand(PcCommandTypes.KEYBOARD_MODIFIER_DOWN, linkedMapOf("key" to key))
+    fun modifierDown(key: PcModifierKey) =
+        PcCommand(PcCommandTypes.KEYBOARD_MODIFIER_DOWN, linkedMapOf("key" to key.protocolValue))
 
-    fun modifierUp(key: String) = PcCommand(PcCommandTypes.KEYBOARD_MODIFIER_UP, linkedMapOf("key" to key))
+    fun modifierUp(key: PcModifierKey) =
+        PcCommand(PcCommandTypes.KEYBOARD_MODIFIER_UP, linkedMapOf("key" to key.protocolValue))
 
     fun windowControl(action: String) = PcCommand(PcCommandTypes.WINDOW_CONTROL, linkedMapOf("action" to action))
 
@@ -180,7 +194,6 @@ object PcCommands {
 
     private fun switchState(down: Boolean) = if (down) "down" else "up"
 
-    private const val LEFT_BUTTON = "left"
     const val MAX_PROFILE_VERSION = 0xFFFF_FFFFL
 }
 

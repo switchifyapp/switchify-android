@@ -14,12 +14,11 @@ import androidx.lifecycle.viewModelScope
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.service.scanning.ScanSettings
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
-import com.enaboapps.switchify.switches.SWITCH_EVENT_TYPE_EXTERNAL
+import com.enaboapps.switchify.switches.SwitchActionType
 import com.enaboapps.switchify.switches.SupportedActionsPolicy
 import com.enaboapps.switchify.switches.SwitchAction
-import com.enaboapps.switchify.switches.SwitchAction.Companion.ACTION_MOVE_TO_NEXT_ITEM
-import com.enaboapps.switchify.switches.SwitchAction.Companion.ACTION_MOVE_TO_PREVIOUS_ITEM
 import com.enaboapps.switchify.switches.SwitchEvent
+import com.enaboapps.switchify.switches.SwitchEventKind
 import com.enaboapps.switchify.switches.SwitchEventStore
 import com.enaboapps.switchify.switches.SwitchHoldPolicy
 import com.enaboapps.switchify.switches.SwitchNameGenerator
@@ -53,7 +52,7 @@ class AddEditExternalSwitchScreenModel : ViewModel() {
 
     // Actions for press and long press
     val pressAction = MutableLiveData<SwitchAction>().apply {
-        value = SwitchAction(SwitchAction.ACTION_SELECT)
+        value = SwitchAction(SwitchActionType.SELECT)
     }
     val longPressActions = MutableLiveData<List<SwitchAction>>(emptyList())
 
@@ -81,7 +80,7 @@ class AddEditExternalSwitchScreenModel : ViewModel() {
             autoName = ""
             customName = null
             refreshName()
-            pressAction.value = SwitchAction(SwitchAction.ACTION_SELECT)
+            pressAction.value = SwitchAction(SwitchActionType.SELECT)
             longPressActions.value = emptyList()
             updateAllowLongPress(context)
             isInitialized = true
@@ -96,14 +95,14 @@ class AddEditExternalSwitchScreenModel : ViewModel() {
                 autoName = code?.toIntOrNull()?.let { SwitchNameGenerator.forKeyCode(context.resources, it) } ?: ""
                 customName = event?.name?.takeIf { it.isNotBlank() }
                 refreshName()
-                val initialPress = event?.pressAction ?: SwitchAction(SwitchAction.ACTION_SELECT)
+                val initialPress = event?.pressAction ?: SwitchAction(SwitchActionType.SELECT)
                 val allowed = SupportedActionsPolicy.supportedActionIds(context)
                 pressAction.value =
                     if (allowed.contains(initialPress.id)) initialPress else SwitchAction(
-                        SwitchAction.ACTION_SELECT
+                        SwitchActionType.SELECT.id
                     )
                 longPressActions.value = (event?.holdActions ?: emptyList()).map { a ->
-                    if (allowed.contains(a.id)) a else SwitchAction(SwitchAction.ACTION_SELECT)
+                    if (allowed.contains(a.id)) a else SwitchAction(SwitchActionType.SELECT)
                 }
                 updateAllowLongPress(context)
                 shouldSave.value = true
@@ -112,7 +111,7 @@ class AddEditExternalSwitchScreenModel : ViewModel() {
                 autoName = ""
                 customName = null
                 refreshName()
-                pressAction.value = SwitchAction(SwitchAction.ACTION_SELECT)
+                pressAction.value = SwitchAction(SwitchActionType.SELECT)
                 longPressActions.value = emptyList()
                 updateAllowLongPress(context)
             }
@@ -217,11 +216,10 @@ class AddEditExternalSwitchScreenModel : ViewModel() {
 
     private fun updateAllowLongPress(context: Context) {
         val settings = ScanSettings(context)
-        val next = ACTION_MOVE_TO_NEXT_ITEM
-        val previous = ACTION_MOVE_TO_PREVIOUS_ITEM
         var pressAction = pressAction.value
         val isMoveRepeat = settings.isMoveRepeatEnabled()
-        val isMoveAction = pressAction?.id == next || pressAction?.id == previous
+        val isMoveAction = pressAction?.type == SwitchActionType.MOVE_TO_NEXT_ITEM ||
+            pressAction?.type == SwitchActionType.MOVE_TO_PREVIOUS_ITEM
         val holdEnabled = SwitchHoldPolicy.isEnabled(PreferenceManager(context))
         allowLongPress.value = holdEnabled && !(isMoveRepeat && isMoveAction)
     }
@@ -232,10 +230,10 @@ class AddEditExternalSwitchScreenModel : ViewModel() {
 
     private fun buildSwitchEvent(): SwitchEvent {
         return SwitchEvent(
-            type = SWITCH_EVENT_TYPE_EXTERNAL,
+            kind = SwitchEventKind.EXTERNAL,
             name = name.value.trim(),
             code = code ?: "",
-            pressAction = pressAction.value ?: SwitchAction(SwitchAction.ACTION_SELECT),
+            pressAction = pressAction.value ?: SwitchAction(SwitchActionType.SELECT),
             holdActions = longPressActions.value ?: emptyList()
         )
     }

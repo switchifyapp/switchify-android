@@ -1,6 +1,7 @@
 package com.enaboapps.switchify.switches.profiles
 
 import com.enaboapps.switchify.switches.SwitchAction
+import com.enaboapps.switchify.switches.SwitchActionType
 import com.enaboapps.switchify.switches.SwitchEvent
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.CompletableDeferred
@@ -86,8 +87,8 @@ class SwitchProfileRepositoryTest {
     @Test
     fun pcControlBindingsAreKeptAcrossAllProfilesAndImportedEvents() = runBlocking {
         val pc = event("remote").copy(
-            pressAction = SwitchAction(SwitchAction.ACTION_OPEN_PC_MOUSE),
-            holdActions = listOf(SwitchAction(SwitchAction.ACTION_OPEN_PC_FORWARDING))
+            pressAction = SwitchAction(SwitchActionType.OPEN_PC_MOUSE),
+            holdActions = listOf(SwitchAction(SwitchActionType.OPEN_PC_FORWARDING))
         )
         val document = SwitchProfileDocument(activeProfileId = "one", profiles = listOf(
             SwitchProfile("one", "One", listOf(pc)), SwitchProfile("two", "Two", listOf(pc))))
@@ -105,15 +106,15 @@ class SwitchProfileRepositoryTest {
 
     @Test
     fun retiredRemoteLaunchBindingsBecomeOpenPcMouseAcrossProfilesAndImports() = runBlocking {
-        val remote = SwitchAction(SwitchAction.ACTION_LAUNCH_APP, "com.enaboapps.switchify.remote")
-        val otherApp = SwitchAction(SwitchAction.ACTION_LAUNCH_APP, "com.example.notes")
+        val remote = SwitchAction(SwitchActionType.LAUNCH_APP, "com.enaboapps.switchify.remote")
+        val otherApp = SwitchAction(SwitchActionType.LAUNCH_APP, "com.example.notes")
         val old = event("remote").copy(pressAction = remote, holdActions = listOf(remote, otherApp))
         val document = SwitchProfileDocument(activeProfileId = "one", profiles = listOf(
             SwitchProfile("one", "One", listOf(old)), SwitchProfile("two", "Two", listOf(old))))
         val persistence = FakePersistence(stored = document)
         val repository = repository(persistence)
         repository.initialize()
-        val mouse = SwitchAction(SwitchAction.ACTION_OPEN_PC_MOUSE)
+        val mouse = SwitchAction(SwitchActionType.OPEN_PC_MOUSE)
         repository.profiles().forEach { profile ->
             assertEquals(mouse, profile.switches.single().pressAction)
             assertEquals(listOf(mouse, otherApp), profile.switches.single().holdActions)
@@ -456,11 +457,11 @@ class SwitchProfileRepositoryTest {
         val persistence = FakePersistence(legacy = emptyList())
         val repository = repository(persistence)
         repository.initialize()
-        val remote = SwitchAction(SwitchAction.ACTION_LAUNCH_APP, "com.enaboapps.switchify.remote")
+        val remote = SwitchAction(SwitchActionType.LAUNCH_APP, "com.enaboapps.switchify.remote")
 
         repository.addEvent(repository.activeProfile().id, event("62").copy(pressAction = remote))
 
-        assertEquals(SwitchAction(SwitchAction.ACTION_OPEN_PC_MOUSE), repository.events().single().pressAction)
+        assertEquals(SwitchAction(SwitchActionType.OPEN_PC_MOUSE), repository.events().single().pressAction)
     }
 
     @Test(timeout = 5000)
@@ -497,7 +498,7 @@ class SwitchProfileRepositoryTest {
     private fun event(code: String) = SwitchEvent(
         name = code,
         code = code,
-        pressAction = SwitchAction(SwitchAction.ACTION_SELECT),
+        pressAction = SwitchAction(SwitchActionType.SELECT),
         holdActions = emptyList()
     )
 

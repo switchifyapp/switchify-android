@@ -7,11 +7,13 @@ import com.enaboapps.switchify.service.core.ServiceBridge
 import com.enaboapps.switchify.service.core.ServiceCore
 import com.enaboapps.switchify.service.window.MessageSeverity
 import com.enaboapps.switchify.service.window.ServiceMessageHUD
-import com.enaboapps.switchify.switches.SWITCH_EVENT_TYPE_CAMERA
 import com.enaboapps.switchify.switches.SwitchAction
 import com.enaboapps.switchify.switches.SwitchConfigValidator
+import com.enaboapps.switchify.switches.SwitchEventKind
 import com.enaboapps.switchify.switches.SwitchEventStore
 import com.enaboapps.switchify.switches.profiles.SwitchProfile
+import com.enaboapps.switchify.switches.profiles.SwitchProfileActivationCancelReason
+import com.enaboapps.switchify.switches.profiles.SwitchProfileActivationFailure
 import com.enaboapps.switchify.switches.profiles.SwitchProfileActivationState
 import com.enaboapps.switchify.switches.profiles.SwitchProfileConfirmationMode
 import com.enaboapps.switchify.switches.profiles.SwitchProfileRepository
@@ -63,11 +65,11 @@ internal class SwitchProfileActivationCoordinator(
             if (!isCurrent(generation)) return@launch
             val profile = repository.profile(profileId)
             if (profile == null) {
-                fail(generation, profileId, "not_found")
+                fail(generation, profileId, SwitchProfileActivationFailure.NOT_FOUND)
                 return@launch
             }
             if (repository.document.value.activeProfileId == profileId) {
-                fail(generation, profileId, "already_active")
+                fail(generation, profileId, SwitchProfileActivationFailure.ALREADY_ACTIVE)
                 return@launch
             }
             val validation = validate(profile)
@@ -75,16 +77,16 @@ internal class SwitchProfileActivationCoordinator(
                 fail(
                     generation,
                     profileId,
-                    "invalid",
+                    SwitchProfileActivationFailure.INVALID,
                     validation.missingActionIds,
                     validation.unsupportedActionIds
                 )
                 return@launch
             }
-            if (profile.switches.any { it.type == SWITCH_EVENT_TYPE_CAMERA } &&
+            if (profile.switches.any { it.kind == SwitchEventKind.CAMERA } &&
                 !CameraPermissionManager.getInstance(context).hasPermission()
             ) {
-                fail(generation, profileId, "camera_permission")
+                fail(generation, profileId, SwitchProfileActivationFailure.CAMERA_PERMISSION)
                 return@launch
             }
             val expiresAt = now() + VERIFICATION_TIMEOUT_MS
@@ -129,7 +131,7 @@ internal class SwitchProfileActivationCoordinator(
                     )
                     delay(1000L)
                 }
-                cancel(generation, "timeout")
+                cancel(generation, SwitchProfileActivationCancelReason.TIMEOUT)
             }
             synchronized(stateLock) {
                 if (generation == activationGeneration && !confirmationStarted) {
@@ -200,7 +202,7 @@ internal class SwitchProfileActivationCoordinator(
     }
 
     fun cancel(
-        reason: String = "cancelled",
+        reason: SwitchProfileActivationCancelReason = SwitchProfileActivationCancelReason.CANCELLED,
         showMessage: Boolean = true,
         dismissConfirmationMenu: Boolean = true
     ) {
@@ -231,7 +233,7 @@ internal class SwitchProfileActivationCoordinator(
         ServiceBridge.emitEvent(ServiceBridge.ServiceEvent.SwitchProfileActivationCancelled)
         if (showMessage) {
             ServiceMessageHUD.instance.showMessage(
-                if (reason == "timeout") R.string.switch_profile_verification_timed_out
+                if (reason == SwitchProfileActivationCancelReason.TIMEOUT) R.string.switch_profile_verification_timed_out
                 else R.string.switch_profile_verification_cancelled,
                 ServiceMessageHUD.MessageType.DISAPPEARING,
                 severity = MessageSeverity.Warning
@@ -239,7 +241,7 @@ internal class SwitchProfileActivationCoordinator(
         }
     }
 
-    private fun cancel(generation: Long, reason: String) {
+    private fun cancel(generation: Long, reason: SwitchProfileActivationCancelReason) {
         val shouldCancel = synchronized(stateLock) {
             generation == activationGeneration && !confirmationStarted &&
                 _state.value is SwitchProfileActivationState.Verifying
@@ -251,7 +253,7 @@ internal class SwitchProfileActivationCoordinator(
         verifying: SwitchProfileActivationState.Verifying,
         generation: Long
     ) = withContext(NonCancellable) {
-        var failureReason = "storage"
+        var failureReason = SwitchProfileActivationFailure.STORAGE
         var missingActionIds = emptySet<Int>()
         var unsupportedActionIds = emptySet<Int>()
         val store = SwitchEventStore.getInstance()
@@ -261,15 +263,15 @@ internal class SwitchProfileActivationCoordinator(
                 if (!isCurrentConfirmation(generation)) return@commitActiveProfile false
                 val validation = validate(target)
                 if (!validation.isValid) {
-                    failureReason = "invalid"
+                    failureReason = SwitchProfileActivationFailure.INVALID
                     missingActionIds = validation.missingActionIds
                     unsupportedActionIds = validation.unsupportedActionIds
                     return@commitActiveProfile false
                 }
-                if (target.switches.any { it.type == SWITCH_EVENT_TYPE_CAMERA } &&
+                if (target.switches.any { it.kind == SwitchEventKind.CAMERA } &&
                     !CameraPermissionManager.getInstance(context).hasPermission()
                 ) {
-                    failureReason = "camera_permission"
+                    failureReason = SwitchProfileActivationFailure.CAMERA_PERMISSION
                     return@commitActiveProfile false
                 }
                 val promoted = runCatching {
@@ -277,7 +279,7 @@ internal class SwitchProfileActivationCoordinator(
                     store.replaceActiveProfileCache(target.switches)
                 }.isSuccess
                 if (!promoted) {
-                    failureReason = "runtime_reload"
+                    failureReason = SwitchProfileActivationFailure.RUNTIME_RELOAD
                     runCatching { switchEventProvider.promoteStage(previous.switches) }
                     store.replaceActiveProfileCache(previous.switches)
                 }
@@ -331,7 +333,7 @@ internal class SwitchProfileActivationCoordinator(
     private suspend fun fail(
         generation: Long,
         profileId: String,
-        reason: String,
+        reason: SwitchProfileActivationFailure,
         missingActionIds: Set<Int> = emptySet(),
         unsupportedActionIds: Set<Int> = emptySet(),
         confirmationMode: SwitchProfileConfirmationMode =
@@ -359,8 +361,8 @@ internal class SwitchProfileActivationCoordinator(
             )
         )
         val message = when (reason) {
-            "camera_permission" -> context.getString(R.string.switch_profile_camera_permission_required)
-            "invalid" -> when {
+            SwitchProfileActivationFailure.CAMERA_PERMISSION -> context.getString(R.string.switch_profile_camera_permission_required)
+            SwitchProfileActivationFailure.INVALID -> when {
                 missingActionIds.isNotEmpty() -> context.getString(
                     R.string.switch_profile_missing_actions,
                     missingActionIds.joinToString { SwitchAction(it).getActionName() }
@@ -370,7 +372,10 @@ internal class SwitchProfileActivationCoordinator(
                     unsupportedActionIds.joinToString { SwitchAction(it).getActionName() }
                 )
             }
-            else -> context.getString(R.string.switch_profile_activation_failed)
+            SwitchProfileActivationFailure.NOT_FOUND,
+            SwitchProfileActivationFailure.ALREADY_ACTIVE,
+            SwitchProfileActivationFailure.STORAGE,
+            SwitchProfileActivationFailure.RUNTIME_RELOAD -> context.getString(R.string.switch_profile_activation_failed)
         }
         ServiceMessageHUD.instance.showMessageText(
             message,

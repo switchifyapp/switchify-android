@@ -1,5 +1,6 @@
 package com.enaboapps.switchify.pc.remote.layouts
 
+import com.enaboapps.switchify.pc.protocol.PcModifierKey
 import com.enaboapps.switchify.pc.remote.PcRemoteSessionState
 import com.enaboapps.switchify.pc.remote.PcRemoteSurface
 import org.junit.Assert.assertEquals
@@ -21,7 +22,7 @@ class PcLayoutEditBlockingTest {
             idle.copy(repeat = "mouse.move"),
             idle.copy(repeat = "keyboard.key"),
             idle.copy(dragging = true),
-            idle.copy(modifiers = listOf("Shift"))
+            idle.copy(modifiers = listOf(PcModifierKey.Shift))
         ).forEach { state ->
             assertEquals(state.toString(), PcLayoutEditBlock.HeldInput, PcLayoutEditBlocking.block(state, PcRemoteSurface.Mouse, false))
         }

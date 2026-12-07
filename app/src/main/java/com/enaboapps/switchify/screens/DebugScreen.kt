@@ -25,7 +25,7 @@ import com.enaboapps.switchify.components.PreferenceSwitch
 import com.enaboapps.switchify.components.Section
 import com.enaboapps.switchify.service.core.AdbTestingBridgeReceiver
 import com.enaboapps.switchify.service.core.ServiceBridge
-import com.enaboapps.switchify.switches.SwitchAction
+import com.enaboapps.switchify.switches.SwitchActionType
 
 @Composable
 fun DebugScreen(navController: NavController) {
@@ -122,7 +122,7 @@ fun DebugScreen(navController: NavController) {
                     onClick = {
                         ServiceBridge.sendCommand(
                             ServiceBridge.ServiceCommand.PerformSwitchActionForTesting(
-                                actionId = SwitchAction.ACTION_MOVE_TO_NEXT_ITEM,
+                                actionId = SwitchActionType.MOVE_TO_NEXT_ITEM.id,
                                 source = "debug_screen"
                             )
                         )
@@ -138,7 +138,7 @@ fun DebugScreen(navController: NavController) {
                     onClick = {
                         ServiceBridge.sendCommand(
                             ServiceBridge.ServiceCommand.PerformSwitchActionForTesting(
-                                actionId = SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM,
+                                actionId = SwitchActionType.MOVE_TO_PREVIOUS_ITEM.id,
                                 source = "debug_screen"
                             )
                         )
@@ -154,7 +154,7 @@ fun DebugScreen(navController: NavController) {
                     onClick = {
                         ServiceBridge.sendCommand(
                             ServiceBridge.ServiceCommand.PerformSwitchActionForTesting(
-                                actionId = SwitchAction.ACTION_SELECT,
+                                actionId = SwitchActionType.SELECT.id,
                                 source = "debug_screen"
                             )
                         )

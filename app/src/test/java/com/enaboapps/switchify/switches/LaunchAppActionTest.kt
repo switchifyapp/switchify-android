@@ -16,7 +16,7 @@ class LaunchAppActionTest {
 
     @Test fun legacyActionsRemainCompatibleAndLaunchIsAvailableInBothModes() {
         assertEquals(SwitchAction(1), Gson().fromJson("{\"id\":1}", SwitchAction::class.java))
-        assertEquals(19, SwitchAction.ACTION_LAUNCH_APP)
+        assertEquals(19, SwitchActionType.LAUNCH_APP.id)
         listOf("manual", "auto").forEach {
             assertTrue(SupportedActionsPolicy.supportedActionIdsForMode(it).contains(19))
         }

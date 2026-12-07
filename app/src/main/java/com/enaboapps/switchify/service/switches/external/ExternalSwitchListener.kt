@@ -1,5 +1,6 @@
 package com.enaboapps.switchify.service.switches.external
 
+import com.enaboapps.switchify.switches.SwitchActionType
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
@@ -15,6 +16,7 @@ import com.enaboapps.switchify.service.stats.StatsCollector
 import com.enaboapps.switchify.service.switches.SwitchEventProvider
 import com.enaboapps.switchify.switches.SwitchAction
 import com.enaboapps.switchify.switches.SwitchEvent
+import com.enaboapps.switchify.switches.SwitchEventKind
 import com.enaboapps.switchify.switches.SwitchHoldPolicy
 import com.enaboapps.switchify.switches.isScanMovementAction
 
@@ -85,7 +87,7 @@ class ExternalSwitchListener(
         switchEvent.log()
 
         // Record stats for switch press
-        StatsCollector.getInstance().recordSwitchPress("external", keyCode.toString())
+        StatsCollector.getInstance().recordSwitchPress(SwitchEventKind.EXTERNAL, keyCode.toString())
 
         val pauseManager = ServiceCore.getPauseManager()
         if (pauseManager.isPaused) {
@@ -354,7 +356,7 @@ class ExternalSwitchListener(
             return
         }
 
-        if (performedPressAction && switchEvent.pressAction.id == SwitchAction.ACTION_SELECT) {
+        if (performedPressAction && switchEvent.pressAction.type == SwitchActionType.SELECT) {
             clearPressSession()
             return
         }
@@ -364,14 +366,14 @@ class ExternalSwitchListener(
     }
 
     private fun performReleasePressAction(action: SwitchAction) {
-        if (action.id == SwitchAction.ACTION_SELECT && !SelectionHandler.isAutoSelectInProgress()) {
+        if (action.type == SwitchActionType.SELECT && !SelectionHandler.isAutoSelectInProgress()) {
             scanningManager.resumeScanning()
         }
         scanningManager.performAction(action)
     }
 
     private fun performAutoSelectionAction() {
-        val selectAction = SwitchAction(SwitchAction.ACTION_SELECT)
+        val selectAction = SwitchAction(SwitchActionType.SELECT)
         if (ServiceCore.getSwitchProfileActivationCoordinator()?.intercept(selectAction) != true) {
             SelectionHandler.performSelectionAction()
         }

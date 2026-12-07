@@ -9,26 +9,25 @@ import org.junit.Test
 class SentryReporterTest {
     @Test
     fun mapsLogEventLevelsToSentryLevels() {
-        assertEquals(SentryLevel.DEBUG, SentryReporter.sentryLevel("debug"))
-        assertEquals(SentryLevel.INFO, SentryReporter.sentryLevel("info"))
-        assertEquals(SentryLevel.WARNING, SentryReporter.sentryLevel("warn"))
-        assertEquals(SentryLevel.WARNING, SentryReporter.sentryLevel("warning"))
-        assertEquals(SentryLevel.ERROR, SentryReporter.sentryLevel("error"))
-        assertEquals(SentryLevel.FATAL, SentryReporter.sentryLevel("fatal"))
+        assertEquals(SentryLevel.INFO, SentryReporter.sentryLevel(LogLevel.INFO))
+        assertEquals(SentryLevel.WARNING, SentryReporter.sentryLevel(LogLevel.WARN))
+        assertEquals(SentryLevel.ERROR, SentryReporter.sentryLevel(LogLevel.ERROR))
     }
 
     @Test
-    fun defaultsUnknownLevelToInfo() {
-        assertEquals(SentryLevel.INFO, SentryReporter.sentryLevel("verbose"))
+    fun levelAndDatasetWireValuesAreUnchanged() {
+        assertEquals(listOf("info", "warn", "error"), LogLevel.entries.map { it.wireValue })
+        assertEquals(
+            listOf("app", "service", "onboarding", "input", "camera", "ui", "stats", "iap", "auth", "feedback", "ai", "pc"),
+            LogDataset.entries.map { it.wireValue }
+        )
     }
 
     @Test
-    fun capturesErrorAndAboveOnly() {
-        assertFalse(SentryReporter.isCapturable("debug"))
-        assertFalse(SentryReporter.isCapturable("info"))
-        assertFalse(SentryReporter.isCapturable("warn"))
-        assertTrue(SentryReporter.isCapturable("error"))
-        assertTrue(SentryReporter.isCapturable("fatal"))
+    fun capturesErrorOnly() {
+        assertFalse(SentryReporter.isCapturable(LogLevel.INFO))
+        assertFalse(SentryReporter.isCapturable(LogLevel.WARN))
+        assertTrue(SentryReporter.isCapturable(LogLevel.ERROR))
     }
 
     @Test

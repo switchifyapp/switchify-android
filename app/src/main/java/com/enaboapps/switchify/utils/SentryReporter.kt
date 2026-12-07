@@ -52,18 +52,14 @@ object SentryReporter {
         }
     }
 
-    internal fun isCapturable(level: String): Boolean {
+    internal fun isCapturable(level: LogLevel): Boolean {
         return sentryLevel(level) >= SentryLevel.ERROR
     }
 
-    internal fun sentryLevel(level: String): SentryLevel {
-        return when (level.lowercase()) {
-            "debug" -> SentryLevel.DEBUG
-            "warn", "warning" -> SentryLevel.WARNING
-            "error" -> SentryLevel.ERROR
-            "fatal" -> SentryLevel.FATAL
-            else -> SentryLevel.INFO
-        }
+    internal fun sentryLevel(level: LogLevel): SentryLevel = when (level) {
+        LogLevel.INFO -> SentryLevel.INFO
+        LogLevel.WARN -> SentryLevel.WARNING
+        LogLevel.ERROR -> SentryLevel.ERROR
     }
 
     internal fun stringifyExtra(value: Any): String {
@@ -127,7 +123,7 @@ object SentryReporter {
         val scopeCallback = ScopeCallback { scope ->
             scope.level = sentryLevel(event.level)
             scope.setTag("event", event.eventName)
-            scope.setTag("dataset", event.dataset)
+            scope.setTag("dataset", event.dataset.wireValue)
             event.tags.forEachIndexed { index, tag -> scope.setTag("tag_$index", tag) }
             flowId?.let { scope.setTag("flow_id", it) }
             stepIndex?.let { scope.setExtra("step_index", it.toString()) }
@@ -142,7 +138,7 @@ object SentryReporter {
 
     private fun breadcrumb(event: LogEvent, data: Map<String, Any>): Breadcrumb {
         return Breadcrumb().apply {
-            category = event.dataset
+            category = event.dataset.wireValue
             message = event.eventName
             level = sentryLevel(event.level)
             data.forEach { (key, value) -> setData(key, stringifyExtra(value)) }

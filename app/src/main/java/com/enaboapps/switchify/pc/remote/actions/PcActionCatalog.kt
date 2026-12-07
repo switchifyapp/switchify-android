@@ -3,6 +3,7 @@ package com.enaboapps.switchify.pc.remote.actions
 import androidx.annotation.StringRes
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.pc.protocol.PcDisplayDirection
+import com.enaboapps.switchify.pc.protocol.PcModifierKey
 import com.enaboapps.switchify.pc.remote.layouts.PcLayoutSurface
 
 enum class PcClickButton {
@@ -16,6 +17,34 @@ enum class PcDraftOperation {
     Send
 }
 
+enum class PcKey(val protocolValue: String, @StringRes val nameRes: Int) {
+    Backspace("Backspace", R.string.pc_action_key_backspace),
+    Enter("Enter", R.string.pc_action_key_enter),
+    Escape("Escape", R.string.pc_action_key_escape),
+    Tab("Tab", R.string.pc_action_key_tab),
+    ArrowLeft("ArrowLeft", R.string.pc_action_key_arrow_left),
+    ArrowUp("ArrowUp", R.string.pc_action_key_arrow_up),
+    ArrowDown("ArrowDown", R.string.pc_action_key_arrow_down),
+    ArrowRight("ArrowRight", R.string.pc_action_key_arrow_right)
+}
+
+enum class PcShortcutKey(val protocolValue: String) {
+    A("A"),
+    C("C"),
+    V("V"),
+    X("X")
+}
+
+enum class PcWindowAction(val protocolValue: String, @StringRes val nameRes: Int) {
+    SwitchNext("switchNext", R.string.pc_action_window_switch_next),
+    SwitchPrevious("switchPrevious", R.string.pc_action_window_switch_previous),
+    TaskView("taskView", R.string.pc_action_window_task_view),
+    ShowDesktop("showDesktop", R.string.pc_action_window_show_desktop),
+    MinimizeFocused("minimizeFocused", R.string.pc_action_window_minimize),
+    MaximizeFocused("maximizeFocused", R.string.pc_action_window_maximize),
+    CloseFocused("closeFocused", R.string.pc_action_window_close)
+}
+
 sealed class PcActionBehavior {
     data class Movement(val dx: Int, val dy: Int) : PcActionBehavior()
     data class Click(val button: PcClickButton) : PcActionBehavior()
@@ -23,10 +52,10 @@ sealed class PcActionBehavior {
     data class Scroll(val dy: Int) : PcActionBehavior()
     data class Speed(val direction: Int) : PcActionBehavior()
     data class Monitor(val direction: PcDisplayDirection) : PcActionBehavior()
-    data class Modifier(val key: String) : PcActionBehavior()
-    data class Shortcut(val key: String) : PcActionBehavior()
-    data class Window(val action: String) : PcActionBehavior()
-    data class Key(val key: String) : PcActionBehavior()
+    data class Modifier(val key: PcModifierKey) : PcActionBehavior()
+    data class Shortcut(val key: PcShortcutKey) : PcActionBehavior()
+    data class Window(val action: PcWindowAction) : PcActionBehavior()
+    data class Key(val key: PcKey) : PcActionBehavior()
     data class Draft(val operation: PcDraftOperation) : PcActionBehavior()
 }
 
@@ -65,19 +94,6 @@ object PcActionCatalog {
         Direction(1, 1, "down and right", R.string.pc_action_move_down_right)
     )
 
-    val windowActions = listOf(
-        "switchNext" to R.string.pc_action_window_switch_next,
-        "switchPrevious" to R.string.pc_action_window_switch_previous,
-        "taskView" to R.string.pc_action_window_task_view,
-        "showDesktop" to R.string.pc_action_window_show_desktop,
-        "minimizeFocused" to R.string.pc_action_window_minimize,
-        "maximizeFocused" to R.string.pc_action_window_maximize,
-        "closeFocused" to R.string.pc_action_window_close
-    )
-
-    val modifierKeys = listOf("Ctrl", "Alt", "Shift", "Meta")
-    val shortcutKeys = listOf("A", "C", "V", "X")
-    val pcKeys = listOf("Backspace", "Enter", "Escape", "Tab", "ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight")
     val monitorDirections = listOf(
         PcDisplayDirection.Left,
         PcDisplayDirection.Up,
@@ -116,46 +132,46 @@ object PcActionCatalog {
                 )
             )
         }
-        modifierKeys.forEach { key ->
+        PcModifierKey.entries.forEach { key ->
             add(
                 PcActionDefinition(
-                    id = "modifier.$key",
+                    id = "modifier.${key.protocolValue}",
                     nameRes = R.string.pc_action_hold_modifier,
                     category = PcActionCategory.Modifiers,
-                    keywords = listOf("keyboard", key) + modifierAliases(key),
+                    keywords = listOf("keyboard", key.protocolValue) + modifierAliases(key),
                     behavior = PcActionBehavior.Modifier(key)
                 )
             )
         }
-        windowActions.forEach { (action, nameRes) ->
+        PcWindowAction.entries.forEach { action ->
             add(
                 PcActionDefinition(
-                    id = "window.$action",
-                    nameRes = nameRes,
+                    id = "window.${action.protocolValue}",
+                    nameRes = action.nameRes,
                     category = PcActionCategory.Windows,
-                    keywords = listOf("window", "app", action),
+                    keywords = listOf("window", "app", action.protocolValue),
                     behavior = PcActionBehavior.Window(action)
                 )
             )
         }
-        shortcutKeys.forEach { key ->
+        PcShortcutKey.entries.forEach { key ->
             add(
                 PcActionDefinition(
-                    id = "shortcut.$key",
+                    id = "shortcut.${key.protocolValue}",
                     nameRes = R.string.pc_action_shortcut,
                     category = PcActionCategory.Shortcuts,
-                    keywords = listOf("keyboard", "shortcut", key),
+                    keywords = listOf("keyboard", "shortcut", key.protocolValue),
                     behavior = PcActionBehavior.Shortcut(key)
                 )
             )
         }
-        pcKeys.forEach { key ->
+        PcKey.entries.forEach { key ->
             add(
                 PcActionDefinition(
-                    id = "key.$key",
-                    nameRes = keyName(key),
+                    id = "key.${key.protocolValue}",
+                    nameRes = key.nameRes,
                     category = PcActionCategory.PcKeys,
-                    keywords = listOf("keyboard", key),
+                    keywords = listOf("keyboard", key.protocolValue),
                     behavior = PcActionBehavior.Key(key)
                 )
             )
@@ -168,16 +184,18 @@ object PcActionCatalog {
 
     fun get(id: String): PcActionDefinition? = byId[id]
 
+    fun idsIn(category: PcActionCategory): List<String> = actions.filter { it.category == category }.map { it.id }
+
     fun canPlace(id: String, surface: PcLayoutSurface): Boolean {
         val action = get(id) ?: return false
         return action.behavior !is PcActionBehavior.Draft || surface == PcLayoutSurface.Typing
     }
 
-    private fun modifierAliases(key: String) = when (key) {
-        "Meta" -> listOf("command", "start", "windows")
-        "Alt" -> listOf("option")
-        "Ctrl" -> listOf("control")
-        else -> emptyList()
+    private fun modifierAliases(key: PcModifierKey) = when (key) {
+        PcModifierKey.Meta -> listOf("command", "start", "windows")
+        PcModifierKey.Alt -> listOf("option")
+        PcModifierKey.Ctrl -> listOf("control")
+        PcModifierKey.Shift -> emptyList()
     }
 
     @StringRes
@@ -186,17 +204,5 @@ object PcActionCatalog {
         PcDisplayDirection.Up -> R.string.pc_action_monitor_up
         PcDisplayDirection.Down -> R.string.pc_action_monitor_down
         PcDisplayDirection.Right -> R.string.pc_action_monitor_right
-    }
-
-    @StringRes
-    private fun keyName(key: String) = when (key) {
-        "Backspace" -> R.string.pc_action_key_backspace
-        "Enter" -> R.string.pc_action_key_enter
-        "Escape" -> R.string.pc_action_key_escape
-        "Tab" -> R.string.pc_action_key_tab
-        "ArrowLeft" -> R.string.pc_action_key_arrow_left
-        "ArrowUp" -> R.string.pc_action_key_arrow_up
-        "ArrowDown" -> R.string.pc_action_key_arrow_down
-        else -> R.string.pc_action_key_arrow_right
     }
 }

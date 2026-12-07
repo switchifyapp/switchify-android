@@ -4,9 +4,10 @@ import androidx.annotation.StringRes
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.pc.protocol.PcCommandTypes
 import com.enaboapps.switchify.pc.protocol.PcCommands
+import com.enaboapps.switchify.pc.protocol.PcDisplayDirection
+import com.enaboapps.switchify.pc.protocol.PcModifierKey
 import com.enaboapps.switchify.pc.protocol.PcPlatform
 import com.enaboapps.switchify.pc.remote.PcDraftStore
-import com.enaboapps.switchify.pc.remote.PcLiveTypingController
 import com.enaboapps.switchify.pc.remote.PcRemoteSession
 import com.enaboapps.switchify.pc.remote.PcText
 import com.enaboapps.switchify.pc.remote.PcTypingMode
@@ -73,14 +74,13 @@ data class PcResolvedAction(
 }
 
 object PcActionRuntime {
-    fun modifierLabel(key: String, platform: PcPlatform?): PcText {
+    fun modifierLabel(key: PcModifierKey, platform: PcPlatform?): PcText {
         val mac = platform == PcPlatform.MacOs
         val res = when (key) {
-            "Ctrl" -> if (mac) R.string.pc_modifier_control else R.string.pc_modifier_ctrl
-            "Alt" -> if (mac) R.string.pc_modifier_option else R.string.pc_modifier_alt
-            "Shift" -> R.string.pc_modifier_shift
-            "Meta" -> if (mac) R.string.pc_modifier_command else R.string.pc_modifier_start
-            else -> return PcText.Literal(key)
+            PcModifierKey.Ctrl -> if (mac) R.string.pc_modifier_control else R.string.pc_modifier_ctrl
+            PcModifierKey.Alt -> if (mac) R.string.pc_modifier_option else R.string.pc_modifier_alt
+            PcModifierKey.Shift -> R.string.pc_modifier_shift
+            PcModifierKey.Meta -> if (mac) R.string.pc_modifier_command else R.string.pc_modifier_start
         }
         return PcText.Res(res)
     }
@@ -132,7 +132,7 @@ object PcActionRuntime {
             is PcActionBehavior.Key -> if (context.surface == PcLayoutSurface.Typing && typing?.mode == PcTypingMode.Live) {
                 when {
                     !session.supportsAll(*LIVE_TYPING_COMMANDS) -> PcActionUnavailable.Unsupported
-                    typing.submitting && behavior.key == PcLiveTypingController.ENTER -> PcActionUnavailable.WaitForEnter
+                    typing.submitting && behavior.key == PcKey.Enter -> PcActionUnavailable.WaitForEnter
                     else -> null
                 }
             } else {
@@ -189,11 +189,11 @@ object PcActionRuntime {
             )
             is PcActionBehavior.Shortcut -> PcActionPresentation(
                 label = PcText.Joined(
-                    state.modifiers.map { modifierLabel(it, context.platform) } + PcText.Literal(behavior.key),
+                    state.modifiers.map { modifierLabel(it, context.platform) } + PcText.Literal(behavior.key.protocolValue),
                     "+"
                 )
             )
-            is PcActionBehavior.Window -> if (behavior.action == CLOSE_FOCUSED) {
+            is PcActionBehavior.Window -> if (behavior.action == PcWindowAction.CloseFocused) {
                 PcActionPresentation(
                     label = PcText.Res(R.string.pc_action_close_label),
                     accessibilityLabel = PcText.Res(action.nameRes),
@@ -204,8 +204,8 @@ object PcActionRuntime {
                 PcActionPresentation(PcText.Res(action.nameRes))
             }
             is PcActionBehavior.Key -> PcActionPresentation(
-                label = PcText.Literal(behavior.key.removePrefix(ARROW_PREFIX)),
-                accessibilityLabel = if (behavior.key.startsWith(ARROW_PREFIX)) PcText.Res(action.nameRes) else null,
+                label = PcText.Literal(behavior.key.protocolValue.removePrefix(ARROW_PREFIX)),
+                accessibilityLabel = if (behavior.key.protocolValue.startsWith(ARROW_PREFIX)) PcText.Res(action.nameRes) else null,
                 keySize = true
             )
             is PcActionBehavior.Draft -> PcActionPresentation(
@@ -218,8 +218,10 @@ object PcActionRuntime {
 
     fun name(action: PcActionDefinition, context: PcActionContext): PcText = when (val behavior = action.behavior) {
         is PcActionBehavior.Modifier -> PcText.Res(action.nameRes, listOf(modifierLabel(behavior.key, context.platform)))
-        is PcActionBehavior.Shortcut -> PcText.Res(action.nameRes, listOf(behavior.key))
-        else -> PcText.Res(action.nameRes)
+        is PcActionBehavior.Shortcut -> PcText.Res(action.nameRes, listOf(behavior.key.protocolValue))
+        is PcActionBehavior.Movement, is PcActionBehavior.Click, PcActionBehavior.Drag, is PcActionBehavior.Scroll,
+        is PcActionBehavior.Speed, is PcActionBehavior.Monitor, is PcActionBehavior.Window, is PcActionBehavior.Key,
+        is PcActionBehavior.Draft -> PcText.Res(action.nameRes)
     }
 
     fun resolve(context: PcActionContext): List<PcResolvedAction> =
@@ -262,12 +264,12 @@ object PcActionRuntime {
             }
             is PcActionBehavior.Monitor -> session.command(PcCommands.displayMove(behavior.direction))
             is PcActionBehavior.Modifier -> session.toggleModifier(behavior.key)
-            is PcActionBehavior.Shortcut -> session.shortcut(behavior.key)
-            is PcActionBehavior.Window -> session.command(PcCommands.windowControl(behavior.action))
+            is PcActionBehavior.Shortcut -> session.shortcut(behavior.key.protocolValue)
+            is PcActionBehavior.Window -> session.command(PcCommands.windowControl(behavior.action.protocolValue))
             is PcActionBehavior.Key -> if (context.surface == PcLayoutSurface.Typing && typing?.mode == PcTypingMode.Live) {
-                if (behavior.key == PcLiveTypingController.ENTER) typing.submitLive() else session.streamKey(behavior.key)
+                if (behavior.key == PcKey.Enter) typing.submitLive() else session.streamKey(behavior.key.protocolValue)
             } else {
-                session.key(behavior.key)
+                session.key(behavior.key.protocolValue)
             }
             is PcActionBehavior.Draft -> if (behavior.operation == PcDraftOperation.Clear) {
                 context.drafts.setDraft("")
@@ -299,11 +301,11 @@ object PcActionRuntime {
     }
 
     @StringRes
-    private fun monitorLabel(behavior: PcActionBehavior.Monitor) = when (behavior.direction.protocolValue) {
-        "left" -> R.string.pc_action_monitor_label_left
-        "up" -> R.string.pc_action_monitor_label_up
-        "down" -> R.string.pc_action_monitor_label_down
-        else -> R.string.pc_action_monitor_label_right
+    private fun monitorLabel(behavior: PcActionBehavior.Monitor) = when (behavior.direction) {
+        PcDisplayDirection.Left -> R.string.pc_action_monitor_label_left
+        PcDisplayDirection.Up -> R.string.pc_action_monitor_label_up
+        PcDisplayDirection.Down -> R.string.pc_action_monitor_label_down
+        PcDisplayDirection.Right -> R.string.pc_action_monitor_label_right
     }
 
     val LIVE_TYPING_COMMANDS = arrayOf(
@@ -314,7 +316,6 @@ object PcActionRuntime {
     )
 
     private const val DEFAULT_STEP = 128.0
-    private const val CLOSE_FOCUSED = "closeFocused"
     private const val ARROW_PREFIX = "Arrow"
     private val ARROWS = listOf(
         listOf("↖", "↑", "↗"),

@@ -8,6 +8,7 @@ import com.enaboapps.switchify.service.menu.MenuManager
 import com.enaboapps.switchify.service.scanning.ScanningManager
 import com.enaboapps.switchify.service.switches.external.ExternalSwitchListener
 import com.enaboapps.switchify.service.utils.ScreenWatcher
+import com.enaboapps.switchify.switches.profiles.SwitchProfileActivationCancelReason
 
 class ScreenWatcherManager(
     private val context: Context
@@ -23,7 +24,7 @@ class ScreenWatcherManager(
                 (context as? SwitchifyAccessibilityService)?.setNodeProcessingSuspended(true)
                 MenuManager.getInstance().cancelAccessibilityActionResolution()
                 ServiceCore.getSwitchProfileActivationCoordinator()?.cancel(
-                    reason = "screen_sleep",
+                    reason = SwitchProfileActivationCancelReason.SCREEN_SLEEP,
                     showMessage = false
                 )
                 SwitchifyRemoteBridgeCoordinator.clearActive()
