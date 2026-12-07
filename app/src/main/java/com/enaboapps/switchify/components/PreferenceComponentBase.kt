@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.screens.settings.search.settingsSearchHighlight
@@ -28,6 +29,7 @@ fun PreferenceComponentBase(
     explanationResId: Int? = null,
     leadingIcon: ImageVector? = null,
     onClick: (() -> Unit)? = null,
+    role: Role = Role.Button,
     trailing: @Composable () -> Unit = {},
     belowContent: (@Composable () -> Unit)? = null,
     rowSemantics: (SemanticsPropertyReceiver.() -> Unit)? = null
@@ -40,6 +42,7 @@ fun PreferenceComponentBase(
         summary = summary,
         modifier = Modifier.settingsSearchHighlight(titleResId),
         onClick = onClick,
+        role = role,
         rowSemantics = rowSemantics,
         leadingContent = leadingIcon?.let {
             {

@@ -1,7 +1,6 @@
 package com.enaboapps.switchify.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,6 +38,7 @@ fun PreferenceRowScaffold(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
+    role: Role = Role.Button,
     leadingContent: (@Composable () -> Unit)? = null,
     belowContent: (@Composable () -> Unit)? = null,
     rowSemantics: (SemanticsPropertyReceiver.() -> Unit)? = null,
@@ -67,11 +68,11 @@ fun PreferenceRowScaffold(
         }
         .let {
             if (onClick != null) {
-                it.clickable(
-                    enabled = enabled,
+                it.pressFeedbackClickable(
                     interactionSource = interactionSource,
-                    indication = null,
-                    onClick = onClick
+                    onClick = onClick,
+                    enabled = enabled,
+                    role = role
                 )
             } else {
                 it

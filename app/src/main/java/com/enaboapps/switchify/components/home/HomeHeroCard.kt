@@ -4,7 +4,6 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,12 +28,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.enaboapps.switchify.activities.ui.theme.EyebrowTextStyle
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.activities.ui.theme.SwitchifyTheme
+import com.enaboapps.switchify.components.pressFeedbackClickable
 import com.enaboapps.switchify.components.springPressScale
 import com.enaboapps.switchify.theme.Dimens
 
@@ -60,11 +59,10 @@ fun HomeHeroCard(
     val cardModifier = modifier
         .fillMaxWidth()
         .springPressScale(interactionSource)
-        .clickable(
+        .pressFeedbackClickable(
             interactionSource = interactionSource,
-            indication = null,
-            role = Role.Button,
-            onClick = if (isAccessibilityServiceEnabled) onOpenProfiles else onEnableService
+            onClick = if (isAccessibilityServiceEnabled) onOpenProfiles else onEnableService,
+            shape = shape
         )
         .semantics(mergeDescendants = true) {}
 

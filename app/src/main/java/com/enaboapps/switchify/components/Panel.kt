@@ -1,6 +1,5 @@
 package com.enaboapps.switchify.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.enaboapps.switchify.activities.ui.theme.SwitchifyTheme
@@ -37,11 +35,10 @@ fun Panel(
         Card(
             modifier = modifier
                 .springPressScale(interactionSource)
-                .clickable(
-                    role = Role.Button,
+                .pressFeedbackClickable(
                     interactionSource = interactionSource,
-                    indication = null,
-                    onClick = onClick
+                    onClick = onClick,
+                    shape = shape
                 ),
             shape = shape,
             colors = CardDefaults.cardColors(containerColor = animatedColor),

@@ -1,7 +1,6 @@
 package com.enaboapps.switchify.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,9 +54,8 @@ fun PanelListRow(
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .background(backgroundColor)
-            .clickable(
+            .pressFeedbackClickable(
                 interactionSource = interactionSource,
-                indication = null,
                 onClick = onClick
             )
             .settingsSearchHighlight(titleResId)

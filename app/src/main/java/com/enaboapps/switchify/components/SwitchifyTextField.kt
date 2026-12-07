@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.enaboapps.switchify.theme.Dimens
 
 val SwitchifyTextFieldShape = RoundedCornerShape(16.dp)
 
@@ -84,7 +85,7 @@ fun SwitchifyTextField(
     TextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.border(2.dp, borderColor, SwitchifyTextFieldShape),
+        modifier = modifier.border(Dimens.focusBorderWidth, borderColor, SwitchifyTextFieldShape),
         enabled = enabled,
         readOnly = readOnly,
         label = label,
