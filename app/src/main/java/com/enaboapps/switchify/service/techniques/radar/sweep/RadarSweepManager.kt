@@ -3,10 +3,9 @@ package com.enaboapps.switchify.service.techniques.radar.sweep
 import android.content.Context
 import android.graphics.PointF
 import android.graphics.Rect
-import android.os.SystemClock
+import com.enaboapps.switchify.service.scanning.ContinuousScanTicker
 import com.enaboapps.switchify.service.scanning.ScanSettings
-import com.enaboapps.switchify.service.scanning.ScanningScheduler
-import com.enaboapps.switchify.service.techniques.AccessTechniqueInterface
+import com.enaboapps.switchify.service.techniques.blocks.BlockRefiner
 import com.enaboapps.switchify.service.techniques.blocks.ScanBlock
 import com.enaboapps.switchify.service.techniques.radar.RadarSettings
 import com.enaboapps.switchify.service.utils.ContinuousLineSpeedUtils
@@ -23,12 +22,11 @@ import kotlin.math.sqrt
 class RadarSweepManager(
     private val context: Context,
     private val onPointSelected: (PointF) -> Unit
-) : AccessTechniqueInterface {
+) : BlockRefiner {
 
     companion object {
         private const val FULL_CIRCLE = 360f
         private const val SLOW_DOWN_FACTOR = 4f
-        private const val MAX_ELAPSED_MS = 250L
 
         private const val ANGLE_RIGHT = 0f
         private const val ANGLE_LEFT = 180f
@@ -61,18 +59,13 @@ class RadarSweepManager(
 
     private val scanSettings = ScanSettings(context)
     private val radarUI = RadarSweepUI(context)
-
-    init {
-        RadarSettings.init(context)
-    }
+    private val ticker = ContinuousScanTicker(context, ::update)
 
     private var currentBlock: ScanBlock? = null
     private var currentAngle = getStartingAngle()
     private var currentDistanceRatio = INITIAL_DISTANCE_RATIO
     private var targetScreenX = INITIAL_DISTANCE_RATIO
     private var targetScreenY = INITIAL_DISTANCE_RATIO
-    private var scanningScheduler: ScanningScheduler? = null
-    private var lastUpdateTime = 0L
 
     private val geometry: RadarSweepGeometry
         get() {
@@ -86,18 +79,6 @@ class RadarSweepManager(
     private var circleMovement = CircleMovement.OUTWARD
     private var slowDownState = SlowDownState.NORMAL_SPEED
 
-    init {
-        setup()
-    }
-
-    private fun setup() {
-        if (isSetupRequired()) {
-            scanningScheduler = ScanningScheduler(context) { update() }
-        }
-    }
-
-    private fun isSetupRequired(): Boolean = scanningScheduler == null
-
     private fun getStartingAngle(): Float {
         return when (RadarSettings.getPivot()) {
             RadarPivot.TOP -> ANGLE_RIGHT
@@ -106,28 +87,12 @@ class RadarSweepManager(
         }
     }
 
-    private fun update() {
-        val elapsedMs = getElapsedMs()
+    private fun update(elapsedMs: Long) {
         when (currentStep) {
             RadarStep.ROTATING -> rotate(elapsedMs)
             RadarStep.MOVING -> moveCircle(elapsedMs)
             RadarStep.IDLE -> {}
         }
-    }
-
-    private fun getElapsedMs(): Long {
-        val now = SystemClock.elapsedRealtime()
-        val elapsed = if (lastUpdateTime == 0L) {
-            ContinuousLineSpeedUtils.UPDATE_PERIOD_MS
-        } else {
-            now - lastUpdateTime
-        }
-        lastUpdateTime = now
-        return elapsed.coerceIn(1L, MAX_ELAPSED_MS)
-    }
-
-    private fun resetElapsedTime() {
-        lastUpdateTime = SystemClock.elapsedRealtime()
     }
 
     private fun currentSlowDownFactor(): Float {
@@ -136,7 +101,7 @@ class RadarSweepManager(
 
     private fun rotate(elapsedMs: Long) {
         val rotationStep =
-            RadarSettings.getAngularSpeedDegreesPerSecond(currentSlowDownFactor()) * elapsedMs / 1000f
+            RadarSettings.getAngularSpeedDegreesPerSecond() / currentSlowDownFactor() * elapsedMs / 1000f
         val previousAngle = currentAngle
         currentAngle = when (rotationDirection) {
             RotationDirection.CLOCKWISE -> (currentAngle + rotationStep) % FULL_CIRCLE
@@ -175,7 +140,7 @@ class RadarSweepManager(
         val geometry = geometry
         val maxDistance = geometry.maxDistance
         val movementStep = if (maxDistance > 0f) {
-            RadarSettings.getLinearSpeedPxPerSecond(context, currentSlowDownFactor()) * elapsedMs / 1000f / maxDistance
+            RadarSettings.getLinearSpeedPxPerSecond(context) / currentSlowDownFactor() * elapsedMs / 1000f / maxDistance
         } else {
             0f
         }
@@ -286,15 +251,7 @@ class RadarSweepManager(
         if (currentStep == RadarStep.IDLE) {
             currentStep = RadarStep.ROTATING
             updateRadarLine()
-            startAutoScanIfEnabled()
-        }
-    }
-
-    private fun startAutoScanIfEnabled() {
-        if (scanSettings.isAutoScanMode()) {
-            val rate = ContinuousLineSpeedUtils.UPDATE_PERIOD_MS
-            resetElapsedTime()
-            scanningScheduler?.startScanning(rate, rate)
+            ticker.start()
         }
     }
 
@@ -327,33 +284,24 @@ class RadarSweepManager(
     }
 
     override fun startAutoScanning() {
-        setup()
         startRadar()
     }
 
     override fun stopScanningAndReset() {
         super.stopScanningAndReset()
-        scanningScheduler?.stopScanning()
+        ticker.stop()
     }
 
     override fun pauseAutoScanning() {
-        if (scanSettings.isAutoScanMode()) {
-            scanningScheduler?.pauseScanning()
-        }
+        ticker.pause()
     }
 
     override fun resumeAutoScanning() {
-        if (scanSettings.isAutoScanMode()) {
-            resetElapsedTime()
-            scanningScheduler?.resumeScanning()
-        }
+        ticker.resume()
     }
 
     override fun performSelectionAction() {
-        setup()
-        if (isSetupRequired()) return
-
-        if (scanSettings.isRadarSlowDownThenSelectEnabled() && scanSettings.isAutoScanMode()) {
+        if (RadarSettings.isSlowDownThenSelectEnabled() && scanSettings.isAutoScanMode()) {
             handleSlowDownThenSelectMode()
         } else {
             handleNormalSelectionMode()
@@ -366,7 +314,7 @@ class RadarSweepManager(
                 when (slowDownState) {
                     SlowDownState.NORMAL_SPEED -> {
                         slowDownState = SlowDownState.SLOWED_DOWN
-                        resetElapsedTime()
+                        ticker.restartFrameClock()
                     }
 
                     SlowDownState.SLOWED_DOWN -> {
@@ -380,7 +328,7 @@ class RadarSweepManager(
                 when (slowDownState) {
                     SlowDownState.NORMAL_SPEED -> {
                         slowDownState = SlowDownState.SLOWED_DOWN
-                        resetElapsedTime()
+                        ticker.restartFrameClock()
                     }
 
                     SlowDownState.SLOWED_DOWN -> {
@@ -401,7 +349,7 @@ class RadarSweepManager(
         when (currentStep) {
             RadarStep.ROTATING -> {
                 beginCircleMovement()
-                startAutoScanIfEnabled()
+                ticker.start()
             }
 
             RadarStep.MOVING -> selectCurrentPoint()
@@ -412,7 +360,7 @@ class RadarSweepManager(
 
     private fun beginCircleMovement() {
         currentStep = RadarStep.MOVING
-        resetElapsedTime()
+        ticker.restartFrameClock()
         currentDistanceRatio =
             if (circleMovement == CircleMovement.OUTWARD) INITIAL_DISTANCE_RATIO else MAX_DISTANCE_RATIO
         updateRadarCircle()
@@ -420,7 +368,7 @@ class RadarSweepManager(
 
     private fun selectCurrentPoint() {
         val point = currentPoint()
-        scanningScheduler?.stopScanning()
+        ticker.stop()
         onPointSelected(point)
     }
 
@@ -429,7 +377,7 @@ class RadarSweepManager(
     }
 
     override fun resetForNextUse() {
-        scanningScheduler?.stopScanning()
+        ticker.reset()
         radarUI.reset()
         currentBlock = null
         currentStep = RadarStep.IDLE
@@ -440,13 +388,11 @@ class RadarSweepManager(
         rotationDirection = RotationDirection.CLOCKWISE
         circleMovement = CircleMovement.OUTWARD
         slowDownState = SlowDownState.NORMAL_SPEED
-        lastUpdateTime = 0L
     }
 
     override fun cleanup() {
         super.cleanup()
-        scanningScheduler?.shutdown()
-        scanningScheduler = null
+        ticker.shutdown()
     }
 
     private fun toggleRotationDirection() {
@@ -485,7 +431,7 @@ class RadarSweepManager(
         stepScanningForward()
     }
 
-    fun setBlock(block: ScanBlock?) {
+    override fun setBlock(block: ScanBlock?) {
         currentBlock = block
         currentStep = RadarStep.IDLE
         currentAngle = getStartingAngle()
@@ -496,7 +442,7 @@ class RadarSweepManager(
         radarUI.setBlock(block)
     }
 
-    fun getCurrentBlock(): ScanBlock? = currentBlock
+    override fun getCurrentBlock(): ScanBlock? = currentBlock
 
-    internal fun isAutoScanning(): Boolean = scanningScheduler?.isScanning() == true
+    override fun isAutoScanning(): Boolean = ticker.isScanning()
 }

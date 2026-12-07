@@ -18,6 +18,7 @@ import com.enaboapps.switchify.components.Section
 import com.enaboapps.switchify.screens.settings.shared.BlockCountSection
 import com.enaboapps.switchify.screens.settings.shared.BlockRadarSpeedStepper
 import com.enaboapps.switchify.screens.settings.shared.RadarSpeedStepper
+import com.enaboapps.switchify.service.techniques.blocks.BlockTechniqueMode
 import com.enaboapps.switchify.service.techniques.radar.RadarSettings
 
 @Composable
@@ -25,10 +26,7 @@ fun RadarSettingsView() {
     val context = LocalContext.current
     RadarSettings.init(context)
 
-    val radarModes = listOf(
-        RadarSettings.Modes.MODE_SINGLE,
-        RadarSettings.Modes.MODE_BLOCK
-    )
+    val radarModes = BlockTechniqueMode.entries
     var currentMode by remember { mutableStateOf(RadarSettings.getMode()) }
 
     val radarPositionTop = stringResource(R.string.radar_position_top)
@@ -61,7 +59,7 @@ fun RadarSettingsView() {
         RadarSpeedStepper()
 
         AnimatedVisibility(
-            visible = currentMode == RadarSettings.Modes.MODE_BLOCK,
+            visible = currentMode == BlockTechniqueMode.BLOCK,
             enter = fadeIn(),
             exit = fadeOut()
         ) {
@@ -70,7 +68,7 @@ fun RadarSettingsView() {
     }
 
     AnimatedVisibility(
-        visible = currentMode == RadarSettings.Modes.MODE_BLOCK,
+        visible = currentMode == BlockTechniqueMode.BLOCK,
         enter = fadeIn(),
         exit = fadeOut()
     ) {

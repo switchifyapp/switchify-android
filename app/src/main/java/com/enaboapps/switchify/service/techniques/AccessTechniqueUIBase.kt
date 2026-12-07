@@ -136,6 +136,15 @@ open class AccessTechniqueUIBase {
     }
 
     /**
+     * Removes a view if it is attached. A null or detached view is skipped.
+     */
+    fun removeViewIfAttached(view: ViewGroup?) {
+        if (view?.parent != null) {
+            removeView(view)
+        }
+    }
+
+    /**
      * Safely removes a view with parent validation and tracking cleanup.
      *
      * @param view The view to remove safely.

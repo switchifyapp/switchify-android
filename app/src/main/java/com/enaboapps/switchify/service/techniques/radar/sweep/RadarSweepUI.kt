@@ -12,9 +12,7 @@ import androidx.core.graphics.toColorInt
 import androidx.core.graphics.withClip
 import com.enaboapps.switchify.service.scanning.ScanColorManager
 import com.enaboapps.switchify.service.scanning.ScanVisualConstants
-import com.enaboapps.switchify.service.techniques.AccessTechniqueUIBase
-import com.enaboapps.switchify.service.techniques.blocks.BlockOutline
-import com.enaboapps.switchify.service.techniques.blocks.ScanBlock
+import com.enaboapps.switchify.service.techniques.blocks.BlockRefinerUI
 import com.enaboapps.switchify.service.utils.ScreenUtils
 import kotlin.math.cos
 import kotlin.math.sin
@@ -25,11 +23,10 @@ import kotlin.math.sqrt
  * [RadarSweepGeometry.bounds], which is the whole screen in radar-only mode or the
  * chosen block in grid + radar mode.
  */
-class RadarSweepUI(private val context: Context) : AccessTechniqueUIBase() {
+class RadarSweepUI(private val context: Context) : BlockRefinerUI(context) {
     private var radarLineContainer: FrameLayout? = null
     private var radarLine: RadarLineView? = null
     private var radarCircle: RelativeLayout? = null
-    private val blockOutline = BlockOutline(context, this)
 
     companion object {
         const val RADAR_CIRCLE_SIZE = 50
@@ -54,10 +51,6 @@ class RadarSweepUI(private val context: Context) : AccessTechniqueUIBase() {
         } else {
             updateRadarCircle(x, y)
         }
-    }
-
-    fun setBlock(block: ScanBlock?) {
-        blockOutline.show(block)
     }
 
     private fun createRadarLine() {
@@ -107,61 +100,12 @@ class RadarSweepUI(private val context: Context) : AccessTechniqueUIBase() {
         }
     }
 
-    fun removeRadarLine() {
-        removeRadarLineSafely()
-    }
-
-    fun removeRadarCircle() {
-        removeRadarCircleSafely()
-    }
-
-    private fun removeRadarLineSafely() {
-        radarLineContainer?.let { container ->
-            try {
-                if (container.parent != null) {
-                    super.removeView(container)
-                }
-            } catch (e: Exception) {
-                reportOverlayFailure("remove_view", e)
-            } finally {
-                radarLineContainer = null
-                radarLine = null
-            }
-        }
-    }
-
-    private fun removeRadarCircleSafely() {
-        radarCircle?.let { circle ->
-            try {
-                if (circle.parent != null) {
-                    super.removeView(circle)
-                }
-            } catch (e: Exception) {
-                reportOverlayFailure("remove_view", e)
-            } finally {
-                radarCircle = null
-            }
-        }
-    }
-
-    fun reset() {
-        try {
-            removeRadarLineSafely()
-            removeRadarCircleSafely()
-            blockOutline.remove()
-            super.hide()
-        } catch (e: Exception) {
-            // Force cleanup even if removal fails
-            forceCleanup()
-        }
-    }
-
-    private fun forceCleanup() {
+    override fun removeCursorViews() {
+        removeViewIfAttached(radarLineContainer)
         radarLineContainer = null
         radarLine = null
+        removeViewIfAttached(radarCircle)
         radarCircle = null
-        blockOutline.clear()
-        super.hide()
     }
 
     private inner class RadarLineView(context: Context) : View(context) {

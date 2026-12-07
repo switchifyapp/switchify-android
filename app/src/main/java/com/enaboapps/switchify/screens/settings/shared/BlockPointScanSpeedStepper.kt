@@ -10,10 +10,10 @@ fun BlockPointScanSpeedStepper() {
     PointScanSettings.init(LocalContext.current)
 
     BlockScanSpeedStepper(
-        value = PointScanSettings.getCursorBlockScanRate(),
+        value = PointScanSettings.getBlockScanRate(),
         titleResId = R.string.preference_title_block_point_scan_speed,
         summaryResId = R.string.preference_summary_block_point_scan_speed,
         explanationResId = R.string.feature_explanation_block_point_scan_speed,
-        onValueChanged = { PointScanSettings.setCursorBlockScanRate(it) }
+        onValueChanged = { PointScanSettings.setBlockScanRate(it) }
     )
 }

@@ -6,8 +6,7 @@ import android.widget.RelativeLayout
 import androidx.core.graphics.toColorInt
 import com.enaboapps.switchify.service.scanning.ScanColorManager
 import com.enaboapps.switchify.service.scanning.ScanVisualConstants
-import com.enaboapps.switchify.service.techniques.AccessTechniqueUIBase
-import com.enaboapps.switchify.service.techniques.blocks.BlockOutline
+import com.enaboapps.switchify.service.techniques.blocks.BlockRefinerUI
 import com.enaboapps.switchify.service.techniques.blocks.ScanBlock
 import com.enaboapps.switchify.service.utils.HighlightAnimations
 import com.enaboapps.switchify.service.utils.ScreenUtils
@@ -17,11 +16,10 @@ import com.enaboapps.switchify.service.utils.ScreenUtils
  *
  * @property context The application context.
  */
-class LineUI(private val context: Context) : AccessTechniqueUIBase() {
+class LineUI(private val context: Context) : BlockRefinerUI(context) {
     // Scan lines
     private var xScanLine: RelativeLayout? = null
     private var yScanLine: RelativeLayout? = null
-    private val blockOutline = BlockOutline(context, this)
     private var currentBlock: ScanBlock? = null
 
     private val cursorLinePx =
@@ -97,46 +95,11 @@ class LineUI(private val context: Context) : AccessTechniqueUIBase() {
         }
     }
 
-    /**
-     * Removes the horizontal cursor line.
-     */
-    fun removeXScanLine() {
-        removeXScanLineSafely()
-    }
-
-    /**
-     * Removes the vertical cursor line.
-     */
-    fun removeYScanLine() {
-        removeYScanLineSafely()
-    }
-
-    private fun removeXScanLineSafely() {
-        xScanLine?.let { line ->
-            try {
-                if (line.parent != null) {
-                    super.removeView(line)
-                }
-            } catch (e: Exception) {
-                reportOverlayFailure("remove_view", e)
-            } finally {
-                xScanLine = null
-            }
-        }
-    }
-
-    private fun removeYScanLineSafely() {
-        yScanLine?.let { line ->
-            try {
-                if (line.parent != null) {
-                    super.removeView(line)
-                }
-            } catch (e: Exception) {
-                reportOverlayFailure("remove_view", e)
-            } finally {
-                yScanLine = null
-            }
-        }
+    override fun removeCursorViews() {
+        removeViewIfAttached(xScanLine)
+        xScanLine = null
+        removeViewIfAttached(yScanLine)
+        yScanLine = null
     }
 
     /**
@@ -168,35 +131,11 @@ class LineUI(private val context: Context) : AccessTechniqueUIBase() {
     }
 
     /**
-     * Removes all cursor UI elements.
-     */
-    fun reset() {
-        try {
-            removeXScanLineSafely()
-            removeYScanLineSafely()
-            blockOutline.remove()
-            setBlock(null)
-            super.hide()
-        } catch (e: Exception) {
-            // Force cleanup even if removal fails
-            forceCleanup()
-        }
-    }
-
-    private fun forceCleanup() {
-        xScanLine = null
-        yScanLine = null
-        blockOutline.clear()
-        currentBlock = null
-        super.hide()
-    }
-
-    /**
      * Sets the current block for line dimensions.
      *
      * @param block The block to set, or null for screen dimensions.
      */
-    fun setBlock(block: ScanBlock?) {
+    override fun setBlock(block: ScanBlock?) {
         currentBlock = block
         // Update existing lines if they're visible
         xScanLine?.let { line ->
@@ -219,6 +158,6 @@ class LineUI(private val context: Context) : AccessTechniqueUIBase() {
                 cursorLinePx
             )
         }
-        blockOutline.show(block)
+        super.setBlock(block)
     }
 }

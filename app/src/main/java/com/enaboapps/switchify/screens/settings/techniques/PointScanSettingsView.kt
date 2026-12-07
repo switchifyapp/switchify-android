@@ -16,19 +16,17 @@ import com.enaboapps.switchify.screens.settings.shared.BlockCountSection
 import com.enaboapps.switchify.screens.settings.shared.BlockPointScanSpeedStepper
 import com.enaboapps.switchify.screens.settings.shared.PrecisionPointScanSpeedStepper
 import com.enaboapps.switchify.screens.settings.shared.SinglePointScanSpeedStepper
+import com.enaboapps.switchify.service.techniques.blocks.BlockTechniqueMode
 import com.enaboapps.switchify.service.techniques.pointscan.PointScanSettings
 
 @Composable
 fun PointScanSettingsView() {
     val context = LocalContext.current
     PointScanSettings.init(context)
-    val cursorModes = listOf(
-        PointScanSettings.Modes.MODE_SINGLE,
-        PointScanSettings.Modes.MODE_BLOCK
-    )
+    val cursorModes = BlockTechniqueMode.entries
     var currentMode by remember { mutableStateOf(PointScanSettings.getMode()) }
 
-    val setCursorMode = { mode: String ->
+    val setCursorMode = { mode: BlockTechniqueMode ->
         PointScanSettings.setMode(mode)
         currentMode = mode
     }
@@ -45,7 +43,7 @@ fun PointScanSettingsView() {
 
     Section(titleResId = R.string.section_title_point_scan_speed) {
         AnimatedVisibility(
-            visible = currentMode == PointScanSettings.Modes.MODE_SINGLE,
+            visible = currentMode == BlockTechniqueMode.SINGLE,
             enter = fadeIn(),
             exit = fadeOut()
         ) {
@@ -53,7 +51,7 @@ fun PointScanSettingsView() {
         }
 
         AnimatedVisibility(
-            visible = currentMode == PointScanSettings.Modes.MODE_BLOCK,
+            visible = currentMode == BlockTechniqueMode.BLOCK,
             enter = fadeIn(),
             exit = fadeOut()
         ) {
@@ -61,7 +59,7 @@ fun PointScanSettingsView() {
         }
 
         AnimatedVisibility(
-            visible = currentMode == PointScanSettings.Modes.MODE_BLOCK,
+            visible = currentMode == BlockTechniqueMode.BLOCK,
             enter = fadeIn(),
             exit = fadeOut()
         ) {
@@ -70,13 +68,13 @@ fun PointScanSettingsView() {
     }
 
     AnimatedVisibility(
-        visible = currentMode == PointScanSettings.Modes.MODE_BLOCK,
+        visible = currentMode == BlockTechniqueMode.BLOCK,
         enter = fadeIn(),
         exit = fadeOut()
     ) {
         BlockCountSection(
-            initialBlockCount = PointScanSettings.getCursorBlockCount(),
-            onBlockCountChanged = { PointScanSettings.setCursorBlockCount(it) }
+            initialBlockCount = PointScanSettings.getBlockCount(),
+            onBlockCountChanged = { PointScanSettings.setBlockCount(it) }
         )
     }
 }

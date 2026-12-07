@@ -3,33 +3,27 @@ package com.enaboapps.switchify.service.techniques.pointscan.line
 import android.content.Context
 import android.graphics.PointF
 import android.graphics.Rect
-import android.os.SystemClock
+import com.enaboapps.switchify.service.scanning.ContinuousScanTicker
 import com.enaboapps.switchify.service.scanning.ScanDirection
 import com.enaboapps.switchify.service.scanning.ScanSettings
 import com.enaboapps.switchify.service.scanning.ScanVisualConstants
-import com.enaboapps.switchify.service.scanning.ScanningScheduler
-import com.enaboapps.switchify.service.techniques.AccessTechniqueInterface
-import com.enaboapps.switchify.service.techniques.pointscan.PointScanSettings
+import com.enaboapps.switchify.service.techniques.blocks.BlockRefiner
 import com.enaboapps.switchify.service.techniques.blocks.ScanBlock
+import com.enaboapps.switchify.service.techniques.pointscan.PointScanSettings
 import com.enaboapps.switchify.service.utils.ContinuousLineSpeedUtils
 import com.enaboapps.switchify.service.utils.ScreenUtils
 
 class PointScanLineManager(
     private val context: Context,
     private val onPointSelected: (PointF) -> Unit
-) : AccessTechniqueInterface {
+) : BlockRefiner {
 
-    companion object {
-        private const val MAX_ELAPSED_MS = 250L
-    }
-
-    private var scanningScheduler = ScanningScheduler(context) { stepAutoScanning() }
+    private val ticker = ContinuousScanTicker(context) { elapsedMs -> stepScanning(getAutoMovementDelta(elapsedMs)) }
     private var currentDirection: ScanDirection = ScanDirection.RIGHT
     private var currentX: Float = 0f
     private var currentY: Float = 0f
     private var currentBlock: ScanBlock? = null
     private val lineUI = LineUI(context)
-    private var lastUpdateTime = 0L
 
     private val scanSettings = ScanSettings(context)
 
@@ -37,32 +31,17 @@ class PointScanLineManager(
         return Rect(0, 0, ScreenUtils.getWidth(context), ScreenUtils.getHeight(context))
     }
 
-    private fun stepAutoScanning() {
-        stepScanning(getAutoMovementDelta())
-    }
-
     private fun stepManualScanning() {
         stepScanning(getManualMovementDelta())
     }
 
-    private fun getAutoMovementDelta(): Float {
-        val now = SystemClock.elapsedRealtime()
-        val elapsedMs = if (lastUpdateTime == 0L) {
-            ContinuousLineSpeedUtils.UPDATE_PERIOD_MS
-        } else {
-            now - lastUpdateTime
-        }.coerceIn(1L, MAX_ELAPSED_MS)
-        lastUpdateTime = now
-        return PointScanSettings.getLineSpeedPxPerSecond(context) * elapsedMs / 1000f
+    private fun getAutoMovementDelta(elapsedMs: Long): Float {
+        return PointScanSettings.getLinearSpeedPxPerSecond(context) * elapsedMs / 1000f
     }
 
     private fun getManualMovementDelta(): Float {
-        return (PointScanSettings.getLineSpeedPxPerSecond(context) * ContinuousLineSpeedUtils.UPDATE_PERIOD_MS / 1000f)
+        return (PointScanSettings.getLinearSpeedPxPerSecond(context) * ContinuousLineSpeedUtils.UPDATE_PERIOD_MS / 1000f)
             .coerceAtLeast(1f)
-    }
-
-    private fun resetElapsedTime() {
-        lastUpdateTime = SystemClock.elapsedRealtime()
     }
 
     private fun stepScanning(lineMovement: Float) {
@@ -120,16 +99,12 @@ class PointScanLineManager(
     }
 
     override fun startAutoScanning() {
-        if (scanningScheduler.isScanning() == false && scanSettings.isAutoScanMode()) {
-            val rate = ContinuousLineSpeedUtils.UPDATE_PERIOD_MS
-            resetElapsedTime()
-            scanningScheduler.startScanning(initialDelay = rate, period = rate)
-        }
+        ticker.start()
     }
 
     override fun stopScanningAndReset() {
         super.stopScanningAndReset()
-        scanningScheduler.stopScanning()
+        ticker.stop()
     }
 
     override fun resetUI() {
@@ -137,16 +112,11 @@ class PointScanLineManager(
     }
 
     override fun pauseAutoScanning() {
-        if (scanSettings.isAutoScanMode()) {
-            scanningScheduler.pauseScanning()
-        }
+        ticker.pause()
     }
 
     override fun resumeAutoScanning() {
-        if (scanSettings.isAutoScanMode()) {
-            resetElapsedTime()
-            scanningScheduler.resumeScanning()
-        }
+        ticker.resume()
     }
 
     override fun stepScanningForward() {
@@ -181,7 +151,7 @@ class PointScanLineManager(
     }
 
     override fun performSelectionAction() {
-        if (scanningScheduler.isScanning() == false && scanSettings.isAutoScanMode()) {
+        if (!ticker.isScanning() && scanSettings.isAutoScanMode()) {
             startAutoScanning()
             lineUI.showXScanLine(currentX.toInt())
             return
@@ -194,7 +164,7 @@ class PointScanLineManager(
             return
         }
 
-        onPointSelected(PointF(currentX.toFloat(), currentY.toFloat()))
+        onPointSelected(PointF(currentX, currentY))
     }
 
     override fun stepScanningUp() {
@@ -219,35 +189,27 @@ class PointScanLineManager(
 
     override fun cleanup() {
         super.cleanup()
-        scanningScheduler.shutdown()
+        ticker.shutdown()
     }
 
     override fun resetForNextUse() {
-        scanningScheduler.stopScanning() // can't use stopScanningAndReset() because it will recursively call resetForNextUse()
+        ticker.reset() // can't use stopScanningAndReset() because it will recursively call resetForNextUse()
         lineUI.reset()
         currentBlock = null
         currentX = 0f
         currentY = 0f
         currentDirection = ScanDirection.RIGHT
-        lastUpdateTime = 0L
     }
 
-    fun setBlock(block: ScanBlock?) {
+    override fun setBlock(block: ScanBlock?) {
         currentBlock = block
         lineUI.setBlock(block)
-        if (block != null) {
-            currentX = block.left.toFloat()
-            currentY = block.top.toFloat()
-            lineUI.showXScanLine(currentX.toInt())
-        } else {
-            currentX = 0f
-            currentY = 0f
-            lineUI.showXScanLine(currentX.toInt())
-        }
+        currentX = block?.left?.toFloat() ?: 0f
+        currentY = block?.top?.toFloat() ?: 0f
+        lineUI.showXScanLine(currentX.toInt())
     }
 
-    fun getCurrentPosition(): Pair<Int, Int> = Pair(currentX.toInt(), currentY.toInt())
-    fun getCurrentDirection(): ScanDirection = currentDirection
-    fun getCurrentBlock(): ScanBlock? = currentBlock
-    internal fun isAutoScanning(): Boolean = scanningScheduler.isScanning()
+    override fun getCurrentBlock(): ScanBlock? = currentBlock
+
+    override fun isAutoScanning(): Boolean = ticker.isScanning()
 }
