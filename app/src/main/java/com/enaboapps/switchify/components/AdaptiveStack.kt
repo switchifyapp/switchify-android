@@ -99,17 +99,4 @@ class AdaptiveStackScope(
             this@adaptiveFill.weight(1f)
         }
     }
-
-    /**
-     * Modifier that applies different modifiers based on device type.
-     *
-     * @param phoneModifier Modifier to apply on phones (vertical layout)
-     * @param tabletModifier Modifier to apply on tablets (horizontal layout)
-     */
-    fun Modifier.adaptiveModifier(
-        phoneModifier: Modifier = Modifier,
-        tabletModifier: Modifier = Modifier
-    ): Modifier = this.then(
-        if (isPhone) phoneModifier else tabletModifier
-    )
 }

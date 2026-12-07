@@ -2,35 +2,16 @@ package com.enaboapps.switchify.screens.pc.remote
 
 import com.enaboapps.switchify.pc.connection.PcConnectionState
 import com.enaboapps.switchify.pc.connection.PcProfileStatus
-import com.enaboapps.switchify.pc.connection.PcSendOutcome
-import com.enaboapps.switchify.pc.protocol.PcCommand
 import com.enaboapps.switchify.pc.protocol.PcCommands
 import com.enaboapps.switchify.pc.protocol.PcModifierKey
 import com.enaboapps.switchify.pc.protocol.PcPlatform
-import com.enaboapps.switchify.pc.protocol.PcResponseMode
-import com.enaboapps.switchify.pc.remote.FakeRemoteSender
-import com.enaboapps.switchify.pc.remote.FakeSwitchStop
-import com.enaboapps.switchify.pc.remote.InMemoryPcRemotePreferences
-import com.enaboapps.switchify.pc.remote.PcRemoteConnection
 import com.enaboapps.switchify.pc.remote.PcRemoteSurface
 import com.enaboapps.switchify.pc.remote.PcTypingMode
-import com.enaboapps.switchify.pc.remote.layouts.InMemoryPcLayoutStore
 import com.enaboapps.switchify.pc.remote.remoteProfile
 import com.enaboapps.switchify.pc.storage.PcSavedPc
-import com.enaboapps.switchify.pc.transport.PcDiscoveredDesktop
-import com.enaboapps.switchify.pc.transport.PcUnsubscribe
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -38,65 +19,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private class FakeRemoteConnection : PcRemoteConnection {
-    val sender = FakeRemoteSender()
-    val cleanups = mutableListOf<suspend () -> Unit>()
-    var connectCalls = 0
-    var switchCalls = 0
-    var failure: Exception? = null
-
-    override val state = MutableStateFlow<PcConnectionState>(PcConnectionState.Idle(emptyList()))
-
-    override suspend fun send(command: PcCommand, responseMode: PcResponseMode) =
-        sender.send(command, responseMode) == PcSendOutcome.Accepted
-
-    override suspend fun sendWithOutcome(command: PcCommand, responseMode: PcResponseMode) = sender.send(command, responseMode)
-
-    override fun registerCleanup(cleanup: suspend () -> Unit): PcUnsubscribe {
-        cleanups += cleanup
-        return PcUnsubscribe { cleanups -= cleanup }
-    }
-
-    override suspend fun connectPreferred() {
-        connectCalls += 1
-        failure?.let { throw it }
-    }
-
-    override suspend fun listSaved(): List<PcSavedPc> = emptyList()
-
-    override suspend fun switchSaved(pc: PcSavedPc) {
-        switchCalls += 1
-        failure?.let { throw it }
-    }
-}
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class PcRemoteViewModelTest {
-    private val office = PcDiscoveredDesktop("desktop-1", "Office", PcPlatform.Windows, null, "ble-1", -40)
-
-    private fun viewModelTest(block: suspend TestScope.(FakeRemoteConnection, PcRemoteViewModel, FakeSwitchStop) -> Unit) = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        Dispatchers.setMain(dispatcher)
-        val sessionScope = CoroutineScope(SupervisorJob() + dispatcher)
-        val connection = FakeRemoteConnection()
-        val switchStop = FakeSwitchStop()
-        val viewModel = PcRemoteViewModel(
-            connection,
-            InMemoryPcRemotePreferences(),
-            InMemoryPcLayoutStore(),
-            switchStop,
-            sessionScope
-        )
-        try {
-            connection.state.value = PcConnectionState.Connected(office, remoteProfile(), PcProfileStatus.Ready)
-            advanceUntilIdle()
-            block(connection, viewModel, switchStop)
-        } finally {
-            sessionScope.cancel()
-            Dispatchers.resetMain()
-        }
-    }
-
     private suspend fun TestScope.holdEverything(viewModel: PcRemoteViewModel) {
         val session = viewModel.holder.value!!.session
         session.toggleDrag()
@@ -107,7 +31,7 @@ class PcRemoteViewModelTest {
     }
 
     @Test
-    fun failedRetryIsContainedSoALaterRetryStillRuns() = viewModelTest { connection, viewModel, _ ->
+    fun failedRetryIsContainedSoALaterRetryStillRuns() = remoteViewModelTest { connection, viewModel, _ ->
         connection.failure = IllegalStateException("fixture connect failed")
         viewModel.retry()
         advanceUntilIdle()
@@ -120,7 +44,7 @@ class PcRemoteViewModelTest {
     }
 
     @Test
-    fun failedSwitchToIsContainedSoALaterSwitchStillRuns() = viewModelTest { connection, viewModel, _ ->
+    fun failedSwitchToIsContainedSoALaterSwitchStillRuns() = remoteViewModelTest { connection, viewModel, _ ->
         val saved = PcSavedPc("desktop-2", "Laptop", PcPlatform.Windows, "ble-2", 0L)
         connection.failure = IllegalStateException("fixture switch failed")
         viewModel.switchTo(saved)
@@ -134,7 +58,7 @@ class PcRemoteViewModelTest {
     }
 
     @Test
-    fun hidingReleasesHeldInputWithoutTouchingTheConnection() = viewModelTest { connection, viewModel, switchStop ->
+    fun hidingReleasesHeldInputWithoutTouchingTheConnection() = remoteViewModelTest { connection, viewModel, switchStop ->
         holdEverything(viewModel)
         assertNotNull(switchStop.armed)
         connection.sender.calls.clear()
@@ -157,7 +81,7 @@ class PcRemoteViewModelTest {
     }
 
     @Test
-    fun configurationChangeKeepsHeldInput() = viewModelTest { connection, viewModel, _ ->
+    fun configurationChangeKeepsHeldInput() = remoteViewModelTest { connection, viewModel, _ ->
         holdEverything(viewModel)
         connection.sender.calls.clear()
 
@@ -169,7 +93,7 @@ class PcRemoteViewModelTest {
     }
 
     @Test
-    fun sessionUsableAgainAfterBecomingVisible() = viewModelTest { connection, viewModel, _ ->
+    fun sessionUsableAgainAfterBecomingVisible() = remoteViewModelTest { connection, viewModel, _ ->
         viewModel.onHidden(changingConfigurations = false)
         advanceUntilIdle()
         viewModel.onVisible()
@@ -180,7 +104,7 @@ class PcRemoteViewModelTest {
     }
 
     @Test
-    fun disconnectRetiresSessionAndReleasesInput() = viewModelTest { connection, viewModel, switchStop ->
+    fun disconnectRetiresSessionAndReleasesInput() = remoteViewModelTest { connection, viewModel, switchStop ->
         holdEverything(viewModel)
         connection.sender.calls.clear()
         connection.state.value = PcConnectionState.Idle(emptyList())
@@ -192,7 +116,7 @@ class PcRemoteViewModelTest {
     }
 
     @Test
-    fun theDraftSurfaceAndEditModeSurviveABackgroundDisconnect() = viewModelTest { connection, viewModel, _ ->
+    fun theDraftSurfaceAndEditModeSurviveABackgroundDisconnect() = remoteViewModelTest { connection, viewModel, _ ->
         viewModel.selectSurface(PcRemoteSurface.Typing)
         viewModel.selectTypingMode(PcTypingMode.Draft)
         viewModel.setDraft("unsent words")
@@ -201,7 +125,7 @@ class PcRemoteViewModelTest {
 
         connection.state.value = PcConnectionState.Idle(emptyList())
         advanceUntilIdle()
-        connection.state.value = PcConnectionState.Connected(office, remoteProfile(), PcProfileStatus.Ready)
+        connection.state.value = PcConnectionState.Connected(officeDesktop, remoteProfile(), PcProfileStatus.Ready)
         advanceUntilIdle()
 
         assertEquals("unsent words", viewModel.preferences.draft.value)
@@ -212,7 +136,7 @@ class PcRemoteViewModelTest {
     }
 
     @Test
-    fun switchingToForwardingReleasesHeldInputAndLeavesEditMode() = viewModelTest { connection, viewModel, switchStop ->
+    fun switchingToForwardingReleasesHeldInputAndLeavesEditMode() = remoteViewModelTest { connection, viewModel, switchStop ->
         viewModel.toggleLayoutEditing()
         holdEverything(viewModel)
         connection.sender.calls.clear()
@@ -230,7 +154,7 @@ class PcRemoteViewModelTest {
     }
 
     @Test
-    fun switchingBetweenLayoutSurfacesKeepsHeldInput() = viewModelTest { connection, viewModel, _ ->
+    fun switchingBetweenLayoutSurfacesKeepsHeldInput() = remoteViewModelTest { connection, viewModel, _ ->
         viewModel.toggleLayoutEditing()
         holdEverything(viewModel)
         connection.sender.calls.clear()

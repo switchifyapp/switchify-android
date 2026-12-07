@@ -94,12 +94,6 @@ abstract class BaseNodeScanner(
         } else stopTimeoutToRevertToCursor()
     }
 
-    protected fun buildInitialNodes(nodes: List<Node>) {
-        source = nodes.firstOrNull()?.scanIdentity?.source
-        buildFromNodes(nodes)
-        lastUpdateNodes = nodes
-    }
-
     internal fun refreshConfiguration(): Boolean = refreshScannerConfiguration(
         nodes = lastUpdateNodes,
         isAutoScanning = scanTree::isAutoScanning,

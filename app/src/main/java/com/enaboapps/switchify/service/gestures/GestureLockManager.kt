@@ -1,7 +1,6 @@
 package com.enaboapps.switchify.service.gestures
 
 import android.accessibilityservice.AccessibilityService
-import android.content.Context
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.service.gestures.data.GestureData
 import com.enaboapps.switchify.service.window.MessageSeverity
@@ -28,18 +27,9 @@ class GestureLockManager private constructor() {
         clearServiceState(showMessage = false)
     }
 
-    fun toggleAutoReenable(context: Context, syncGestureLock: Boolean = false) {
-        val nextEnabled = !isAutoReenableEnabled(context)
-        setAutoReenableEnabled(context, nextEnabled, syncGestureLock)
-    }
-
-    fun setAutoReenableEnabled(
-        context: Context,
-        enabled: Boolean,
-        syncGestureLock: Boolean = false
-    ) {
+    fun toggleAutoReenable(syncGestureLock: Boolean) {
         val result = GestureModePolicy.setRearmEnabled(
-            enabled,
+            !autoReenableEnabled,
             currentRepeatEnabled = GestureRepeatManager.instance.isAutoRepeatEnabled(),
             currentRearmEnabled = autoReenableEnabled,
             isGestureLockEnabled = isLocked(),
@@ -124,10 +114,6 @@ class GestureLockManager private constructor() {
 
     fun isAutoReenableEnabled(): Boolean {
         return autoReenableEnabled
-    }
-
-    fun isAutoReenableEnabled(context: Context): Boolean {
-        return isAutoReenableEnabled()
     }
 
     /**
@@ -250,22 +236,6 @@ class GestureLockManager private constructor() {
 
     internal fun setMessageRecorderForTesting(recorder: ((Int) -> Unit)?) {
         messageRecorderForTesting = recorder
-    }
-
-    internal fun toggleAutoReenableForTesting(syncGestureLock: Boolean) {
-        val nextEnabled = !isAutoReenableEnabled()
-        val result = GestureModePolicy.setRearmEnabled(
-            nextEnabled,
-            currentRepeatEnabled = GestureRepeatManager.instance.isAutoRepeatEnabled(),
-            currentRearmEnabled = autoReenableEnabled,
-            isGestureLockEnabled = isLocked(),
-            isAutoScrollActive = AutoScrollManager.getInstance().isAutoScrolling()
-        )
-        result.blockedReasonResId?.let {
-            showMessage(it, MessageSeverity.Warning)
-            return
-        }
-        applyAutoReenableToggleResult(result.state.rearmEnabled, syncGestureLock)
     }
 
     internal fun resetForTesting() {

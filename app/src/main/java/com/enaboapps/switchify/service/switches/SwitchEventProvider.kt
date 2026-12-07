@@ -159,17 +159,6 @@ class SwitchEventProvider(private val context: Context) {
         cameraSwitchListeners.add(listener)
     }
 
-    fun removeCameraSwitchListener(listener: CameraSwitchListener) {
-        cameraSwitchListeners.remove(listener)
-    }
-
-    fun isFacialGestureAssigned(gestureId: String): Boolean = synchronized(switchEvents) {
-        effectiveSwitchEvents().any {
-            it.code == gestureId &&
-                    it.kind == SwitchEventKind.CAMERA
-        }
-    }
-
     private fun checkCameraSwitchAvailability() {
         val previous = hasCameraSwitch
         hasCameraSwitch = synchronized(switchEvents) {

@@ -105,19 +105,6 @@ class GesturePatternStore(context: Context) {
             patterns.onEach { it.context = context }
         }
 
-    /**
-     * Retrieves a pattern by its ID from local storage.
-     *
-     * @param id The ID of the pattern to be retrieved.
-     * @return The GesturePattern object, or null if not found or it has a gesture type this version does not know.
-     */
-    suspend fun getPattern(id: String): GesturePattern? =
-        logFailure(LogEvent.PatternStoreReadFailed, "get_pattern_failed", null, mapOf("pattern_id" to id)) {
-            dao.getPatternById(id)?.toGesturePattern()?.apply {
-                this.context = this@GesturePatternStore.context
-            }
-        }
-
     suspend fun updatePatternOrder(patternId: String, newOrder: Int): Unit =
         logFailure(LogEvent.PatternStoreWriteFailed, "update_pattern_order_failed", Unit, mapOf("pattern_id" to patternId)) {
             withContext(Dispatchers.IO) {

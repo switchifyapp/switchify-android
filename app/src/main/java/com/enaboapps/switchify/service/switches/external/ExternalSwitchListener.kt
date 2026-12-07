@@ -111,7 +111,7 @@ class ExternalSwitchListener(
             val holdTime =
                 preferenceManager.getLongValue(PreferenceManager.PREFERENCE_KEY_SWITCH_HOLD_TIME)
             ExternalSwitchLongPressHandler.cancel()
-            ExternalSwitchLongPressHandler.startOneShotHold(context, holdTime) {
+            ExternalSwitchLongPressHandler.startOneShotHold(holdTime) {
                 gestureLockHoldFired = true
                 GestureLockManager.instance.toggleGestureLock()
                 pressSession = ExternalSwitchPressSession.ReleaseSwallowed

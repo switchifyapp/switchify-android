@@ -222,6 +222,7 @@ class StatsCollector private constructor() : AutoCloseable {
                 )
                 requeueEventsWithRetry(queuedEvents)
             }
+            repository?.checkMilestones()
         }
     }
 

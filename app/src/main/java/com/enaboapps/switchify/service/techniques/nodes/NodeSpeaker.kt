@@ -22,7 +22,6 @@ object NodeSpeaker {
     private var defaultPitch = 1.0f
     private var defaultSpeechRate = 1.0f
     private var onSpeakCompleteListener: ((String) -> Unit)? = null
-    private var onErrorListener: ((String, Int) -> Unit)? = null
 
     /**
      * Creates the TTS engine with default configuration. The engine is reused
@@ -60,14 +59,8 @@ object NodeSpeaker {
                     onSpeakCompleteListener?.invoke(utteranceId)
                 }
 
-                override fun onError(utteranceId: String, errorCode: Int) {
-                    onErrorListener?.invoke(utteranceId, errorCode)
-                }
-
                 @Deprecated("Deprecated in Java")
-                override fun onError(utteranceId: String) {
-                    onErrorListener?.invoke(utteranceId, -1)
-                }
+                override fun onError(utteranceId: String) = Unit
             })
         }
     }
@@ -165,40 +158,6 @@ object NodeSpeaker {
     }
 
     /**
-     * Stops speaking immediately.
-     */
-    fun stopSpeaking() {
-        if (isInitialized) tts?.stop()
-    }
-
-    /**
-     * Updates the TTS configuration settings.
-     *
-     * @param pitch The pitch to use for speaking (0.5 to 2.0).
-     * @param speechRate The speech rate to use (0.5 to 2.0).
-     */
-    fun updateConfiguration(
-        pitch: Float = defaultPitch,
-        speechRate: Float = defaultSpeechRate
-    ) {
-        defaultPitch = pitch.coerceIn(0.5f, 2.0f)
-        defaultSpeechRate = speechRate.coerceIn(0.5f, 2.0f)
-
-        if (isInitialized) {
-            configureTTS()
-        }
-    }
-
-    /**
-     * Sets the error listener for TTS operations.
-     *
-     * @param listener The listener to call when an error occurs.
-     */
-    fun setOnErrorListener(listener: (utteranceId: String, errorCode: Int) -> Unit) {
-        onErrorListener = listener
-    }
-
-    /**
      * Releases TTS resources. Should be called when TTS is no longer needed.
      */
     fun shutdown() {
@@ -211,6 +170,5 @@ object NodeSpeaker {
         engineGeneration++
         isInitialized = false
         onSpeakCompleteListener = null
-        onErrorListener = null
     }
 }

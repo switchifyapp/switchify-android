@@ -313,11 +313,6 @@ object GestureStateManager {
         activeVisualFeedback.set(active)
     }
 
-    /**
-     * Checks if visual feedback is currently active.
-     */
-    fun isVisualFeedbackActive(): Boolean = activeVisualFeedback.get()
-
     // === Lifecycle Management ===
 
     /**

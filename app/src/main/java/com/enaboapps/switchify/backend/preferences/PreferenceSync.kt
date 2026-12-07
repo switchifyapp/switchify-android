@@ -224,8 +224,7 @@ class PreferenceSync private constructor() {
         }
 
         return try {
-            // Filter out blacklisted keys
-            val filteredChanges = changes.filterKeys { isSyncable(it) }
+            val filteredChanges = changes.filterKeys(PreferenceSyncPolicy::isSyncable)
 
             if (filteredChanges.isEmpty()) {
                 Log.d(TAG, "No valid changes to upload after filtering")
@@ -255,45 +254,58 @@ class PreferenceSync private constructor() {
         }
     }
 
-    private fun isSyncable(key: String): Boolean =
-        key !in PreferenceManager.Keys.BLACKLISTED_KEYS && key !in LegacyPcDataCleanup.LEGACY_PREFERENCE_KEYS
-
     /**
      * Gets all non-blacklisted preferences with supported types.
      */
     private fun getAllPreferences(): Map<String, Any>? {
         val prefs = sharedPreferences ?: return null
-        return prefs.all.mapNotNull { (key, value) ->
-            if (isSyncable(key) && value != null) {
-                when (value) {
-                    is String, is Boolean, is Int, is Long, is Float -> key to value
-                    else -> {
-                        Log.w(TAG, "Unsupported type for key: $key, value: $value")
-                        null
-                    }
-                }
-            } else null
-        }.toMap()
+        return syncableValuesLoggingUnsupported(prefs.all)
     }
 
+    private fun syncableValuesLoggingUnsupported(values: Map<String, Any?>): Map<String, Any> {
+        val syncable = PreferenceSyncPolicy.syncableValues(values)
+        values.keys
+            .filter { it !in syncable && PreferenceSyncPolicy.isSyncable(it) && values[it] != null }
+            .forEach { Log.w(TAG, "Unsupported type for key: $it") }
+        return syncable
+    }
 
     /**
      * Applies settings to SharedPreferences with type conversion.
      */
     private fun applySettings(settings: Map<String, Any>) {
         val prefs = sharedPreferences ?: return
+        val syncable = syncableValuesLoggingUnsupported(settings)
         prefs.edit {
-            settings.forEach { (key, value) ->
-                if (isSyncable(key)) {
-                    when (value) {
-                        is String -> putString(key, value)
-                        is Boolean -> putBoolean(key, value)
-                        is Long -> putLong(key, value)
-                        is Float -> putFloat(key, value)
-                        is Int -> putInt(key, value)
-                        else -> Log.w(TAG, "Unsupported type for key: $key, value: $value")
-                    }
+            syncable.forEach { (key, value) ->
+                when (value) {
+                    is String -> putString(key, value)
+                    is Boolean -> putBoolean(key, value)
+                    is Long -> putLong(key, value)
+                    is Float -> putFloat(key, value)
+                    is Int -> putInt(key, value)
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Decides which preferences take part in cloud sync. Kept free of Android types so it can be unit tested.
+ */
+internal object PreferenceSyncPolicy {
+    fun isSyncable(key: String): Boolean =
+        key !in PreferenceManager.Keys.BLACKLISTED_KEYS && key !in LegacyPcDataCleanup.LEGACY_PREFERENCE_KEYS
+
+    /**
+     * Keeps the syncable keys whose values are a type SharedPreferences and the server both store.
+     */
+    fun syncableValues(values: Map<String, Any?>): Map<String, Any> = buildMap {
+        values.forEach { (key, value) ->
+            if (!isSyncable(key)) return@forEach
+            when (value) {
+                is String, is Boolean, is Int, is Long, is Float -> put(key, value)
+                else -> Unit
             }
         }
     }

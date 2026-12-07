@@ -29,8 +29,7 @@ class GestureDetector(private val preferenceManager: PreferenceManager) {
     fun detectGestures(
         blendshapeScores: BlendshapeProcessor.BlendshapeScores,
         faceState: FaceStateManager.FaceState,
-        winkResults: Pair<Boolean, Boolean>,
-        timestampMs: Long
+        winkResults: Pair<Boolean, Boolean>
     ): Set<String> {
         val detectedGestures = mutableSetOf<String>()
         val gestureConfidence = mutableMapOf<String, Float>()

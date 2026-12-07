@@ -73,20 +73,6 @@ class ScanningManager(
         get() = activeScanMethod.currentAccessTechnique
 
     /**
-     * Provides access to the active scan method manager
-     */
-    fun getActiveScanMethod(): ActiveAccessTechnique = activeScanMethod
-
-
-    init {
-        activeScanMethod.setOnScanningStartCallback {
-            if (scanSettings.getAutomaticallyStartScanAfterSelection()) {
-                currentScanMethod.startAutoScanning()
-            }
-        }
-    }
-
-    /**
      * Sets up the scanning manager, initializing necessary components.
      */
     fun setup() {
@@ -307,16 +293,9 @@ class ScanningManager(
                     .toggleGestureLock()
 
                 SwitchActionType.TOGGLE_GESTURE_LOCK_REARM -> GestureLockManager.instance
-                    .toggleAutoReenable(
-                        context = accessibilityService,
-                        syncGestureLock = true
-                    )
+                    .toggleAutoReenable(syncGestureLock = true)
 
-                SwitchActionType.TOGGLE_GESTURE_REPEAT -> GestureRepeatManager.instance
-                    .toggleAutoRepeat(
-                        context = accessibilityService,
-                        syncGestureLock = true
-                    )
+                SwitchActionType.TOGGLE_GESTURE_REPEAT -> GestureRepeatManager.instance.toggleAutoRepeat()
 
                 SwitchActionType.SYS_HOME -> GlobalActionManager.goHome()
                 SwitchActionType.SYS_BACK -> GlobalActionManager.goBack()

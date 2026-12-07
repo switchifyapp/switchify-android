@@ -44,7 +44,6 @@ class CoordinateSystemDetector(private val context: Context) {
     ) {
         fun shouldApplyPitchInversion(): Boolean = pitchInverted
         fun shouldApplyYawInversion(): Boolean = yawInverted
-        fun isHighConfidence(): Boolean = confidence > 0.7f
     }
 
     /**

@@ -37,10 +37,9 @@ class StatsFormatter {
          *
          * @param part The partial count
          * @param total The total count
-         * @param locale The locale to use for formatting (defaults to device locale)
          * @return Formatted percentage string
          */
-        fun formatPercentage(part: Int, total: Int, locale: Locale = Locale.getDefault()): String {
+        fun formatPercentage(part: Int, total: Int): String {
             if (total == 0) return "0%"
             val percentage = (part.toDouble() / total.toDouble() * 100).roundToInt()
             return "$percentage%"
@@ -66,7 +65,7 @@ class StatsFormatter {
             locale: Locale = Locale.getDefault()
         ): String {
             val formattedNumber = formatNumber(value, locale)
-            val formattedPercentage = formatPercentage(part, total, locale)
+            val formattedPercentage = formatPercentage(part, total)
             return "$formattedNumber ($formattedPercentage)"
         }
     }

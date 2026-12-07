@@ -47,18 +47,9 @@ class GestureRepeatManager private constructor() {
         clearServiceState(showMessage = false)
     }
 
-    fun toggleAutoRepeat(context: Context, syncGestureLock: Boolean = false) {
-        val nextEnabled = !isAutoRepeatEnabled(context)
-        setAutoRepeatEnabled(context, nextEnabled, syncGestureLock)
-    }
-
-    fun setAutoRepeatEnabled(
-        context: Context,
-        enabled: Boolean,
-        syncGestureLock: Boolean = false
-    ) {
+    fun toggleAutoRepeat() {
         val result = GestureModePolicy.setRepeatEnabled(
-            enabled,
+            !autoRepeatEnabled,
             currentRepeatEnabled = autoRepeatEnabled,
             currentRearmEnabled = GestureLockManager.instance.isAutoReenableEnabled(),
             isGestureLockEnabled = GestureLockManager.instance.isLocked(),
@@ -69,10 +60,6 @@ class GestureRepeatManager private constructor() {
             return
         }
         applyAutoRepeatToggleResult(result.state.repeatEnabled)
-    }
-
-    fun isAutoRepeatEnabled(context: Context): Boolean {
-        return isAutoRepeatEnabled()
     }
 
     fun isAutoRepeatEnabled(): Boolean {
@@ -163,10 +150,6 @@ class GestureRepeatManager private constructor() {
         }
     }
 
-    internal fun turnAutoRepeatOffForGestureLockToggle() {
-        clearServiceState(showMessage = false)
-    }
-
     internal fun turnAutoRepeatOffForGesturePatternStart() {
         clearServiceState(showMessage = false)
     }
@@ -212,22 +195,6 @@ class GestureRepeatManager private constructor() {
             ServiceMessageHUD.MessageType.DISAPPEARING,
             severity = severity
         )
-    }
-
-    internal fun toggleAutoRepeatForTesting(syncGestureLock: Boolean) {
-        val nextEnabled = !isAutoRepeatEnabled()
-        val result = GestureModePolicy.setRepeatEnabled(
-            nextEnabled,
-            currentRepeatEnabled = autoRepeatEnabled,
-            currentRearmEnabled = GestureLockManager.instance.isAutoReenableEnabled(),
-            isGestureLockEnabled = GestureLockManager.instance.isLocked(),
-            isAutoScrollActive = AutoScrollManager.getInstance().isAutoScrolling()
-        )
-        result.blockedReasonResId?.let {
-            showMessage(it, MessageSeverity.Warning)
-            return
-        }
-        applyAutoRepeatToggleResult(result.state.repeatEnabled)
     }
 
     internal fun setAutoRepeatEnabledForTesting(enabled: Boolean) {

@@ -34,8 +34,6 @@ class ActiveAccessTechnique(private val context: Context) : AccessTechniqueObser
 
     private var screenWatcher: ScreenWatcher? = null
 
-    private var onScanningStartCallback: (() -> Unit)? = null
-
     init {
         AccessTechnique.observer = this
         KeyboardManager.initialize()
@@ -119,10 +117,6 @@ class ActiveAccessTechnique(private val context: Context) : AccessTechniqueObser
                 accessTechnique
             )
         )
-    }
-
-    fun setOnScanningStartCallback(callback: () -> Unit) {
-        onScanningStartCallback = callback
     }
 
     private fun getPointScanManager(): PointScanManager {

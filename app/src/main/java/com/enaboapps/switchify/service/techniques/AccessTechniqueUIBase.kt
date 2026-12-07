@@ -17,14 +17,10 @@ import com.enaboapps.switchify.utils.Logger
 open class AccessTechniqueUIBase {
     private var view: RelativeLayout? = null
     private val childViews = mutableSetOf<ViewGroup>()
-    private var overlayTarget: OverlayTarget.Display = OverlayTargets.defaultDisplay().copy(forceSurface = true)
+    private val overlayTarget: OverlayTarget.Display = OverlayTargets.defaultDisplay().copy(forceSurface = true)
 
     private val window = SwitchifyAccessibilityWindow.instance
     private val handler = Handler(Looper.getMainLooper())
-
-    fun setOverlayTarget(target: OverlayTarget.Display) {
-        overlayTarget = target.copy(forceSurface = true)
-    }
 
     /**
      * Shows the window.
@@ -154,23 +150,6 @@ open class AccessTechniqueUIBase {
             this.view?.removeView(view)
         }
         childViews.remove(view)
-    }
-
-    /**
-     * Removes all child views safely to prevent orphans.
-     */
-    fun removeAllChildViews() {
-        handler.post {
-            try {
-                childViews.toList().forEach { view ->
-                    removeViewSafely(view)
-                }
-                childViews.clear()
-            } catch (e: Exception) {
-                childViews.clear()
-                reportOverlayFailure("remove_all_views", e)
-            }
-        }
     }
 
     protected fun reportOverlayFailure(operation: String, error: Exception) {

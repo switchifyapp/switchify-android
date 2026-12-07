@@ -82,6 +82,4 @@ object ContinuousLineSpeedUtils {
     fun getRadarAngularSpeedDegreesPerSecond(level: Int): Float {
         return getPresetForStoredLevel(level).radarAngularSpeedDegreesPerSecond
     }
-
-    fun isValidSpeedLevel(speedLevel: Int): Boolean = speedLevel in 1..25
 }

@@ -49,28 +49,4 @@ class AccessibilityComposeView @JvmOverloads constructor(
             }
         }
     }
-
-    /**
-     * Updates the position of the view relative to its parent.
-     * @param x The x coordinate
-     * @param y The y coordinate
-     */
-    fun updatePosition(x: Int, y: Int) {
-        val params = layoutParams as LayoutParams
-        params.leftMargin = x
-        params.topMargin = y
-        layoutParams = params
-    }
-
-    /**
-     * Updates the size of the view.
-     * @param width The width in pixels
-     * @param height The height in pixels
-     */
-    fun updateSize(width: Int, height: Int) {
-        val params = layoutParams as LayoutParams
-        params.width = width
-        params.height = height
-        layoutParams = params
-    }
 }

@@ -9,13 +9,4 @@ class SwitchEventLocalStorage {
         repository.initialize()
         return repository.events().toSet()
     }
-
-    suspend fun saveToFile(context: Context, switchEvents: Set<SwitchEvent>): Boolean {
-        val repository = SwitchProfileRepository.getInstance(context)
-        repository.initialize()
-        return repository.replaceEvents(
-            repository.document.value.activeProfileId,
-            switchEvents.toList()
-        )
-    }
 }

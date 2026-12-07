@@ -4,8 +4,7 @@ import com.enaboapps.switchify.pc.connection.PcConnectionState
 import com.enaboapps.switchify.pc.connection.PcRemoteNameStore
 import com.enaboapps.switchify.pc.connection.PcRemoteNameSync
 import com.enaboapps.switchify.pc.control.InMemoryPcPreferenceStorage
-import com.enaboapps.switchify.pc.forwarding.PcForwardingPreferenceStore
-import com.enaboapps.switchify.pc.forwarding.PcForwardingPreferences
+import com.enaboapps.switchify.pc.forwarding.FakePreferences
 import com.enaboapps.switchify.pc.protocol.PcPlatform
 import com.enaboapps.switchify.pc.remote.PcTypingMode
 import com.enaboapps.switchify.pc.remote.PersistedPcRemotePreferences
@@ -28,25 +27,11 @@ class PcControlSettingsViewModelTest {
     private val office = PcSavedPc("pc-1", "Office", PcPlatform.Windows, "ble-1", 2)
     private val studio = PcSavedPc("pc-2", "Studio", PcPlatform.MacOs, "ble-2", 1)
 
-    private class FakeForwardingPreferences : PcForwardingPreferenceStore {
-        var stored = 5_000L
-
-        override fun holdToStopMs() = PcForwardingPreferences.normalizeHoldToStop(stored)
-
-        override fun setHoldToStopMs(value: Long) {
-            stored = PcForwardingPreferences.normalizeHoldToStop(value)
-        }
-
-        override fun rememberedProfileId(desktopId: String): String? = null
-
-        override fun rememberProfileId(desktopId: String, profileId: String) = Unit
-    }
-
     private class Fixture(saved: List<PcSavedPc>) {
         val remoteStorage = InMemoryPcPreferenceStorage()
         val controlStorage = InMemoryPcPreferenceStorage()
         val connection = FakePcControlConnection(saved)
-        val forwarding = FakeForwardingPreferences()
+        val forwarding = FakePreferences()
         val names = PcRemoteNameStore(controlStorage, "Pixel 9")
         val viewModel = PcControlSettingsViewModel(connection, PersistedPcRemotePreferences(remoteStorage), names, forwarding)
     }
@@ -98,7 +83,7 @@ class PcControlSettingsViewModelTest {
     @Test
     fun holdToStopUsesTheForwardingPreference() = viewModelTest { f ->
         f.viewModel.setHoldToStopMs(8_000L)
-        assertEquals(8_000L, f.forwarding.stored)
+        assertEquals(8_000L, f.forwarding.holdToStop)
         assertEquals(8_000L, f.viewModel.holdToStopMs.value)
         f.viewModel.setHoldToStopMs(1_234L)
         assertEquals(5_000L, f.viewModel.holdToStopMs.value)
@@ -139,7 +124,7 @@ class PcControlSettingsViewModelTest {
     @Test
     fun refreshPicksUpChangesMadeOnOtherTabs() = viewModelTest { f ->
         advanceUntilIdle()
-        f.forwarding.stored = 3_000L
+        f.forwarding.holdToStop = 3_000L
         f.connection.defaultId = "pc-2"
         f.connection.saved = listOf(studio)
         f.controlStorage.values[PcRemoteNameStore.KEY] = "Desk phone"

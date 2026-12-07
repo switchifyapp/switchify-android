@@ -67,18 +67,11 @@ class HeadPoseCalculator(private val context: Context) {
     /**
      * Extract smoothed and normalized Euler angles from transformation matrix
      */
-    fun extractEulerAngles(
-        transformMatrix: Any,
-        faceLandmarks: List<com.google.mediapipe.tasks.components.containers.NormalizedLandmark>? = null
-    ): EulerAngles {
+    fun extractEulerAngles(transformMatrix: Any): EulerAngles {
         val rawAngles = extractEulerAnglesFromMatrix(transformMatrix)
 
         // Apply coordinate system normalization based on device detection
-        val (normalizedYaw, normalizedPitch) = normalizeCoordinates(
-            rawAngles.yaw,
-            rawAngles.pitch,
-            faceLandmarks
-        )
+        val (normalizedYaw, normalizedPitch) = normalizeCoordinates(rawAngles.yaw, rawAngles.pitch)
 
         // Apply smoothing to normalized values
         val smoothedYaw = yawEMA.update(normalizedYaw)
@@ -91,14 +84,9 @@ class HeadPoseCalculator(private val context: Context) {
      * Normalize yaw and pitch values based on device rotation and device-specific coordinate system
      * @param yaw Raw yaw angle in degrees
      * @param pitch Raw pitch angle in degrees
-     * @param faceLandmarks Optional face landmarks for runtime detection
      * @return Pair of normalized (yaw, pitch) angles
      */
-    private fun normalizeCoordinates(
-        yaw: Float,
-        pitch: Float,
-        faceLandmarks: List<com.google.mediapipe.tasks.components.containers.NormalizedLandmark>?
-    ): Pair<Float, Float> {
+    private fun normalizeCoordinates(yaw: Float, pitch: Float): Pair<Float, Float> {
         return when (deviceRotation) {
             Surface.ROTATION_0 -> normalizePortraitCoordinates(yaw, pitch)
             Surface.ROTATION_90 -> normalizeLandscapeLeftCoordinates(yaw, pitch)

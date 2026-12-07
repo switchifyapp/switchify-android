@@ -6,10 +6,6 @@ import android.view.WindowManager
 import com.enaboapps.switchify.service.utils.ScreenUtils
 
 object OverlayDisplayMetricsProvider {
-    fun defaultDisplayMetrics(context: Context): OverlayDisplayMetrics {
-        return displayMetrics(context, OverlayTargets.DEFAULT_DISPLAY_ID)
-    }
-
     fun displayMetrics(
         context: Context,
         displayId: Int

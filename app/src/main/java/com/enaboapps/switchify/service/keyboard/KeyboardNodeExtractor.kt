@@ -41,25 +41,4 @@ class KeyboardNodeExtractor {
     fun getKeyboardRootNode(windows: List<AccessibilityWindowInfo>): AccessibilityNodeInfo? {
         return getKeyboardWindow(windows)?.root
     }
-
-    /**
-     * Filters nodes specifically for keyboard scanning.
-     *
-     * Currently uses the same filtering as regular nodes, but provides
-     * an extension point for keyboard-specific filtering logic in the future.
-     *
-     * Future enhancements could include:
-     * - Different proximity thresholds for smaller keys
-     * - Filtering duplicate adjacent keys (e.g., shift states)
-     * - Prioritizing letter keys over symbols
-     * - Adjusting node weights for better scanning order
-     *
-     * @param nodes List of nodes to filter
-     * @return Filtered list of nodes suitable for keyboard scanning
-     */
-    fun filterKeyboardNodes(nodes: List<Any>): List<Any> {
-        // For now, use same filtering as regular nodes
-        // This method exists to provide a clear extension point for future enhancements
-        return nodes
-    }
 }

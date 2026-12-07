@@ -35,7 +35,7 @@ object GesturePatternRecorder {
      * Starts recording a new gesture pattern.
      * Clears any previously recorded gestures.
      */
-    fun startRecording(context: Context) {
+    fun startRecording() {
         if (isRecording) {
             Log.w(TAG, "Recording already in progress")
             return
@@ -147,12 +147,4 @@ object GesturePatternRecorder {
      * @return The count of recorded gestures
      */
     fun getRecordedGestureCount(): Int = recordedGestures.size
-
-    /**
-     * Clears the current recording without saving.
-     */
-    fun clearRecording() {
-        recordedGestures.clear()
-        Log.i(TAG, "Cleared recorded gestures")
-    }
 }

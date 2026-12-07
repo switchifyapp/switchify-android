@@ -50,19 +50,6 @@ sealed interface FingerPlacement {
     fun getFingerSpacing(): Float
 
     /**
-     * Validates that all finger positions are within screen bounds.
-     * Returns true if placement is valid for execution.
-     */
-    fun isValidPlacement(): Boolean {
-        return fingerPoints.all { point ->
-            point.x >= screenBounds.left &&
-                    point.x < screenBounds.right &&
-                    point.y >= screenBounds.top &&
-                    point.y < screenBounds.bottom
-        }
-    }
-
-    /**
      * Returns a human-readable description of the placement.
      * Used for logging and debugging placement decisions.
      */
@@ -215,15 +202,6 @@ data class PlacementMetadata(
     /** Any warnings or constraints that affected placement */
     val warnings: List<String> = emptyList()
 ) {
-    /**
-     * Returns a summary of the decision process for debugging.
-     */
-    fun getDecisionSummary(): String {
-        val factors = decisionFactors.joinToString(", ") { it.name }
-        val warningText = if (warnings.isNotEmpty()) " (Warnings: ${warnings.size})" else ""
-        return "Mode: ${requestedMode.name}, Factors: [$factors], " +
-                "Space: ${availableSpace}px, Time: ${calculationTimeMs}ms$warningText"
-    }
 }
 
 /**

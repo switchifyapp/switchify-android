@@ -150,7 +150,7 @@ class GestureMenuStructure(private val accessibilityService: SwitchifyAccessibil
                 labelResource = R.string.start_recording,
                 descriptionResource = R.string.menu_item_start_recording_description,
                 drawableId = R.drawable.ic_start_recording,
-                action = { GesturePatternRecorder.startRecording(accessibilityService) }
+                action = { GesturePatternRecorder.startRecording() }
             )
         } else null,
         if (GesturePatternRecorder.isRecording()) {

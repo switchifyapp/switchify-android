@@ -49,11 +49,6 @@ interface CameraLifecycle {
      */
     fun isReady(): Boolean = lifecycleState.value == State.READY
 
-    /**
-     * Check if the component has been destroyed.
-     */
-    fun isDestroyed(): Boolean = lifecycleState.value == State.DESTROYED
-
     companion object {
         /**
          * Settles a cleanup call that has nothing to do.

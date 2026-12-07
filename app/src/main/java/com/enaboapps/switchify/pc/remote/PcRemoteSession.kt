@@ -101,8 +101,6 @@ class PcRemoteSession(
 
     suspend fun command(command: PcCommand): Boolean = enqueue(false) { commandNow(command) }
 
-    suspend fun openStream(): Boolean = enqueue(false) { openStreamNow() }
-
     override suspend fun streamChunk(text: String): Boolean {
         if (text.isEmpty()) return false
         return enqueue(false) {

@@ -181,7 +181,7 @@ class GestureLockManagerTest {
 
     @Test
     fun toggleAutoReenableOnWithSyncTurnsGestureLockOn() {
-        manager.toggleAutoReenableForTesting(syncGestureLock = true)
+        manager.toggleAutoReenable(syncGestureLock = true)
 
         assertTrue(manager.isAutoReenableEnabled())
         assertTrue(manager.isLocked())
@@ -202,7 +202,7 @@ class GestureLockManagerTest {
         manager.enableLockForNextGesture(showMessage = true)
         messages.clear()
 
-        manager.toggleAutoReenableForTesting(syncGestureLock = true)
+        manager.toggleAutoReenable(syncGestureLock = true)
 
         assertFalse(manager.isAutoReenableEnabled())
         assertFalse(manager.isLocked())
@@ -220,7 +220,7 @@ class GestureLockManagerTest {
     fun toggleAutoReenableOffWithSyncWhileLockAlreadyOffDoesNotDuplicateLockOffMessage() {
         manager.setAutoReenableEnabledForTesting(true)
 
-        manager.toggleAutoReenableForTesting(syncGestureLock = true)
+        manager.toggleAutoReenable(syncGestureLock = true)
 
         assertFalse(manager.isAutoReenableEnabled())
         assertFalse(manager.isLocked())
@@ -230,7 +230,7 @@ class GestureLockManagerTest {
 
     @Test
     fun toggleAutoReenableOnWithoutSyncLeavesGestureLockUnchanged() {
-        manager.toggleAutoReenableForTesting(syncGestureLock = false)
+        manager.toggleAutoReenable(syncGestureLock = false)
 
         assertTrue(manager.isAutoReenableEnabled())
         assertFalse(manager.isLocked())
@@ -244,7 +244,7 @@ class GestureLockManagerTest {
         manager.enableLockForNextGesture(showMessage = true)
         messages.clear()
 
-        manager.toggleAutoReenableForTesting(syncGestureLock = false)
+        manager.toggleAutoReenable(syncGestureLock = false)
 
         assertFalse(manager.isAutoReenableEnabled())
         assertTrue(manager.isLocked())
@@ -289,7 +289,7 @@ class GestureLockManagerTest {
         repeatManager.onGesturePerformed(testGesture())
         messages.clear()
 
-        manager.toggleAutoReenableForTesting(syncGestureLock = false)
+        manager.toggleAutoReenable(syncGestureLock = false)
 
         assertFalse(manager.isAutoReenableEnabled())
         assertTrue(repeatManager.isAutoRepeatEnabled())
@@ -367,7 +367,7 @@ class GestureLockManagerTest {
         manager.toggleGestureLock()
         messages.clear()
 
-        manager.toggleAutoReenableForTesting(syncGestureLock = false)
+        manager.toggleAutoReenable(syncGestureLock = false)
 
         assertFalse(manager.isAutoReenableEnabled())
         assertTrue(manager.isLocked())
@@ -379,7 +379,7 @@ class GestureLockManagerTest {
         assertTrue(autoScrollManager.startAutoScroll(scrollGesture()))
         messages.clear()
 
-        manager.toggleAutoReenableForTesting(syncGestureLock = false)
+        manager.toggleAutoReenable(syncGestureLock = false)
 
         assertTrue(autoScrollManager.isAutoScrolling())
         assertFalse(manager.isAutoReenableEnabled())

@@ -424,27 +424,6 @@ object IAPHandler {
     }
 
     /**
-     * Checks if the user can make purchases
-     *
-     * @return True if purchases are available, false otherwise
-     */
-    fun canMakePurchases(): Boolean {
-        return when (_purchaseCapability.value) {
-            is PurchaseCapability.Available -> true
-            else -> false
-        }
-    }
-
-    /**
-     * Gets the current purchase capability
-     *
-     * @return Current PurchaseCapability state
-     */
-    fun getCurrentPurchaseCapability(): PurchaseCapability {
-        return _purchaseCapability.value
-    }
-
-    /**
      * Gets a human-readable reason for purchase unavailability
      *
      * @return String resource describing why purchases are unavailable, or null if available

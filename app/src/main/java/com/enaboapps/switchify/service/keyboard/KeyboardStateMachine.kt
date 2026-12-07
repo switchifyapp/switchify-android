@@ -46,17 +46,6 @@ class KeyboardStateMachine {
 
     fun getCurrentState(): KeyboardScanState = currentState
 
-    fun isInState(state: KeyboardScanState): Boolean = currentState == state
-
-    fun canTransition(event: KeyboardEvent): Boolean {
-        return when (currentState) {
-            KeyboardScanState.HIDDEN -> event is KeyboardEvent.KeyboardShown
-            KeyboardScanState.SCANNING -> event is KeyboardEvent.KeyboardHidden || event is KeyboardEvent.EscapeRequested
-            KeyboardScanState.ESCAPED -> event is KeyboardEvent.KeyboardHidden || event is KeyboardEvent.ReturnRequested
-            KeyboardScanState.RETURNING -> event is KeyboardEvent.KeyboardHidden || event is KeyboardEvent.ReturnCompleted
-        }
-    }
-
     fun reset() {
         logd("State machine reset to HIDDEN")
         currentState = KeyboardScanState.HIDDEN

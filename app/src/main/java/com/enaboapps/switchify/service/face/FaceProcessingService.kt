@@ -219,15 +219,12 @@ class FaceProcessingService(context: Context) {
                 BlendshapeScores()
             }
 
-        // Process head pose using the modular calculator with face landmarks for coordinate detection
-        val faceLandmarks =
-            if (result.faceLandmarks().isNotEmpty()) result.faceLandmarks()[0] else null
         val headPose =
             if (result.facialTransformationMatrixes().isPresent && result.facialTransformationMatrixes()
                     .get().isNotEmpty()
             ) {
                 headPoseCalculator.extractEulerAngles(
-                    result.facialTransformationMatrixes().get()[0], faceLandmarks
+                    result.facialTransformationMatrixes().get()[0]
                 )
             } else {
                 HeadPoseCalculator.EulerAngles(0f, 0f, 0f)
@@ -255,8 +252,7 @@ class FaceProcessingService(context: Context) {
         val detectedGestures = gestureDetector.detectGestures(
             blendshapeScores = processedScores ?: BlendshapeProcessor.BlendshapeScores(),
             faceState = faceState,
-            winkResults = winkResults,
-            timestampMs = timestampMs
+            winkResults = winkResults
         )
 
         if (BuildConfig.DEBUG && detectedGestures.isNotEmpty()) {

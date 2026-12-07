@@ -102,10 +102,7 @@ class SettingsMenuStructure(private val accessibilityService: SwitchifyAccessibi
                     descriptionResource = def.descriptionResource,
                     drawableId = def.drawableId,
                     action = {
-                        GestureRepeatManager.instance.toggleAutoRepeat(
-                            context = accessibilityService,
-                            syncGestureLock = true
-                        )
+                        GestureRepeatManager.instance.toggleAutoRepeat()
                         MenuManager.getInstance().closeMenuHierarchy()
                     }
                 )
@@ -125,10 +122,7 @@ class SettingsMenuStructure(private val accessibilityService: SwitchifyAccessibi
                     descriptionResource = def.descriptionResource,
                     drawableId = def.drawableId,
                     action = {
-                        GestureLockManager.instance.toggleAutoReenable(
-                            context = accessibilityService,
-                            syncGestureLock = true
-                        )
+                        GestureLockManager.instance.toggleAutoReenable(syncGestureLock = true)
                         MenuManager.getInstance().closeMenuHierarchy()
                     }
                 )
