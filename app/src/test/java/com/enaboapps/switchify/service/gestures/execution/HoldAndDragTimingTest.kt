@@ -1,6 +1,6 @@
 package com.enaboapps.switchify.service.gestures.execution
 
-import com.enaboapps.switchify.service.gestures.data.GestureData
+import com.enaboapps.switchify.service.gestures.data.GestureType
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -13,7 +13,7 @@ class HoldAndDragTimingTest {
     @Test
     fun totalDurationIncludesDragMovement() {
         assertEquals(
-            1000L + GestureData.DRAG_DURATION,
+            1000L + GestureType.HOLD_AND_DRAG.strokeDurationMs,
             HoldAndDragTiming.totalDuration(500L)
         )
     }

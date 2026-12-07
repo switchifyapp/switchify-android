@@ -11,7 +11,7 @@ internal object GestureCircleViewFactory {
         val tokens = GestureVisualTokens(context)
         val haloDrawable = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor((tokens.primary and 0x00FFFFFF) or (56 shl 24))
+            setColor(tokens.primaryWithAlpha(56))
         }
         val coreDrawable = GradientDrawable().apply {
             shape = GradientDrawable.OVAL

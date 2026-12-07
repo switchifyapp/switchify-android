@@ -50,7 +50,7 @@ class HoldAndDragGesturePathTest {
         assertEquals(end.x, dragEndPosition[0], 0.01f)
         assertEquals(end.y, dragEndPosition[1], 0.01f)
         assertEquals(
-            HoldAndDragTiming.systemHoldDuration() + GestureData.DRAG_DURATION,
+            HoldAndDragTiming.systemHoldDuration() + GestureType.HOLD_AND_DRAG.strokeDurationMs,
             GestureData(GestureType.HOLD_AND_DRAG, start, end).duration()
         )
     }

@@ -51,7 +51,7 @@ internal class CountdownProgressVisual(private val context: Context) {
             style = Paint.Style.STROKE
             strokeWidth = tokens.progressStroke
             strokeCap = Paint.Cap.ROUND
-            color = (tokens.primary and 0x00FFFFFF) or (70 shl 24)
+            color = tokens.primaryWithAlpha(70)
         }
         private val progressPaint = Paint(track).apply { color = tokens.primary }
         private val core = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = tokens.primary }

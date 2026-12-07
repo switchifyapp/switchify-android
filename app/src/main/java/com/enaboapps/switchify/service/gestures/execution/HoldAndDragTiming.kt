@@ -1,7 +1,7 @@
 package com.enaboapps.switchify.service.gestures.execution
 
 import android.view.ViewConfiguration
-import com.enaboapps.switchify.service.gestures.data.GestureData
+import com.enaboapps.switchify.service.gestures.data.GestureType
 
 object HoldAndDragTiming {
     const val RECOGNITION_BUFFER_MS = 100L
@@ -15,7 +15,7 @@ object HoldAndDragTiming {
         holdDuration(ViewConfiguration.getLongPressTimeout().toLong())
 
     fun totalDuration(longPressTimeoutMs: Long): Long =
-        holdDuration(longPressTimeoutMs) + GestureData.DRAG_DURATION
+        holdDuration(longPressTimeoutMs) + GestureType.HOLD_AND_DRAG.strokeDurationMs
 
     fun systemTotalDuration(): Long =
         totalDuration(ViewConfiguration.getLongPressTimeout().toLong())

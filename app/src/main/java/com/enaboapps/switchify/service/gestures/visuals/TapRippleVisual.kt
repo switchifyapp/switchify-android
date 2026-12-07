@@ -6,7 +6,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.view.View
-import android.view.animation.PathInterpolator
 import android.widget.RelativeLayout
 
 class TapRippleVisual(private val context: Context) {
@@ -31,7 +30,7 @@ class TapRippleVisual(private val context: Context) {
         ) {
             ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = durationMs
-                interpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
+                interpolator = gestureVisualInterpolator()
                 addUpdateListener { visual.progress = it.animatedValue as Float }
             }
         }
@@ -61,7 +60,7 @@ class TapRippleVisual(private val context: Context) {
             val phase = (progress / 0.72f).coerceAtMost(1f)
             val coreScale = (progress / 0.22f).coerceAtMost(1f)
             val fade = if (progress < 0.72f) 1f else 1f - (progress - 0.72f) / 0.28f
-            halo.color = withAlpha(tokens.primary, (180 * fade).toInt())
+            halo.color = tokens.primaryWithAlpha((180 * fade).toInt())
             val maxHaloRadius = (width - halo.strokeWidth) / 2f
             val haloRadius = tokens.tapCore / 2f +
                 (maxHaloRadius - tokens.tapCore / 2f) * phase
@@ -76,10 +75,6 @@ class TapRippleVisual(private val context: Context) {
                 shadow
             )
             canvas.drawCircle(cx, cy, coreRadius, core)
-        }
-
-        private fun withAlpha(color: Int, alpha: Int): Int {
-            return (color and 0x00FFFFFF) or (alpha.coerceIn(0, 255) shl 24)
         }
     }
 

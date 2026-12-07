@@ -41,25 +41,6 @@ class FaceProcessingService(context: Context) {
     companion object {
         private const val TAG = "FaceProcessingService"
 
-        /**
-         * Convert sensitivity level (1-10) to rotation threshold in degrees.
-         */
-        fun getHeadTurnThreshold(sensitivity: Int): Float {
-            return when (sensitivity.coerceIn(1, 10)) {
-                1 -> 5.0f   // Very high sensitivity
-                2 -> 8.0f
-                3 -> 12.0f
-                4 -> 15.0f
-                5 -> 18.0f  // Default
-                6 -> 22.0f
-                7 -> 25.0f
-                8 -> 28.0f
-                9 -> 32.0f
-                10 -> 35.0f // Very low sensitivity
-                else -> 18.0f
-            }
-        }
-
         fun getGestureHoldTime(preferenceManager: PreferenceManager, gestureId: String): Long {
             return when (gestureId) {
                 CameraSwitchFacialGesture.SMILE ->

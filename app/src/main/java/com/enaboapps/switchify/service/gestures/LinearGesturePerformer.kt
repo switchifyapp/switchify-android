@@ -1,7 +1,6 @@
 package com.enaboapps.switchify.service.gestures
 
 import android.graphics.PointF
-import android.graphics.Rect
 import android.util.Log
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
@@ -104,15 +103,7 @@ class LinearGesturePerformer(
         showMessage: Boolean = true,
         startingPoint: PointF? = null
     ) {
-        beginGesture(type, showMessage, startingPoint) {
-            when (explicitFingerCount.coerceIn(1, 5)) {
-                2 -> FingerMode.TWO
-                3 -> FingerMode.THREE
-                4 -> FingerMode.FOUR
-                5 -> FingerMode.FIVE
-                else -> FingerMode.ONE
-            }
-        }
+        beginGesture(type, showMessage, startingPoint) { FingerMode.fromCount(explicitFingerCount) }
     }
 
     /**
@@ -181,14 +172,11 @@ class LinearGesturePerformer(
         var fingerPlacement: com.enaboapps.switchify.service.gestures.placement.FingerPlacement? =
             null
         try {
-            val fingerMode = resolveFingerMode()
-            val screenBounds = getScreenBounds()
-
             fingerPlacement = fingerPlacementAlgorithm.calculateFingerPlacement(
                 gestureType = type,
                 targetPoint = startPoint,
-                userFingerMode = fingerMode,
-                screenBounds = screenBounds
+                userFingerMode = resolveFingerMode(),
+                screenBounds = FingerPlacementAlgorithm.screenBounds(accessibilityService)
             )
 
             // Store finger placement in state manager for use in endGesture()
@@ -387,7 +375,7 @@ class LinearGesturePerformer(
      * 4. Unified dispatch through GestureDispatcher with comprehensive error handling
      *
      * Path Creation Strategy:
-     * - Multi-finger mode: Uses createDynamicLinearPath for coordinated multi-finger gestures
+     * - Multi-finger mode: Uses createMovePath with every finger from the placement
      * - Single-finger mode: Uses traditional single-finger paths for compatibility
      * - Leverages GesturePathBuilder factory pattern for consistent behavior
      *
@@ -430,29 +418,12 @@ class LinearGesturePerformer(
                     "Executing multi-finger gesture with placement: ${fingerPlacement.getDescription()}"
                 )
 
-                // Calculate end positions for all fingers
-                val endFingerPositions = calculateEndFingerPositions(fingerPlacement, start, end)
+                val startFingerPositions = fingerPlacement.fingerPoints
+                val endFingerPositions = calculateEndFingerPositions(startFingerPositions, start, end)
 
-                // Get start finger positions
-                val startFingerPositions = when (fingerPlacement) {
-                    is com.enaboapps.switchify.service.gestures.placement.SingleFingerPlacement -> {
-                        listOf(fingerPlacement.primaryPoint)
-                    }
-
-                    is com.enaboapps.switchify.service.gestures.placement.TwoFingerPlacement -> {
-                        listOf(fingerPlacement.primaryPoint, fingerPlacement.secondaryPoint)
-                    }
-
-                    is com.enaboapps.switchify.service.gestures.placement.MultiFingerPlacement -> {
-                        fingerPlacement.fingerPoints
-                    }
-                }
-
-                // Show visual feedback for all finger paths
                 showMultiFingerVisualFeedback(startFingerPositions, endFingerPositions, type)
 
-                // Create multi-finger gesture description
-                val gestureDescription = GesturePathBuilder.createDynamicLinearPath(
+                val gestureDescription = GesturePathBuilder.createMovePath(
                     type,
                     startFingerPositions,
                     endFingerPositions
@@ -462,18 +433,19 @@ class LinearGesturePerformer(
                     TAG,
                     "About to dispatch multi-finger gesture: $type with ${startFingerPositions.size} fingers"
                 )
-                // Create gesture data for pattern recording and gesture lock with finger count
+                // Record the mode this gesture was placed with, so a pattern or locked
+                // gesture replays it even after the finger mode preference changes.
                 val fingerCount = startFingerPositions.size
-                val currentFingerMode = getCurrentFingerMode()
+                val placedFingerMode = fingerPlacement.metadata.requestedMode
                 val gestureData = GestureData(
                     gestureType = type,
                     startPoint = start,
                     endPoint = end,
                     fingerCount = fingerCount,
-                    fingerMode = currentFingerMode
+                    fingerMode = placedFingerMode
                 )
 
-                Log.d(TAG, "Recording gesture with $fingerCount fingers (mode: $currentFingerMode)")
+                Log.d(TAG, "Recording gesture with $fingerCount fingers (mode: $placedFingerMode)")
 
                 // Dispatch using unified dispatcher with gesture data
                 gestureDispatcher.dispatch(gestureDescription, type, gestureData)
@@ -484,9 +456,11 @@ class LinearGesturePerformer(
                 Log.d(TAG, "Executing single-finger gesture (legacy mode)")
                 showVisualFeedback(start, end, type)
 
-                // Create gesture description using unified path builder
-                val duration = GesturePathBuilder.getDurationForGestureType(type)
-                val gestureDescription = GesturePathBuilder.createLinearPath(start, end, duration)
+                val gestureDescription = GesturePathBuilder.createMovePath(
+                    type,
+                    listOf(start),
+                    listOf(end)
+                )
 
                 Log.d(TAG, "About to dispatch single-finger gesture: $type")
                 // Create gesture data for pattern recording and gesture lock with finger count
@@ -495,7 +469,7 @@ class LinearGesturePerformer(
                     startPoint = start,
                     endPoint = end,
                     fingerCount = 1,
-                    fingerMode = com.enaboapps.switchify.service.gestures.placement.FingerMode.ONE
+                    fingerMode = FingerMode.ONE
                 )
 
                 Log.d(TAG, "Recording gesture with 1 finger (single-finger mode)")
@@ -534,7 +508,7 @@ class LinearGesturePerformer(
             gesture = gesture,
             gestureType = GestureType.HOLD_AND_DRAG,
             gestureData = gestureData,
-            expectedDurationMs = holdDuration + GestureData.DRAG_DURATION,
+            expectedDurationMs = holdDuration + GestureType.HOLD_AND_DRAG.strokeDurationMs,
             onContinuationStarted = {
                 gestureVisualManager.hideCircle()
                 showVisualFeedback(start, end, GestureType.HOLD_AND_DRAG)
@@ -566,11 +540,10 @@ class LinearGesturePerformer(
      * @param type The type of gesture.
      */
     private fun showVisualFeedback(start: PointF, end: PointF, type: GestureType) {
-        val duration = getDurationForGestureType(type)
         gestureVisualManager.showArrowAnimation(
             start.x.toInt(), start.y.toInt(),
             end.x.toInt(), end.y.toInt(),
-            duration
+            type.strokeDurationMs
         )
     }
 
@@ -588,34 +561,16 @@ class LinearGesturePerformer(
         endPositions: List<PointF>,
         type: GestureType
     ) {
-        val duration = getDurationForGestureType(type)
-
-        // Use coordinated multi-finger arrow animation for better visual feedback
         gestureVisualManager.showMultiFingerArrowAnimation(
             startPositions,
             endPositions,
-            duration
+            type.strokeDurationMs
         )
 
         Log.d(
             TAG,
             "Showing coordinated multi-finger visual feedback for ${startPositions.size} finger paths"
         )
-    }
-
-    /**
-     * Determines the duration of a gesture based on its type.
-     *
-     * @param type The type of gesture.
-     * @return The duration of the gesture in milliseconds.
-     */
-    private fun getDurationForGestureType(type: GestureType): Long {
-        return when (type) {
-            GestureType.DRAG,
-            GestureType.HOLD_AND_DRAG -> GestureData.DRAG_DURATION
-            GestureType.SCROLL_UP, GestureType.SCROLL_DOWN, GestureType.SCROLL_LEFT, GestureType.SCROLL_RIGHT -> GestureData.SCROLL_DURATION
-            else -> GestureData.SWIPE_DURATION
-        }
     }
 
     /**
@@ -651,30 +606,19 @@ class LinearGesturePerformer(
     }
 
     /**
-     * Gets the current screen bounds for finger placement calculations.
-     *
-     * @return Screen bounds rectangle, or default bounds if service unavailable
-     */
-    private fun getScreenBounds(): Rect {
-        val displayMetrics = accessibilityService.resources.displayMetrics
-        return Rect(0, 0, displayMetrics.widthPixels, displayMetrics.heightPixels)
-    }
-
-    /**
      * Calculates end finger positions by translating all start finger positions by the gesture vector.
      * This maintains the relative finger positioning while moving all fingers in the same direction and distance.
      *
-     * @param startFingerPlacement The original finger placement from gesture start
+     * @param startFingerPositions Where each finger starts
      * @param gestureStartPoint The single start point of the gesture
      * @param gestureEndPoint The single end point of the gesture
      * @return List of end positions for all fingers, maintaining relative spacing
      */
     private fun calculateEndFingerPositions(
-        startFingerPlacement: com.enaboapps.switchify.service.gestures.placement.FingerPlacement,
+        startFingerPositions: List<PointF>,
         gestureStartPoint: PointF,
         gestureEndPoint: PointF
     ): List<PointF> {
-        // Calculate the gesture vector (direction and distance)
         val gestureVectorX = gestureEndPoint.x - gestureStartPoint.x
         val gestureVectorY = gestureEndPoint.y - gestureStartPoint.y
 
@@ -682,21 +626,6 @@ class LinearGesturePerformer(
             TAG,
             "Calculating end finger positions - gesture vector: ($gestureVectorX, $gestureVectorY)"
         )
-
-        // Get all finger positions from the placement
-        val startFingerPositions = when (startFingerPlacement) {
-            is com.enaboapps.switchify.service.gestures.placement.SingleFingerPlacement -> {
-                listOf(startFingerPlacement.primaryPoint)
-            }
-
-            is com.enaboapps.switchify.service.gestures.placement.TwoFingerPlacement -> {
-                listOf(startFingerPlacement.primaryPoint, startFingerPlacement.secondaryPoint)
-            }
-
-            is com.enaboapps.switchify.service.gestures.placement.MultiFingerPlacement -> {
-                startFingerPlacement.fingerPoints
-            }
-        }
 
         // Translate all finger positions by the gesture vector
         val endFingerPositions = startFingerPositions.map { startPos ->
@@ -709,19 +638,19 @@ class LinearGesturePerformer(
         }
 
         // Apply screen bounds clamping to keep fingers within screen
-        val screenBounds = getScreenBounds()
+        val screenBounds = FingerPlacementAlgorithm.screenBounds(accessibilityService)
+        val margin = FingerPlacementAlgorithm.EDGE_MARGIN
         val clampedEndPositions = endFingerPositions.map { pos ->
-            val clampedPos = PointF(
+            PointF(
                 pos.x.coerceIn(
-                    screenBounds.left.toFloat() + 32f,
-                    screenBounds.right.toFloat() - 32f
+                    screenBounds.left.toFloat() + margin,
+                    screenBounds.right.toFloat() - margin
                 ),
                 pos.y.coerceIn(
-                    screenBounds.top.toFloat() + 32f,
-                    screenBounds.bottom.toFloat() - 32f
+                    screenBounds.top.toFloat() + margin,
+                    screenBounds.bottom.toFloat() - margin
                 )
             )
-            clampedPos
         }
 
         Log.d(TAG, "Calculated ${clampedEndPositions.size} end finger positions")

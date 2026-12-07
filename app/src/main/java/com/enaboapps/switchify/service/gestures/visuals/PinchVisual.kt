@@ -7,7 +7,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.view.View
-import android.view.animation.PathInterpolator
 import android.widget.RelativeLayout
 import com.enaboapps.switchify.service.gestures.execution.GestureTouchPath
 import com.enaboapps.switchify.service.gestures.execution.GesturePathMath
@@ -43,7 +42,7 @@ class PinchVisual(private val context: Context) {
         ) {
             ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = time
-                interpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
+                interpolator = gestureVisualInterpolator()
                 addUpdateListener { visual.progress = it.animatedValue as Float }
             }
         }
@@ -67,7 +66,7 @@ class PinchVisual(private val context: Context) {
             strokeCap = Paint.Cap.ROUND
         }
         private val connector = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = (tokens.primary and 0x00FFFFFF) or (110 shl 24)
+            color = tokens.primaryWithAlpha(110)
             strokeWidth = tokens.pathStroke
             strokeCap = Paint.Cap.ROUND
         }
@@ -118,8 +117,7 @@ class PinchVisual(private val context: Context) {
                 pointShadow
             )
             canvas.drawCircle(x, y, radius, point)
-            val metrics = label.fontMetrics
-            canvas.drawText(number.toString(), x, y - (metrics.ascent + metrics.descent) / 2f, label)
+            canvas.drawText(number.toString(), x, label.centredTextBaseline(y), label)
         }
     }
 
