@@ -8,7 +8,6 @@ import com.enaboapps.switchify.switches.profiles.SwitchEventEditResult
 import com.enaboapps.switchify.switches.profiles.SwitchProfileRepository
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -93,8 +92,6 @@ class SwitchEventStore private constructor() {
         isInitialized = true
     }
 
-    fun getCount(): Int = switchEvents.size
-
     fun getSwitchEvents(profileId: String? = null): Set<SwitchEvent> {
         if (profileId == null || profileId == profileRepository?.document?.value?.activeProfileId) {
             return synchronized(switchEvents) { switchEvents.toSet() }
@@ -102,59 +99,10 @@ class SwitchEventStore private constructor() {
         return profileRepository?.events(profileId)?.toSet().orEmpty()
     }
 
-    internal suspend fun refreshActiveProfile(context: Context) {
-        val repository = profileRepository ?: SwitchProfileRepository.getInstance(context).also {
-            profileRepository = it
-        }
-        repository.initialize()
-        refreshActiveCache(repository)
-    }
-
     /**
      * Check if the store has been initialized and switch events loaded
      */
     fun isInitialized(): Boolean = isInitialized
-
-    /**
-     * Read-only method to check if a specific gesture has a conflict with existing camera switches.
-     * This method loads switch events directly from storage without triggering service notifications.
-     * Used specifically for UI conflict detection to avoid unintended service activation.
-     *
-     * @param context Application context
-     * @param gestureId The facial gesture ID to check for conflicts
-     * @return true if the gesture is assigned to a camera switch, false otherwise
-     */
-    suspend fun checkGestureConflictReadOnly(context: Context, gestureId: String): Boolean {
-        return try {
-            val events = localStorage.loadFromFile(context)
-            val hasConflict = events.any { it.kind == SwitchEventKind.CAMERA && it.code == gestureId }
-            if (hasConflict) {
-                Logger.log(
-                    LogEvent.SwitchConflictDetected,
-                    data = mapOf(
-                        "result" to "detected",
-                        "gesture_id" to gestureId,
-                        "source" to "read_only_check"
-                    )
-                )
-            }
-            hasConflict
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.e(tag, "Error checking gesture conflict read-only", e)
-            Logger.log(
-                LogEvent.SwitchSaveFailed,
-                data = mapOf(
-                    "result" to "failure",
-                    "reason" to "check_conflict_exception",
-                    "gesture_id" to gestureId
-                ),
-                throwable = e
-            )
-            false
-        }
-    }
 
     fun find(code: String, profileId: String? = null): SwitchEvent? =
         getSwitchEvents(profileId).find { it.code == code }?.also {

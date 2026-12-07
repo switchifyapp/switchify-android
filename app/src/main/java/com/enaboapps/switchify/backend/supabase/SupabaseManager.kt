@@ -102,36 +102,6 @@ class SupabaseManager {
         }
     }
 
-    /**
-     * Updates specific preference fields with proper types.
-     */
-    suspend fun updateUserPreferences(
-        updates: Map<String, Any>
-    ): Result<Unit> = withContext(Dispatchers.IO) {
-        if (!auth.isUserSignedIn()) {
-            return@withContext Result.failure(Exception("User not signed in"))
-        }
-
-        try {
-            auth.getUserId() ?: return@withContext Result.failure(Exception("No user ID"))
-
-            // First get existing preferences
-            val existingResult = getUserPreferences()
-            val existingPrefs = existingResult.getOrNull() ?: emptyMap()
-
-            // Merge with updates
-            val mergedPrefs = existingPrefs + updates
-
-            // Save the merged preferences
-            return@withContext saveUserPreferences(mergedPrefs)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.e(TAG, "Error updating user preferences", e)
-            Result.failure(e)
-        }
-    }
-
     suspend fun createPairingIntent(desktopId: String, deviceId: String, nonce: String) {
         withContext(Dispatchers.IO) {
             supabase.postgrest.rpc(
@@ -142,35 +112,6 @@ class SupabaseManager {
                     put("p_nonce", nonce)
                 }
             )
-        }
-    }
-
-    /**
-     * Deletes all user preferences.
-     */
-    suspend fun deleteUserPreferences(): Result<Unit> = withContext(Dispatchers.IO) {
-        if (!auth.isUserSignedIn()) {
-            return@withContext Result.failure(Exception("User not signed in"))
-        }
-
-        try {
-            val userId =
-                auth.getUserId() ?: return@withContext Result.failure(Exception("No user ID"))
-
-            supabase.from("user_preferences")
-                .delete {
-                    filter {
-                        eq("user_id", userId)
-                    }
-                }
-
-            Log.i(TAG, "User preferences deleted successfully")
-            Result.success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.e(TAG, "Error deleting user preferences", e)
-            Result.failure(e)
         }
     }
 }

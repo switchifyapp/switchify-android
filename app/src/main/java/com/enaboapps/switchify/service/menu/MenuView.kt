@@ -11,10 +11,8 @@ import android.widget.LinearLayout
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.service.gestures.GesturePoint
 import com.enaboapps.switchify.service.menu.structure.MenuId
-import com.enaboapps.switchify.service.scanning.ScanNodeInterface
 import com.enaboapps.switchify.service.scanning.ScanningManager
 import com.enaboapps.switchify.service.scanning.tree.ScanTree
-import com.enaboapps.switchify.service.utils.ScreenUtils
 import com.enaboapps.switchify.service.window.MenuHighlightHud
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
@@ -230,11 +228,6 @@ class MenuView(val context: Context, private val menu: Menu) {
             inflateMenu()
         }
     }
-
-    fun getSelectableNodes(): List<ScanNodeInterface> =
-        if (renderGeneration.isOpen && !pendingTree) {
-            menuPages.getOrNull(currentPage)?.translateMenuItemsToNodes().orEmpty()
-        } else emptyList()
 
     fun close() {
         if (!renderGeneration.isOpen) return

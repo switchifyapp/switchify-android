@@ -53,7 +53,7 @@ internal class SurfaceControlOverlayBackend(
             val container = FrameLayout(windowContext).apply {
                 setViewTreeLifecycleOwner(SwitchifyLifecycleOwner.getInstance())
                 setViewTreeSavedStateRegistryOwner(SwitchifyLifecycleOwner.getInstance())
-                addView(view, frameLayoutParamsFor(placement, metrics))
+                addView(view, frameLayoutParamsFor(placement))
             }
             viewHost = SurfaceControlViewHost(windowContext, display, token)
             viewHost.setView(container, surfaceSize.width, surfaceSize.height)
@@ -157,10 +157,7 @@ internal class SurfaceControlOverlayBackend(
         }
     }
 
-    private fun frameLayoutParamsFor(
-        placement: OverlayPlacement,
-        metrics: OverlayDisplayMetrics
-    ): FrameLayout.LayoutParams {
+    private fun frameLayoutParamsFor(placement: OverlayPlacement): FrameLayout.LayoutParams {
         return when (placement) {
             is OverlayPlacement.Bounds -> FrameLayout.LayoutParams(
                 placement.width,

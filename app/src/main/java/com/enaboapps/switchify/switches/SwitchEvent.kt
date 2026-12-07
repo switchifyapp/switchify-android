@@ -51,10 +51,6 @@ data class SwitchEvent(
     fun normalized(): SwitchEvent =
         copy(pressAction = pressAction.normalized(), holdActions = holdActions.map { it.normalized() })
 
-    fun containsAction(actionId: Int): Boolean {
-        return pressAction.id == actionId || holdActions.any { it.id == actionId }
-    }
-
     /**
      * Fills in fields that Gson leaves null when they are missing from older JSON
      * (for example switch files written before hold_actions or type existed).

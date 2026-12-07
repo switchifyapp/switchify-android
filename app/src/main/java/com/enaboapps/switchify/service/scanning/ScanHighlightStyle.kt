@@ -51,10 +51,6 @@ class ScanHighlightStyle(context: Context) {
         preferenceManager.getStringValue(PreferenceManager.PREFERENCE_KEY_SCAN_HIGHLIGHT_LEGACY_TYPE, BORDER.id) == FILL.id
     } else isFill()
 
-    fun isBorder(): Boolean {
-        return getType() == BORDER
-    }
-
     fun isFill(): Boolean {
         return getType() == FILL
     }

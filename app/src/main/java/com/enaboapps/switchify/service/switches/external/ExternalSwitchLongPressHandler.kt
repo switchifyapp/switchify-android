@@ -57,11 +57,7 @@ object ExternalSwitchLongPressHandler {
         }
     }
 
-    fun startOneShotHold(
-        context: Context,
-        delayMillis: Long,
-        onHold: () -> Unit
-    ) {
+    fun startOneShotHold(delayMillis: Long, onHold: () -> Unit) {
         cancel()
         longPressJob = CoroutineScope(Dispatchers.Main).launch {
             delay(delayMillis)

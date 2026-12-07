@@ -156,11 +156,6 @@ class PcConnectionManager(
 
     suspend fun connectPreferred() = operate { connectPreferredNow() }
 
-    suspend fun cancelPreferredConnection() = operate {
-        if (preferredConnect == null || _state.value is PcConnectionState.Connected) return@operate
-        disconnectNow(false)
-    }
-
     suspend fun unpair(desktopId: String): Boolean = operate {
         if (_state.value.activeDesktop?.desktopId == desktopId) disconnectNow(true)
         try {

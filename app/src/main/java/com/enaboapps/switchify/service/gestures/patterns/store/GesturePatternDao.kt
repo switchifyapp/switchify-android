@@ -14,10 +14,6 @@ interface GesturePatternDao {
     @Query("SELECT * FROM gesture_patterns ORDER BY `order` ASC")
     fun getAllPatterns(): Flow<List<GesturePatternWithGestures>>
 
-    @Transaction
-    @Query("SELECT * FROM gesture_patterns WHERE id = :id")
-    suspend fun getPatternById(id: String): GesturePatternWithGestures?
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPattern(pattern: GesturePatternEntity)
 

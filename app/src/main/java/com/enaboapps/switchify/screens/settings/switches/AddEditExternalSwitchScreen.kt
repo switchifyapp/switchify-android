@@ -382,7 +382,6 @@ fun SwitchActionSection(
     val allowLongPress = viewModel.allowLongPress.observeAsState()
     val pressAction = viewModel.pressAction.observeAsState()
     val longPressActions = viewModel.longPressActions.observeAsState()
-    val refreshingLongPressActions = viewModel.refreshingLongPressActions.observeAsState()
     val context = LocalContext.current
 
     SwitchActionField(
@@ -398,7 +397,7 @@ fun SwitchActionSection(
 
     Spacer(modifier = Modifier.height(16.dp))
 
-    if (allowLongPress.value == true && refreshingLongPressActions.value != true) {
+    if (allowLongPress.value == true) {
         val actions = longPressActions.value ?: emptyList()
         val actionCount = actions.size
 

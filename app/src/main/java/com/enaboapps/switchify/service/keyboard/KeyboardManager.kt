@@ -343,13 +343,6 @@ object KeyboardManager : CycleBreakListener {
     }
 
     /**
-     * Get current keyboard state for debugging.
-     */
-    fun getState(): String {
-        return "KeyboardManager(visible=$isKeyboardVisible, escaped=$isEscapedFromKeyboard)"
-    }
-
-    /**
      * Handles cycle break events from scanners.
      *
      * This implementation of CycleBreakListener allows KeyboardManager to respond

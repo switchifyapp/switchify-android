@@ -56,7 +56,7 @@ class GestureRepeatManagerTest {
 
     @Test
     fun turningRepeatOnDoesNotEnableGestureLock() {
-        repeatManager.toggleAutoRepeatForTesting(syncGestureLock = true)
+        repeatManager.toggleAutoRepeat()
 
         assertTrue(repeatManager.isAutoRepeatEnabled())
         assertFalse(lockManager.isLocked())
@@ -79,7 +79,7 @@ class GestureRepeatManagerTest {
         assertTrue(repeatManager.isRepeating())
         messages.clear()
 
-        repeatManager.toggleAutoRepeatForTesting(syncGestureLock = true)
+        repeatManager.toggleAutoRepeat()
 
         assertFalse(repeatManager.isAutoRepeatEnabled())
         assertFalse(repeatManager.isRepeating())
@@ -197,7 +197,7 @@ class GestureRepeatManagerTest {
     fun turningRepeatOnBlockedWhenRearmEnabled() {
         lockManager.setAutoReenableEnabledForTesting(true)
 
-        repeatManager.toggleAutoRepeatForTesting(syncGestureLock = false)
+        repeatManager.toggleAutoRepeat()
 
         assertFalse(repeatManager.isAutoRepeatEnabled())
         assertTrue(lockManager.isAutoReenableEnabled())
@@ -209,7 +209,7 @@ class GestureRepeatManagerTest {
         lockManager.toggleGestureLock()
         messages.clear()
 
-        repeatManager.toggleAutoRepeatForTesting(syncGestureLock = false)
+        repeatManager.toggleAutoRepeat()
 
         assertFalse(repeatManager.isAutoRepeatEnabled())
         assertTrue(lockManager.isLocked())
@@ -221,7 +221,7 @@ class GestureRepeatManagerTest {
         assertTrue(autoScrollManager.startAutoScroll(scrollGesture()))
         messages.clear()
 
-        repeatManager.toggleAutoRepeatForTesting(syncGestureLock = false)
+        repeatManager.toggleAutoRepeat()
 
         assertFalse(repeatManager.isAutoRepeatEnabled())
         assertTrue(autoScrollManager.isAutoScrolling())
@@ -283,7 +283,7 @@ class GestureRepeatManagerTest {
         performGestureForRepeat()
         messages.clear()
 
-        repeatManager.toggleAutoRepeatForTesting(syncGestureLock = true)
+        repeatManager.toggleAutoRepeat()
 
         assertFalse(repeatManager.isAutoRepeatEnabled())
         assertFalse(repeatManager.isRepeating())
@@ -297,7 +297,7 @@ class GestureRepeatManagerTest {
         repeatManager.setAutoRepeatEnabledForTesting(true)
         performGestureForRepeat()
 
-        repeatManager.toggleAutoRepeatForTesting(syncGestureLock = true)
+        repeatManager.toggleAutoRepeat()
 
         assertFalse(repeatManager.isRepeatSessionActive())
         assertFalse(repeatManager.isAutoRepeatEnabled())

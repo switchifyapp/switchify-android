@@ -96,25 +96,20 @@ class FingerPlacementAlgorithm {
      * @param targetPoint The primary target point for the gesture
      * @param userFingerMode User's finger mode preference (1, 2)
      * @param screenBounds Current screen bounds for boundary calculations
-     * @param gestureContext Additional context information (future extension)
      * @return FingerPlacement result with finger positions and metadata
      */
     fun calculateFingerPlacement(
         gestureType: GestureType,
         targetPoint: PointF,
         userFingerMode: FingerMode,
-        screenBounds: Rect,
-        gestureContext: GestureContext? = null
+        screenBounds: Rect
     ): FingerPlacement {
         val startTime = System.currentTimeMillis()
 
         try {
-            // Debug logging (replace with proper logging in production)
-            // println("Calculating placement: mode=$userFingerMode, type=$gestureType, point=(${targetPoint.x.toInt()}, ${targetPoint.y.toInt()})")
-
             // Step 1: Determine optimal finger count based on user preference and context
             val optimalFingerCount = determineOptimalFingerCount(
-                gestureType, userFingerMode, targetPoint, screenBounds
+                userFingerMode, targetPoint, screenBounds
             )
 
             // Step 2: Calculate available screen space around target
@@ -153,16 +148,10 @@ class FingerPlacementAlgorithm {
                 )
             }
 
-            // Debug logging (replace with proper logging in production)
-            // println("Placement calculated in ${calculationTime}ms: ${updatedPlacement.getDescription()}")
-
             return updatedPlacement
 
         } catch (e: Exception) {
             val calculationTime = System.currentTimeMillis() - startTime
-            // Error logging (replace with proper logging in production)
-            // println("Error calculating finger placement: ${e.message}")
-
             // Fallback to single finger placement on error
             return createFallbackPlacement(
                 targetPoint, userFingerMode, gestureType, screenBounds, calculationTime, e
@@ -175,7 +164,6 @@ class FingerPlacementAlgorithm {
      * around the target.
      */
     private fun determineOptimalFingerCount(
-        gestureType: GestureType,
         userMode: FingerMode,
         targetPoint: PointF,
         screenBounds: Rect
@@ -263,7 +251,7 @@ class FingerPlacementAlgorithm {
         availableSpace: Int,
         screenBounds: Rect
     ): TwoFingerPlacement {
-        val strategy = determineTwoFingerStrategy(targetPoint, availableSpace, screenBounds)
+        val strategy = determineTwoFingerStrategy(targetPoint, screenBounds)
         val spacing = calculateOptimalSpacing(availableSpace, strategy)
         val (primaryPoint, secondaryPoint) = calculateEquallyOffsetFingerPositions(
             targetPoint, spacing, strategy, screenBounds
@@ -315,7 +303,7 @@ class FingerPlacementAlgorithm {
             else -> PlacementPattern.LINEAR
         }
         val fingerPoints = generateMultiFingerPositions(
-            targetPoint, fingerCount, pattern, availableSpace, screenBounds, gestureType
+            targetPoint, fingerCount, screenBounds, gestureType
         )
 
         val metadata = PlacementMetadata(
@@ -339,7 +327,6 @@ class FingerPlacementAlgorithm {
      */
     private fun determineTwoFingerStrategy(
         targetPoint: PointF,
-        availableSpace: Int,
         screenBounds: Rect
     ): TwoFingerStrategy {
         val leftSpace = targetPoint.x - screenBounds.left
@@ -489,8 +476,6 @@ class FingerPlacementAlgorithm {
     private fun generateMultiFingerPositions(
         centerPoint: PointF,
         fingerCount: Int,
-        pattern: PlacementPattern,
-        availableSpace: Int,
         screenBounds: Rect,
         gestureType: GestureType
     ): List<PointF> {
@@ -535,9 +520,9 @@ class FingerPlacementAlgorithm {
 
         // Apply natural hand curvature - slight arc
         val curvature = HAND_CURVATURE_FACTOR * spacingMultiplier
-        val indexCurved = applyHandCurvature(indexFinger, centerPoint, -1f, curvature)
-        val middleCurved = applyHandCurvature(middleFinger, centerPoint, 0f, curvature)
-        val ringCurved = applyHandCurvature(ringFinger, centerPoint, 1f, curvature)
+        val indexCurved = applyHandCurvature(indexFinger, -1f, curvature)
+        val middleCurved = applyHandCurvature(middleFinger, 0f, curvature)
+        val ringCurved = applyHandCurvature(ringFinger, 1f, curvature)
 
         positions.add(clampToScreenBounds(indexCurved, screenBounds))
         positions.add(clampToScreenBounds(middleCurved, screenBounds))
@@ -588,10 +573,10 @@ class FingerPlacementAlgorithm {
 
         // Apply natural hand curvature
         val curvature = HAND_CURVATURE_FACTOR * spacingMultiplier
-        val indexCurved = applyHandCurvature(indexFinger, centerPoint, -1.5f, curvature)
-        val middleCurved = applyHandCurvature(middleFinger, centerPoint, -0.5f, curvature)
-        val ringCurved = applyHandCurvature(ringFinger, centerPoint, 0.5f, curvature)
-        val pinkyCurved = applyHandCurvature(pinkyFinger, centerPoint, 1.5f, curvature)
+        val indexCurved = applyHandCurvature(indexFinger, -1.5f, curvature)
+        val middleCurved = applyHandCurvature(middleFinger, -0.5f, curvature)
+        val ringCurved = applyHandCurvature(ringFinger, 0.5f, curvature)
+        val pinkyCurved = applyHandCurvature(pinkyFinger, 1.5f, curvature)
 
         positions.add(clampToScreenBounds(indexCurved, screenBounds))
         positions.add(clampToScreenBounds(middleCurved, screenBounds))
@@ -646,10 +631,10 @@ class FingerPlacementAlgorithm {
 
         // Apply natural hand curvature to four fingers (thumb stays natural)
         val curvature = HAND_CURVATURE_FACTOR * spacingMultiplier
-        val indexCurved = applyHandCurvature(indexFinger, centerPoint, -1.0f, curvature)
-        val middleCurved = applyHandCurvature(middleFinger, centerPoint, 0f, curvature)
-        val ringCurved = applyHandCurvature(ringFinger, centerPoint, 1.0f, curvature)
-        val pinkyCurved = applyHandCurvature(pinkyFinger, centerPoint, 2.0f, curvature)
+        val indexCurved = applyHandCurvature(indexFinger, -1.0f, curvature)
+        val middleCurved = applyHandCurvature(middleFinger, 0f, curvature)
+        val ringCurved = applyHandCurvature(ringFinger, 1.0f, curvature)
+        val pinkyCurved = applyHandCurvature(pinkyFinger, 2.0f, curvature)
 
         // Add fingers in natural order: thumb, index, middle, ring, pinky
         positions.add(clampToScreenBounds(thumbFinger, screenBounds)) // Thumb stays uncurved
@@ -734,7 +719,6 @@ class FingerPlacementAlgorithm {
      */
     private fun applyHandCurvature(
         fingerPoint: PointF,
-        centerPoint: PointF,
         position: Float, // -1 (left) to 1 (right)
         curvatureStrength: Float
     ): PointF {
@@ -782,21 +766,6 @@ class FingerPlacementAlgorithm {
 
     // Utility methods for gesture type classification
 
-    private fun getGestureTypeFingerPreference(gestureType: GestureType): Int {
-        return when (gestureType) {
-            GestureType.TAP, GestureType.DOUBLE_TAP -> 1  // Precision gestures prefer 1 finger
-            GestureType.TAP_AND_HOLD_0_5S,
-            GestureType.TAP_AND_HOLD_1S,
-            GestureType.TAP_AND_HOLD_2S,
-            GestureType.TAP_AND_HOLD_3S,
-            GestureType.TAP_AND_HOLD_5S,
-            GestureType.TAP_AND_HOLD_10S -> 2              // Hold gestures benefit from stability
-            GestureType.DRAG -> 2  // Drag gestures benefit from stability
-            GestureType.HOLD_AND_DRAG -> 1
-            else -> 1  // Default to single finger
-        }
-    }
-
     private fun isPrecisionGesture(gestureType: GestureType): Boolean {
         return when (gestureType) {
             GestureType.TAP, GestureType.DOUBLE_TAP -> true
@@ -826,14 +795,3 @@ class FingerPlacementAlgorithm {
                 point.y >= screenBounds.bottom - SAFE_MARGIN
     }
 }
-
-/**
- * Context information for gesture placement calculations (future extension).
- * Provides additional context that may influence finger placement decisions.
- */
-data class GestureContext(
-    val appContext: String? = null,
-    val uiElementType: String? = null,
-    val userPerformanceHistory: Map<String, Any>? = null,
-    val environmentalFactors: Map<String, Any>? = null
-)

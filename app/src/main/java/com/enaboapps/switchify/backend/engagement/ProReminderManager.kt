@@ -129,24 +129,4 @@ class ProReminderManager(context: Context) {
             days
         )
     }
-
-    /**
-     * Gets the number of distinct usage days.
-     */
-    fun getUsageDays(): Int {
-        return preferenceManager.getIntegerValue(
-            PreferenceManager.PREFERENCE_KEY_PRO_REMINDER_USAGE_DAYS,
-            0
-        )
-    }
-
-    /**
-     * Gets the number of times the reminder has been dismissed.
-     */
-    fun getDismissCount(): Int {
-        return preferenceManager.getIntegerValue(
-            PreferenceManager.PREFERENCE_KEY_PRO_REMINDER_DISMISS_COUNT,
-            0
-        )
-    }
 }

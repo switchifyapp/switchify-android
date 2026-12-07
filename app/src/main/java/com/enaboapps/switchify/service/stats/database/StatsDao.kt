@@ -13,9 +13,6 @@ interface StatsDao {
     // ==================== Event Write Operations ====================
 
     @Insert
-    suspend fun insertEvent(event: StatsEntity)
-
-    @Insert
     suspend fun insertEvents(events: List<StatsEntity>)
 
     // ==================== Event Query Operations ====================

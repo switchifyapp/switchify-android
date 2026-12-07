@@ -109,16 +109,6 @@ class MenuCustomizationScreenModel(
     }
 
     /**
-     * Check whether a menu item identified by `itemId` is visible.
-     *
-     * @param itemId The identifier of the menu item.
-     * @return `true` if the item is visible, `false` otherwise.
-     */
-    fun isItemVisible(itemId: String): Boolean {
-        return _visibilityMap.value[itemId] ?: true
-    }
-
-    /**
      * Toggles the visibility state for the menu item identified by itemId and saves immediately.
      *
      * @param itemId The identifier of the menu item whose visibility will be toggled.

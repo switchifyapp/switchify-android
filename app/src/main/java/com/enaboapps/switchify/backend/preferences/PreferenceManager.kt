@@ -205,13 +205,6 @@ class PreferenceManager(context: Context) {
         syncQueue.queueChange(key, value)
     }
 
-    fun setFloatValue(key: String, value: Float) {
-        sharedPreferences.edit {
-            putFloat(key, value)
-        }
-        syncQueue.queueChange(key, value)
-    }
-
     fun setBooleanValue(key: String, value: Boolean) {
         sharedPreferences.edit {
             putBoolean(key, value)
@@ -231,14 +224,6 @@ class PreferenceManager(context: Context) {
             putString(key, value)
         }
         syncQueue.queueChange(key, value)
-    }
-
-    fun getFloatValue(key: String, defaultValue: Float = 0f): Float {
-        return try {
-            sharedPreferences.getFloat(key, defaultValue)
-        } catch (e: ClassCastException) {
-            defaultValue
-        }
     }
 
     fun getBooleanValue(key: String, defaultValue: Boolean = false): Boolean {

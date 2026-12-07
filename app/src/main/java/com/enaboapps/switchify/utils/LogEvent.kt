@@ -106,7 +106,6 @@ sealed class LogEvent(
 
     object SwitchStoreReadFailed : LogEvent("switch_store_read_failed", level = LogLevel.ERROR, dataset = LogDataset.INPUT, tags = listOf("switches", "storage"))
     object SwitchStoreWriteFailed : LogEvent("switch_store_write_failed", level = LogLevel.ERROR, dataset = LogDataset.INPUT, tags = listOf("switches", "storage"))
-    object SwitchConflictDetected : LogEvent("switch_conflict_detected", level = LogLevel.WARN, dataset = LogDataset.INPUT, tags = listOf("switches", "conflict"))
     object SwitchSaveFailed : LogEvent("switch_save_failed", level = LogLevel.ERROR, dataset = LogDataset.INPUT, tags = listOf("switches", "failure"))
 
     object NodeTreeProcessingTimeout : LogEvent("node_tree_processing_timeout", level = LogLevel.WARN, dataset = LogDataset.SERVICE, tags = listOf("nodes", "performance"))

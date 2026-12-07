@@ -266,21 +266,6 @@ class GestureDispatcher(
     }
 
     /**
-     * Convenience method for dispatching simple gestures with automatic result handling.
-     *
-     * @param gestureDescription The gesture description to dispatch
-     * @param gestureType The type of gesture being dispatched
-     * @param gestureData Optional gesture data for pattern recording and gesture lock
-     */
-    fun dispatchSimple(
-        gestureDescription: GestureDescription,
-        gestureType: GestureType,
-        gestureData: GestureData? = null
-    ) {
-        dispatch(gestureDescription, gestureType, gestureData)
-    }
-
-    /**
      * Dispatches a gesture with custom completion and cancellation actions.
      *
      * @param gestureDescription The gesture description to dispatch
@@ -421,19 +406,6 @@ class GestureDispatcher(
             }
         } catch (error: Throwable) {
             terminal.error(error)
-        }
-    }
-
-    /**
-     * Checks if the accessibility service is available for gesture dispatch.
-     *
-     * @return True if service is available, false otherwise
-     */
-    fun isServiceAvailable(): Boolean {
-        return try {
-            accessibilityService.serviceInfo != null
-        } catch (e: Exception) {
-            false
         }
     }
 }

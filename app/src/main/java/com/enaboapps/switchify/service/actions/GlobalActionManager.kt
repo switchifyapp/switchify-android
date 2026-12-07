@@ -120,14 +120,6 @@ object GlobalActionManager {
         performGlobalAction(AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT)
 
     /**
-     * Split the screen.
-     *
-     * @return true if successful, false otherwise
-     */
-    fun splitScreen(): Boolean =
-        performGlobalAction(AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN)
-
-    /**
      * Clear the accessibility service reference when the service is destroyed.
      */
     fun cleanup() {

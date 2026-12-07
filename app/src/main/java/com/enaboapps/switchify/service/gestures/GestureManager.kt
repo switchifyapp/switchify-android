@@ -525,22 +525,4 @@ class GestureManager private constructor() {
             }
         } ?: Log.e("GestureManager", "Cannot set finger mode: PreferenceManager is null")
     }
-
-    /**
-     * Gets the current finger mode setting.
-     *
-     * @return Current finger mode preference
-     */
-    fun getFingerMode(): FingerMode {
-        return getCurrentFingerMode()
-    }
-
-    /**
-     * Gets available finger modes for UI selection.
-     *
-     * @return List of all available finger modes
-     */
-    fun getAvailableFingerModes(): List<FingerMode> {
-        return FingerModePreferences.getAllModes()
-    }
 }

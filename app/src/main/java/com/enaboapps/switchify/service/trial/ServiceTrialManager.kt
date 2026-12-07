@@ -60,16 +60,6 @@ class ServiceTrialManager(
     }
 
     /**
-     * Sets whether trials are disabled for debugging
-     */
-    fun setTrialDisabled(disabled: Boolean) {
-        preferenceManager.setBooleanValue(
-            PreferenceManager.PREFERENCE_KEY_DEBUG_TRIAL_DISABLED,
-            disabled
-        )
-    }
-
-    /**
      * Starts the trial period for this service session.
      * Only applies to non-pro users. Pro users have unlimited access.
      * New trials are prevented when the device is locked for security, but existing trials continue.

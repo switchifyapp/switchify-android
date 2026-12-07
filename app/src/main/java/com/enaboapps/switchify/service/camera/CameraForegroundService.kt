@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
-import android.graphics.Bitmap
 import android.hardware.camera2.CameraManager
 import android.os.Binder
 import android.os.IBinder
@@ -93,8 +92,6 @@ class CameraForegroundService : Service(), CameraLifecycle {
     private val resultDispatcher = Dispatchers.Default.limitedParallelism(1)
 
     // Callbacks
-    private var frameProcessingCallback: ((Bitmap) -> Unit)? = null
-    private var gestureDetectedCallback: ((String) -> Unit)? = null
     private var faceResultCallback: ((FaceProcessingService.FaceDetectionResult?) -> Unit)? = null
 
     // Backpressure monitoring
@@ -382,20 +379,6 @@ class CameraForegroundService : Service(), CameraLifecycle {
         } catch (e: Exception) {
             Log.e(TAG, "Error stopping camera", e)
         }
-    }
-
-    /**
-     * Set callback for processed frame bitmaps
-     */
-    fun setFrameProcessingCallback(callback: (Bitmap) -> Unit) {
-        frameProcessingCallback = callback
-    }
-
-    /**
-     * Set callback for detected gestures
-     */
-    fun setGestureDetectedCallback(callback: (String) -> Unit) {
-        gestureDetectedCallback = callback
     }
 
     /**
@@ -834,8 +817,6 @@ class CameraForegroundService : Service(), CameraLifecycle {
             faceProcessingService = null
             yuvToRgbConverter = null
             currentLifecycleOwner = null
-            frameProcessingCallback = null
-            gestureDetectedCallback = null
             faceResultCallback = null
             retryJob?.cancel()
             watchdogJob?.cancel()

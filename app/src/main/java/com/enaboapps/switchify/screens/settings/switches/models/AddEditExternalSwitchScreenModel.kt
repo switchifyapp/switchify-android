@@ -1,8 +1,6 @@
 package com.enaboapps.switchify.screens.settings.switches.models
 
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +46,6 @@ class AddEditExternalSwitchScreenModel : ViewModel() {
     val isValid = MutableLiveData(false)
     val hasUnsavedChanges = MutableLiveData(false)
     val allowLongPress = MutableLiveData(true)
-    val refreshingLongPressActions = MutableLiveData(false)
 
     // Actions for press and long press
     val pressAction = MutableLiveData<SwitchAction>().apply {
@@ -148,52 +145,6 @@ class AddEditExternalSwitchScreenModel : ViewModel() {
         shouldSave.value = true
         switchCaptured.value = true
 
-    }
-
-    fun addLongPressAction(action: SwitchAction) {
-        val currentActions = longPressActions.value?.toMutableList() ?: mutableListOf()
-        currentActions.add(action)
-        longPressActions.value = currentActions
-        hasUnsavedChanges.value = true
-        validateIfInitialized()
-    }
-
-    fun removeLongPressAction(index: Int) {
-        val currentActions = longPressActions.value?.toMutableList() ?: mutableListOf()
-        currentActions.removeAt(index)
-        longPressActions.value = currentActions
-        hasUnsavedChanges.value = true
-        validateIfInitialized()
-        refreshLongPressActions()
-    }
-
-    fun moveLongPressAction(fromIndex: Int, toIndex: Int) {
-        val currentActions = longPressActions.value?.toMutableList() ?: return
-        if (fromIndex in currentActions.indices && toIndex in currentActions.indices) {
-            val action = currentActions.removeAt(fromIndex)
-            currentActions.add(toIndex, action)
-            longPressActions.value = currentActions
-            hasUnsavedChanges.value = true
-            validateIfInitialized()
-        }
-    }
-
-    fun refreshLongPressActions() {
-        refreshingLongPressActions.value = true
-        Handler(Looper.getMainLooper()).postDelayed({
-            refreshingLongPressActions.value = false
-        }, 300)
-    }
-
-    fun updateLongPressAction(oldAction: SwitchAction, newAction: SwitchAction) {
-        val currentActions = longPressActions.value?.toMutableList() ?: mutableListOf()
-        val index = currentActions.indexOf(oldAction)
-        if (index != -1) {
-            currentActions[index] = newAction
-            longPressActions.value = currentActions
-            hasUnsavedChanges.value = true
-        }
-        validateIfInitialized()
     }
 
     fun setPressAction(action: SwitchAction, context: Context) {

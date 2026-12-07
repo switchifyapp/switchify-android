@@ -258,18 +258,5 @@ enum class FingerMode(val fingerCount: Int) {
             val supportedCount = count.coerceIn(ONE.fingerCount, FIVE.fingerCount)
             return entries.first { it.fingerCount == supportedCount }
         }
-
-        /**
-         * Returns all available finger modes for UI selection.
-         *
-         * All modes use natural finger placement algorithms with:
-         * - Biomechanically accurate spacing based on hand anatomy
-         * - Natural hand curvature simulation
-         * - Dynamic scaling for different screen sizes
-         * - Multi-touch app compatibility
-         *
-         * @return Complete list of all finger modes (ONE through FIVE)
-         */
-        fun getAllModes(): List<FingerMode> = values().toList()
     }
 }

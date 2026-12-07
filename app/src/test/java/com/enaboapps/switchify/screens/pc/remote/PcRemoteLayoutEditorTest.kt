@@ -2,14 +2,8 @@ package com.enaboapps.switchify.screens.pc.remote
 
 import com.enaboapps.switchify.pc.connection.PcConnectionState
 import com.enaboapps.switchify.pc.connection.PcProfileStatus
-import com.enaboapps.switchify.pc.connection.PcSendOutcome
-import com.enaboapps.switchify.pc.protocol.PcCommand
 import com.enaboapps.switchify.pc.protocol.PcPlatform
-import com.enaboapps.switchify.pc.protocol.PcResponseMode
-import com.enaboapps.switchify.pc.remote.FakeRemoteSender
-import com.enaboapps.switchify.pc.remote.FakeSwitchStop
 import com.enaboapps.switchify.pc.remote.InMemoryPcRemotePreferences
-import com.enaboapps.switchify.pc.remote.PcRemoteConnection
 import com.enaboapps.switchify.pc.remote.actions.PcActionContext
 import com.enaboapps.switchify.pc.remote.actions.PcActionRuntime
 import com.enaboapps.switchify.pc.remote.actions.PcResolvedAction
@@ -22,47 +16,17 @@ import com.enaboapps.switchify.pc.remote.layouts.PcLayoutStore
 import com.enaboapps.switchify.pc.remote.layouts.PcLayoutSurface
 import com.enaboapps.switchify.pc.remote.layouts.PcSurfaceLayouts
 import com.enaboapps.switchify.pc.remote.remoteProfile
-import com.enaboapps.switchify.pc.storage.PcSavedPc
 import com.enaboapps.switchify.pc.transport.PcDiscoveredDesktop
-import com.enaboapps.switchify.pc.transport.PcUnsubscribe
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-
-private class LayoutTestConnection : PcRemoteConnection {
-    val sender = FakeRemoteSender()
-
-    override val state = MutableStateFlow<PcConnectionState>(PcConnectionState.Idle(emptyList()))
-
-    override suspend fun send(command: PcCommand, responseMode: PcResponseMode) =
-        sender.send(command, responseMode) == PcSendOutcome.Accepted
-
-    override suspend fun sendWithOutcome(command: PcCommand, responseMode: PcResponseMode) = sender.send(command, responseMode)
-
-    override fun registerCleanup(cleanup: suspend () -> Unit): PcUnsubscribe = PcUnsubscribe { }
-
-    override suspend fun connectPreferred() = Unit
-
-    override suspend fun listSaved(): List<PcSavedPc> = emptyList()
-
-    override suspend fun switchSaved(pc: PcSavedPc) = Unit
-}
 
 private class FlakyLayoutStore(private val delegate: InMemoryPcLayoutStore = InMemoryPcLayoutStore()) : PcLayoutStore {
     var failures = 0
@@ -79,26 +43,12 @@ private class FlakyLayoutStore(private val delegate: InMemoryPcLayoutStore = InM
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PcRemoteLayoutEditorTest {
-    private val office = PcDiscoveredDesktop("desktop-1", "Office", PcPlatform.Windows, null, "ble-1", -40)
     private val home = PcDiscoveredDesktop("desktop-2", "Home", PcPlatform.Windows, null, "ble-2", -40)
     private val preferences = InMemoryPcRemotePreferences()
     private val store = FlakyLayoutStore()
 
-    private fun layoutTest(block: suspend TestScope.(LayoutTestConnection, PcRemoteViewModel) -> Unit) = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        Dispatchers.setMain(dispatcher)
-        val sessionScope = CoroutineScope(SupervisorJob() + dispatcher)
-        val connection = LayoutTestConnection()
-        val viewModel = PcRemoteViewModel(connection, preferences, store, FakeSwitchStop(), sessionScope)
-        try {
-            connection.state.value = PcConnectionState.Connected(office, remoteProfile(), PcProfileStatus.Ready)
-            advanceUntilIdle()
-            block(connection, viewModel)
-        } finally {
-            sessionScope.cancel()
-            Dispatchers.resetMain()
-        }
-    }
+    private fun layoutTest(block: suspend TestScope.(FakeRemoteConnection, PcRemoteViewModel) -> Unit) =
+        remoteViewModelTest(preferences, store) { connection, viewModel, _ -> block(connection, viewModel) }
 
     private fun controls(viewModel: PcRemoteViewModel): List<PcResolvedAction> = PcActionRuntime.resolve(
         PcActionContext(PcLayoutSurface.Mouse, viewModel.holder.value!!.session, PcPlatform.Windows, preferences)
@@ -139,7 +89,7 @@ class PcRemoteLayoutEditorTest {
         connection.state.value = PcConnectionState.Idle(emptyList())
         advanceUntilIdle()
         assertEquals(draft, viewModel.layoutEditor.value!!.state.draft)
-        connection.state.value = PcConnectionState.Connected(office, remoteProfile(), PcProfileStatus.Ready)
+        connection.state.value = PcConnectionState.Connected(officeDesktop, remoteProfile(), PcProfileStatus.Ready)
         advanceUntilIdle()
         assertEquals(draft, viewModel.layoutEditor.value!!.state.draft)
         assertTrue(viewModel.editingLayout.value)

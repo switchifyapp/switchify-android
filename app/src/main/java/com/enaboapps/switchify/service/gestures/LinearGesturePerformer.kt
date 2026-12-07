@@ -581,13 +581,6 @@ class LinearGesturePerformer(
     fun isPerformingGesture(): Boolean = GestureStateManager.isGestureInProgress()
 
     /**
-     * Cancels any ongoing gestures and resets the gesture state.
-     */
-    fun cancelOngoingGestures() {
-        cancelGesture()
-    }
-
-    /**
      * Releases the gesture visuals when the service tears down.
      */
     fun release() {
