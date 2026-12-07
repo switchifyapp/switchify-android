@@ -50,8 +50,7 @@ internal object NumberedTouchPointView {
                 shadowPaint
             )
             canvas.drawCircle(cx, cy, radius - tokens.shadowOffset, fillPaint)
-            val metrics = labelPaint.fontMetrics
-            canvas.drawText(number.toString(), cx, cy - (metrics.ascent + metrics.descent) / 2f, labelPaint)
+            canvas.drawText(number.toString(), cx, labelPaint.centredTextBaseline(cy), labelPaint)
         }
     }
 }

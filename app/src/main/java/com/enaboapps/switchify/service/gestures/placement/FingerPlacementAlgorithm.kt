@@ -1,5 +1,6 @@
 package com.enaboapps.switchify.service.gestures.placement
 
+import android.content.Context
 import android.graphics.PointF
 import android.graphics.Rect
 import com.enaboapps.switchify.service.gestures.data.GestureType
@@ -76,6 +77,12 @@ class FingerPlacementAlgorithm {
         // Gesture-specific spacing multipliers
         private const val PINCH_GESTURE_SPREAD = 1.4f      // Wider spread for pinch gestures
         private const val SCROLL_GESTURE_COMPACT = 0.8f    // Closer spacing for scrolling
+
+        /** The screen area fingers are placed in. */
+        fun screenBounds(context: Context): Rect {
+            val displayMetrics = context.resources.displayMetrics
+            return Rect(0, 0, displayMetrics.widthPixels, displayMetrics.heightPixels)
+        }
     }
 
     /**
@@ -164,8 +171,8 @@ class FingerPlacementAlgorithm {
     }
 
     /**
-     * Determines the finger count based on user preference.
-     * Simplified to explicit user choice between 1 or 2 fingers.
+     * Uses the mode's finger count, dropping one finger at a time until the fingers fit
+     * around the target.
      */
     private fun determineOptimalFingerCount(
         gestureType: GestureType,
@@ -173,21 +180,9 @@ class FingerPlacementAlgorithm {
         targetPoint: PointF,
         screenBounds: Rect
     ): Int {
-        return when (userMode) {
-            FingerMode.ONE -> 1
-            FingerMode.TWO -> if (canFitMultipleFingers(targetPoint, screenBounds, 2)) 2 else 1
-            FingerMode.THREE -> if (canFitMultipleFingers(targetPoint, screenBounds, 3)) 3 else
-                if (canFitMultipleFingers(targetPoint, screenBounds, 2)) 2 else 1
-
-            FingerMode.FOUR -> if (canFitMultipleFingers(targetPoint, screenBounds, 4)) 4 else
-                if (canFitMultipleFingers(targetPoint, screenBounds, 3)) 3 else
-                    if (canFitMultipleFingers(targetPoint, screenBounds, 2)) 2 else 1
-
-            FingerMode.FIVE -> if (canFitMultipleFingers(targetPoint, screenBounds, 5)) 5 else
-                if (canFitMultipleFingers(targetPoint, screenBounds, 4)) 4 else
-                    if (canFitMultipleFingers(targetPoint, screenBounds, 3)) 3 else
-                        if (canFitMultipleFingers(targetPoint, screenBounds, 2)) 2 else 1
-        }
+        return (userMode.fingerCount downTo 2).firstOrNull { fingerCount ->
+            canFitMultipleFingers(targetPoint, screenBounds, fingerCount)
+        } ?: 1
     }
 
     /**

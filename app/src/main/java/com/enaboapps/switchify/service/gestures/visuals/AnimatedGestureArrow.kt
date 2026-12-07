@@ -10,7 +10,6 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.View
-import android.view.animation.PathInterpolator
 import android.widget.RelativeLayout
 import com.enaboapps.switchify.service.utils.ScreenUtils
 import com.enaboapps.switchify.service.window.SwitchifyAccessibilityWindow
@@ -77,7 +76,7 @@ class AnimatedGestureArrow(
 
         val animation = ValueAnimator.ofFloat(0f, 1f).apply {
             this.duration = duration
-            interpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
+            interpolator = gestureVisualInterpolator()
             addUpdateListener { pathView.progress = it.animatedValue as Float }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationCancel(animation: Animator) {

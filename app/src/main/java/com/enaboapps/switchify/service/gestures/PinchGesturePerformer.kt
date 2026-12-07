@@ -5,7 +5,6 @@ import android.annotation.SuppressLint
 import android.graphics.PointF
 import android.util.Log
 import com.enaboapps.switchify.service.core.SwitchifyAccessibilityService
-import com.enaboapps.switchify.service.gestures.data.GestureData
 import com.enaboapps.switchify.service.gestures.data.GestureType
 import com.enaboapps.switchify.service.gestures.execution.GestureDispatcher
 import com.enaboapps.switchify.service.gestures.execution.GesturePathBuilder
@@ -64,13 +63,10 @@ object PinchGesturePerformer {
         val geometry = PinchGestureGeometry.calculate(centerPoint.x, centerPoint.y, expands)
 
         // Show visual feedback
-        pinchVisual?.start(geometry, GestureData.PINCH_DURATION)
+        pinchVisual?.start(geometry, type.strokeDurationMs)
 
         // Create gesture description using unified path builder
-        val gestureDescription = GesturePathBuilder.createPinchPath(
-            geometry,
-            GestureData.PINCH_DURATION
-        )
+        val gestureDescription = GesturePathBuilder.createPinchPath(type, geometry)
 
         // Dispatch using unified dispatcher with custom result handling
         gestureDispatcher.dispatchWithActions(

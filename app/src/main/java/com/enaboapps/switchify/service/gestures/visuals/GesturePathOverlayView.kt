@@ -32,7 +32,7 @@ internal class GesturePathOverlayView(
         strokeCap = Paint.Cap.ROUND
     }
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = withAlpha(tokens.primary, 64)
+        color = tokens.primaryWithAlpha(64)
         strokeWidth = tokens.pathStroke
         strokeCap = Paint.Cap.ROUND
     }
@@ -73,10 +73,13 @@ internal class GesturePathOverlayView(
         )
         canvas.drawCircle(currentX, currentY, radius, headPaint)
         if (fingerLabel != null) {
-            val metrics = detailPaint.fontMetrics
-            val baseline = currentY - (metrics.ascent + metrics.descent) / 2f
             detailPaint.style = Paint.Style.FILL
-            canvas.drawText(fingerLabel.toString(), currentX, baseline, detailPaint)
+            canvas.drawText(
+                fingerLabel.toString(),
+                currentX,
+                detailPaint.centredTextBaseline(currentY),
+                detailPaint
+            )
         } else {
             drawChevron(canvas, currentX, currentY, radius)
         }
@@ -103,9 +106,5 @@ internal class GesturePathOverlayView(
             y + sin(angle - wingAngle) * wingDistance,
             detailPaint
         )
-    }
-
-    private fun withAlpha(color: Int, alpha: Int): Int {
-        return (color and 0x00FFFFFF) or (alpha shl 24)
     }
 }

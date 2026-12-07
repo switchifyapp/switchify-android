@@ -4,7 +4,6 @@ import com.enaboapps.switchify.service.core.SwitchifyAccessibilityService
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.service.gestures.GestureManager
 import com.enaboapps.switchify.service.gestures.GesturePatternRecorder
-import com.enaboapps.switchify.service.gestures.data.GestureData
 import com.enaboapps.switchify.service.gestures.patterns.store.GesturePatternStore
 import com.enaboapps.switchify.service.gestures.data.GestureType
 import com.enaboapps.switchify.service.gestures.placement.FingerMode
@@ -54,37 +53,37 @@ class GestureMenuStructure(private val accessibilityService: SwitchifyAccessibil
         MenuItemRegistry.getDefinition(MenuId.TAP_AND_HOLD, "tap_and_hold_0_5s")?.let { def ->
             MenuItem(
                 definition = def,
-                action = { GestureManager.instance.performTapAndHold(duration = GestureData.TAP_AND_HOLD_0_5S_DURATION, gestureType = GestureType.TAP_AND_HOLD_0_5S) }
+                action = { GestureManager.instance.performTapAndHold(GestureType.TAP_AND_HOLD_0_5S) }
             )
         },
         MenuItemRegistry.getDefinition(MenuId.TAP_AND_HOLD, "tap_and_hold_1s")?.let { def ->
             MenuItem(
                 definition = def,
-                action = { GestureManager.instance.performTapAndHold(duration = GestureData.TAP_AND_HOLD_1S_DURATION, gestureType = GestureType.TAP_AND_HOLD_1S) }
+                action = { GestureManager.instance.performTapAndHold(GestureType.TAP_AND_HOLD_1S) }
             )
         },
         MenuItemRegistry.getDefinition(MenuId.TAP_AND_HOLD, "tap_and_hold_2s")?.let { def ->
             MenuItem(
                 definition = def,
-                action = { GestureManager.instance.performTapAndHold(duration = GestureData.TAP_AND_HOLD_2S_DURATION, gestureType = GestureType.TAP_AND_HOLD_2S) }
+                action = { GestureManager.instance.performTapAndHold(GestureType.TAP_AND_HOLD_2S) }
             )
         },
         MenuItemRegistry.getDefinition(MenuId.TAP_AND_HOLD, "tap_and_hold_3s")?.let { def ->
             MenuItem(
                 definition = def,
-                action = { GestureManager.instance.performTapAndHold(duration = GestureData.TAP_AND_HOLD_3S_DURATION, gestureType = GestureType.TAP_AND_HOLD_3S) }
+                action = { GestureManager.instance.performTapAndHold(GestureType.TAP_AND_HOLD_3S) }
             )
         },
         MenuItemRegistry.getDefinition(MenuId.TAP_AND_HOLD, "tap_and_hold_5s")?.let { def ->
             MenuItem(
                 definition = def,
-                action = { GestureManager.instance.performTapAndHold(duration = GestureData.TAP_AND_HOLD_5S_DURATION, gestureType = GestureType.TAP_AND_HOLD_5S) }
+                action = { GestureManager.instance.performTapAndHold(GestureType.TAP_AND_HOLD_5S) }
             )
         },
         MenuItemRegistry.getDefinition(MenuId.TAP_AND_HOLD, "tap_and_hold_10s")?.let { def ->
             MenuItem(
                 definition = def,
-                action = { GestureManager.instance.performTapAndHold(duration = GestureData.TAP_AND_HOLD_10S_DURATION, gestureType = GestureType.TAP_AND_HOLD_10S) }
+                action = { GestureManager.instance.performTapAndHold(GestureType.TAP_AND_HOLD_10S) }
             )
         }
     )

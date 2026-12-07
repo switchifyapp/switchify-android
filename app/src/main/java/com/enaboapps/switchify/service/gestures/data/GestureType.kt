@@ -1,5 +1,11 @@
 package com.enaboapps.switchify.service.gestures.data
 
+private const val TAP_PRESS_MS = 100L
+private const val SWIPE_STROKE_MS = 80L
+private const val SCROLL_STROKE_MS = 800L
+private const val DRAG_STROKE_MS = 1500L
+private const val PINCH_STROKE_MS = 500L
+
 /**
  * Comprehensive enumeration of all supported gesture types in the Switchify accessibility system.
  *
@@ -37,40 +43,47 @@ package com.enaboapps.switchify.service.gestures.data
  * - GesturePathBuilder uses these types for path creation strategy selection
  * - GestureStateManager tracks active gesture type for state coordination
  * - GestureDispatcher uses type for error reporting and event broadcasting
- * - GestureData uses type for duration and timing parameter selection
+ * - GestureType owns every gesture's stroke duration ([strokeDurationMs])
  * - Pattern recording systems use type for gesture classification and learning
+ *
+ * [strokeDurationMs] is the duration of each stroke dispatched for the gesture: each press
+ * of a tap or double tap, the whole of a hold, the movement of a swipe, scroll or pinch, and
+ * the drag that follows the hold of a hold-and-drag.
  */
-enum class GestureType {
-    // Point gestures - no movement, position-based
-    TAP,                // Single touch activation
-    DOUBLE_TAP,         // Double-tap for special actions
-    TAP_AND_HOLD_0_5S,  // 0.5 second hold
-    TAP_AND_HOLD_1S,    // 1 second hold
-    TAP_AND_HOLD_2S,    // 2 second hold
-    TAP_AND_HOLD_3S,    // 3 second hold
-    TAP_AND_HOLD_5S,    // 5 second hold
-    TAP_AND_HOLD_10S,   // 10 second hold
+enum class GestureType(val strokeDurationMs: Long) {
+    TAP(TAP_PRESS_MS),
+    DOUBLE_TAP(TAP_PRESS_MS),
+    TAP_AND_HOLD_0_5S(500L),
+    TAP_AND_HOLD_1S(1000L),
+    TAP_AND_HOLD_2S(2000L),
+    TAP_AND_HOLD_3S(3000L),
+    TAP_AND_HOLD_5S(5000L),
+    TAP_AND_HOLD_10S(10000L),
 
-    // Directional swipes - quick navigation movements
-    SWIPE_UP,           // Upward navigation gesture
-    SWIPE_DOWN,         // Downward navigation gesture  
-    SWIPE_LEFT,         // Left navigation gesture
-    SWIPE_RIGHT,        // Right navigation gesture
-    CUSTOM_SWIPE,       // User-defined swipe direction and distance
+    SWIPE_UP(SWIPE_STROKE_MS),
+    SWIPE_DOWN(SWIPE_STROKE_MS),
+    SWIPE_LEFT(SWIPE_STROKE_MS),
+    SWIPE_RIGHT(SWIPE_STROKE_MS),
+    CUSTOM_SWIPE(SWIPE_STROKE_MS),
 
-    // Interactive movement gestures
-    DRAG,               // Direct drag movement with immediate execution
-    HOLD_AND_DRAG,
+    DRAG(DRAG_STROKE_MS),
+    HOLD_AND_DRAG(DRAG_STROKE_MS),
 
-    // Content scrolling - optimized for content navigation
-    SCROLL_UP,          // Scroll content upward
-    SCROLL_DOWN,        // Scroll content downward
-    SCROLL_LEFT,        // Scroll content leftward
-    SCROLL_RIGHT,       // Scroll content rightward
+    SCROLL_UP(SCROLL_STROKE_MS),
+    SCROLL_DOWN(SCROLL_STROKE_MS),
+    SCROLL_LEFT(SCROLL_STROKE_MS),
+    SCROLL_RIGHT(SCROLL_STROKE_MS),
 
-    // Multi-touch gestures - complex gesture coordination
-    PINCH_IN,            // Pinch-to-zoom in
-    PINCH_OUT;           // Pinch-to-zoom out
+    PINCH_IN(PINCH_STROKE_MS),
+    PINCH_OUT(PINCH_STROKE_MS);
+
+    /** When each press starts, relative to the first. Only a double tap presses twice. */
+    val pressStartTimesMs: List<Long>
+        get() = if (this == DOUBLE_TAP) {
+            listOf(0L, strokeDurationMs + DOUBLE_TAP_INTERVAL_MS)
+        } else {
+            listOf(0L)
+        }
 
     /**
      * Checks if this gesture type is a scroll gesture.
@@ -88,6 +101,9 @@ enum class GestureType {
     }
 
     companion object {
+        /** Gap between the end of a double tap's first press and the start of its second. */
+        const val DOUBLE_TAP_INTERVAL_MS = 250L
+
         /** Returns the gesture type stored as [name], or null when this version does not know it. */
         fun fromName(name: String): GestureType? = entries.firstOrNull { it.name == name }
     }

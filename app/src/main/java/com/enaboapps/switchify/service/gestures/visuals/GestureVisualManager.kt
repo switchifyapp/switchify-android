@@ -13,7 +13,7 @@ import android.widget.RelativeLayout
 import androidx.core.content.ContextCompat
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.service.gestures.GestureStateManager
-import com.enaboapps.switchify.service.gestures.data.GestureData
+import com.enaboapps.switchify.service.gestures.data.GestureType
 import com.enaboapps.switchify.service.gestures.placement.FingerPlacement
 import com.enaboapps.switchify.service.gestures.placement.TwoFingerPlacement
 import com.enaboapps.switchify.service.window.SwitchifyAccessibilityWindow
@@ -165,17 +165,10 @@ class GestureVisualManager(
     }
 
     /**
-     * Shows two ripples staggered by [intervalMs] for a single-finger
+     * Shows two ripples staggered by the double-tap interval for a single-finger
      * double-tap. Each ripple is independent so cleanup cancels both.
-     *
-     * The actual gesture timing is still driven by the timing coordinator;
-     * this method just provides the visual feedback that mirrors it.
      */
-    fun showDoubleTapRipple(
-        x: Int,
-        y: Int,
-        intervalMs: Long = GestureData.DOUBLE_TAP_INTERVAL
-    ) {
+    fun showDoubleTapRipple(x: Int, y: Int) {
         showTapRipple(x, y)
 
         val context = contextRef.get() ?: return
@@ -186,7 +179,7 @@ class GestureVisualManager(
             secondRipple.show(x, y)
         }
         pendingDoubleTapRunnable = runnable
-        mainHandler.postDelayed(runnable, intervalMs)
+        mainHandler.postDelayed(runnable, GestureType.DOUBLE_TAP_INTERVAL_MS)
     }
 
     /**

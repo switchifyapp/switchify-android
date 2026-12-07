@@ -92,10 +92,14 @@ class GestureDetector(private val preferenceManager: PreferenceManager) {
         detectedGestures: MutableSet<String>,
         gestureConfidence: MutableMap<String, Float>
     ) {
-        val leftThreshold = getHeadTurnLeftThreshold()
-        val rightThreshold = getHeadTurnRightThreshold()
-        val upThreshold = getHeadTurnUpThreshold()
-        val downThreshold = getHeadTurnDownThreshold()
+        val leftThreshold =
+            headTurnThreshold(PreferenceManager.PREFERENCE_KEY_CAMERA_HEAD_TURN_LEFT_SENSITIVITY)
+        val rightThreshold =
+            headTurnThreshold(PreferenceManager.PREFERENCE_KEY_CAMERA_HEAD_TURN_RIGHT_SENSITIVITY)
+        val upThreshold =
+            headTurnThreshold(PreferenceManager.PREFERENCE_KEY_CAMERA_HEAD_TURN_UP_SENSITIVITY)
+        val downThreshold =
+            headTurnThreshold(PreferenceManager.PREFERENCE_KEY_CAMERA_HEAD_TURN_DOWN_SENSITIVITY)
 
         // Calculate confidence scores for each direction
         val leftTurnMagnitude = if (yaw < -leftThreshold) abs(yaw + leftThreshold) else 0f
@@ -138,47 +142,8 @@ class GestureDetector(private val preferenceManager: PreferenceManager) {
         return (value / (base + delta)).coerceIn(0f, 1f)
     }
 
-    private fun getHeadTurnLeftThreshold(): Float {
-        val sensitivity = preferenceManager.getIntegerValue(
-            PreferenceManager.PREFERENCE_KEY_CAMERA_HEAD_TURN_LEFT_SENSITIVITY, 4
+    private fun headTurnThreshold(sensitivityKey: String): Float =
+        HeadTurnSensitivity.thresholdDegrees(
+            preferenceManager.getIntegerValue(sensitivityKey, HeadTurnSensitivity.DEFAULT_LEVEL)
         )
-        return convertSensitivityToThreshold(sensitivity)
-    }
-
-    private fun getHeadTurnRightThreshold(): Float {
-        val sensitivity = preferenceManager.getIntegerValue(
-            PreferenceManager.PREFERENCE_KEY_CAMERA_HEAD_TURN_RIGHT_SENSITIVITY, 4
-        )
-        return convertSensitivityToThreshold(sensitivity)
-    }
-
-    private fun getHeadTurnUpThreshold(): Float {
-        val sensitivity = preferenceManager.getIntegerValue(
-            PreferenceManager.PREFERENCE_KEY_CAMERA_HEAD_TURN_UP_SENSITIVITY, 4
-        )
-        return convertSensitivityToThreshold(sensitivity)
-    }
-
-    private fun getHeadTurnDownThreshold(): Float {
-        val sensitivity = preferenceManager.getIntegerValue(
-            PreferenceManager.PREFERENCE_KEY_CAMERA_HEAD_TURN_DOWN_SENSITIVITY, 4
-        )
-        return convertSensitivityToThreshold(sensitivity)
-    }
-
-    private fun convertSensitivityToThreshold(sensitivity: Int): Float {
-        return when (sensitivity.coerceIn(1, 10)) {
-            1 -> 5.0f   // Very high sensitivity
-            2 -> 8.0f
-            3 -> 12.0f
-            4 -> 15.0f
-            5 -> 18.0f  // Default
-            6 -> 22.0f
-            7 -> 25.0f
-            8 -> 28.0f
-            9 -> 32.0f
-            10 -> 35.0f // Very low sensitivity
-            else -> 18.0f
-        }
-    }
 }

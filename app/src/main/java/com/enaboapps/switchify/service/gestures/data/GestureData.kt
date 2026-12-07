@@ -3,55 +3,22 @@ package com.enaboapps.switchify.service.gestures.data
 import android.graphics.PointF
 import com.enaboapps.switchify.service.gestures.GestureManager
 import com.enaboapps.switchify.service.gestures.execution.HoldAndDragTiming
+import com.enaboapps.switchify.service.gestures.placement.FingerMode
 
 data class GestureData(
     val gestureType: GestureType,
     val startPoint: PointF,
     val endPoint: PointF? = null,
     val fingerCount: Int = 1,
-    val fingerMode: com.enaboapps.switchify.service.gestures.placement.FingerMode = com.enaboapps.switchify.service.gestures.placement.FingerMode.ONE
+    val fingerMode: FingerMode = FingerMode.ONE
 ) {
-    companion object {
-        const val TAP_DURATION = 100L
-        const val DOUBLE_TAP_INTERVAL = 250L
-        const val TAP_AND_HOLD_0_5S_DURATION = 500L
-        const val TAP_AND_HOLD_1S_DURATION = 1000L
-        const val TAP_AND_HOLD_2S_DURATION = 2000L
-        const val TAP_AND_HOLD_3S_DURATION = 3000L
-        const val TAP_AND_HOLD_5S_DURATION = 5000L
-        const val TAP_AND_HOLD_10S_DURATION = 10000L
-        const val SWIPE_DURATION = 80L
-        const val DRAG_DURATION = 1500L
-        const val SCROLL_DURATION = 800L
-        const val PINCH_DURATION = 500L
-    }
-
-    fun duration(): Long = when (gestureType) {
-        GestureType.TAP -> TAP_DURATION
-        GestureType.DOUBLE_TAP -> DOUBLE_TAP_INTERVAL
-        GestureType.TAP_AND_HOLD_0_5S -> TAP_AND_HOLD_0_5S_DURATION
-        GestureType.TAP_AND_HOLD_1S -> TAP_AND_HOLD_1S_DURATION
-        GestureType.TAP_AND_HOLD_2S -> TAP_AND_HOLD_2S_DURATION
-        GestureType.TAP_AND_HOLD_3S -> TAP_AND_HOLD_3S_DURATION
-        GestureType.TAP_AND_HOLD_5S -> TAP_AND_HOLD_5S_DURATION
-        GestureType.TAP_AND_HOLD_10S -> TAP_AND_HOLD_10S_DURATION
-        GestureType.SWIPE_UP,
-        GestureType.SWIPE_DOWN,
-        GestureType.SWIPE_LEFT,
-        GestureType.SWIPE_RIGHT,
-        GestureType.CUSTOM_SWIPE -> SWIPE_DURATION
-
-        GestureType.DRAG -> DRAG_DURATION
-        GestureType.HOLD_AND_DRAG -> HoldAndDragTiming.systemTotalDuration()
-
-        GestureType.PINCH_IN,
-        GestureType.PINCH_OUT -> PINCH_DURATION
-
-        GestureType.SCROLL_UP,
-        GestureType.SCROLL_DOWN,
-        GestureType.SCROLL_LEFT,
-        GestureType.SCROLL_RIGHT -> SCROLL_DURATION
-    }
+    /** How long the whole gesture takes on screen, from the first touch to the last lift. */
+    fun duration(): Long =
+        if (gestureType == GestureType.HOLD_AND_DRAG) {
+            HoldAndDragTiming.systemTotalDuration()
+        } else {
+            gestureType.pressStartTimesMs.last() + gestureType.strokeDurationMs
+        }
 
 
     fun isScroll(): Boolean {
@@ -81,7 +48,7 @@ data class GestureData(
      */
     fun executeGesture() {
         // Validate finger count and fallback to safe defaults if corrupted
-        val safeFingerCount = fingerCount.coerceIn(1, 5)
+        val safeFingerCount = FingerMode.fromCount(fingerCount).fingerCount
 
         // Create sanitized gesture data if finger count was invalid
         val sanitizedGesture = if (safeFingerCount != fingerCount) {
@@ -124,10 +91,9 @@ data class GestureData(
             GestureType.TAP_AND_HOLD_5S,
             GestureType.TAP_AND_HOLD_10S -> {
                 GestureManager.instance.performTapAndHold(
+                    holdType = gestureType,
                     x = sanitizedGesture.startPoint.x.toInt(),
                     y = sanitizedGesture.startPoint.y.toInt(),
-                    duration = sanitizedGesture.duration(),
-                    gestureType = gestureType,
                     overrideFingerMode = overrideFingerMode
                 )
             }

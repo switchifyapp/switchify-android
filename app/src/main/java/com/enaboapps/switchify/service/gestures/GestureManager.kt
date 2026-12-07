@@ -1,7 +1,6 @@
 package com.enaboapps.switchify.service.gestures
 
 import android.graphics.PointF
-import android.graphics.Rect
 import android.util.Log
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.service.core.SwitchifyAccessibilityService
@@ -10,10 +9,10 @@ import com.enaboapps.switchify.service.gestures.data.GestureType
 import com.enaboapps.switchify.service.gestures.execution.GestureDispatcher
 import com.enaboapps.switchify.service.gestures.execution.GestureExecutionPolicy
 import com.enaboapps.switchify.service.gestures.execution.GesturePathBuilder
-import com.enaboapps.switchify.service.gestures.execution.GestureTimingCoordinator
 import com.enaboapps.switchify.service.gestures.patterns.GesturePatternManager
 import com.enaboapps.switchify.service.gestures.placement.FingerMode
 import com.enaboapps.switchify.service.gestures.placement.FingerModePreferences
+import com.enaboapps.switchify.service.gestures.placement.FingerPlacement
 import com.enaboapps.switchify.service.gestures.placement.FingerPlacementAlgorithm
 import com.enaboapps.switchify.service.gestures.visuals.GestureVisualManager
 import com.enaboapps.switchify.service.gestures.visuals.GestureVisualManagerRole
@@ -35,7 +34,6 @@ import com.enaboapps.switchify.utils.Logger
  * - LinearGesturePerformer: Two-phase linear gesture handling (start/end)
  * - GestureVisualManager: Visual feedback coordination for gesture actions
  * - GesturePathBuilder: Standardized gesture path creation using factory pattern
- * - GestureTimingCoordinator: Timing management for complex multi-stage gestures
  * - GestureStateManager: Centralized state tracking across all gesture operations
  *
  * Design Patterns:
@@ -60,11 +58,9 @@ class GestureManager private constructor() {
         val preferenceManager: PreferenceManager,
         val linearGesturePerformer: LinearGesturePerformer,
         val gestureVisualManager: GestureVisualManager,
-        val gestureDispatcher: GestureDispatcher,
-        val timingCoordinator: GestureTimingCoordinator
+        val gestureDispatcher: GestureDispatcher
     ) {
         fun release() {
-            timingCoordinator.cancelAll()
             linearGesturePerformer.release()
             gestureVisualManager.release()
         }
@@ -83,13 +79,12 @@ class GestureManager private constructor() {
      * - Gesture dispatch operations through GestureDispatcher
      * - Visual feedback coordination via GestureVisualManager
      * - Linear gesture handling through LinearGesturePerformer
-     * - Timing management for complex gestures via GestureTimingCoordinator
      * - Pattern recording and gesture lock through GestureLockManager
      * - Auto-scroll functionality for repetitive gestures
      *
      * Initialization Order:
      * 1. Core service dependencies (accessibility service, preferences)
-     * 2. Unified execution pipeline components (dispatcher, coordinator)
+     * 2. Unified execution pipeline components (dispatcher)
      * 3. Specialized gesture performers (linear, visual, auto-scroll)
      * 4. Pattern recording and gesture lock systems
      *
@@ -117,8 +112,7 @@ class GestureManager private constructor() {
                 accessibilityService,
                 GestureVisualManagerRole.GESTURE_MANAGER
             ),
-            gestureDispatcher = GestureDispatcher(accessibilityService),
-            timingCoordinator = GestureTimingCoordinator()
+            gestureDispatcher = GestureDispatcher(accessibilityService)
         )
         GestureLockManager.instance.init(accessibilityService)
         GestureRepeatManager.instance.init(accessibilityService)
@@ -169,269 +163,121 @@ class GestureManager private constructor() {
     }
 
     /**
-     * Gets the current screen bounds for finger placement calculations.
+     * Taps once at ([x], [y]), or at the current point when no coordinates are given.
      *
-     * @return Screen bounds rectangle, or default bounds if service unavailable
-     */
-    private fun getScreenBounds(): Rect {
-        return accessibilityService?.let { service ->
-            val displayMetrics = service.resources.displayMetrics
-            Rect(0, 0, displayMetrics.widthPixels, displayMetrics.heightPixels)
-        } ?: Rect(0, 0, 1080, 1920) // Default bounds as fallback
-    }
-
-    /**
-     * Executes a tap gesture with extensible multi-finger support using method-level algorithm.
-     *
-     * Method-Level Algorithm Integration:
-     * 1. Point Resolution: Uses explicit coordinates or assisted selection
-     * 2. Finger Placement Calculation: Algorithm determines optimal finger count and positions
-     * 3. Dynamic Visual Feedback: Shows feedback for all determined finger positions
-     * 4. Dynamic Gesture Creation: GesturePathBuilder creates multi-finger paths automatically
-     * 5. Unified Dispatch: GestureDispatcher handles execution with multi-finger coordination
-     *
-     * Extensible Architecture:
-     * - No separate methods needed for different finger counts
-     * - Algorithm runs at method execution time for maximum flexibility
-     * - Automatically adapts to 1, 2, or N fingers based on user preference and context
-     * - Visual feedback and gesture paths scale with algorithm results
-     *
-     * Integration Points:
-     * - FingerPlacementAlgorithm: Calculates optimal finger placement per execution
-     * - GestureVisualManager: Provides visual feedback for all finger positions
-     * - GesturePathBuilder: Creates dynamic multi-finger gesture paths
-     * - GestureDispatcher: Unified error handling and result callbacks
-     *
-     * @param x Optional explicit x coordinate, null uses assisted selection
-     * @param y Optional explicit y coordinate, null uses assisted selection
-     * @param overrideFingerMode Optional finger mode override for pattern playback
+     * @param overrideFingerMode Finger mode to use instead of the preference, for pattern playback
      */
     fun performTap(x: Int? = null, y: Int? = null, overrideFingerMode: FingerMode? = null) {
-        try {
-            session?.let { activeSession ->
-                val targetPoint = if (x != null && y != null) {
-                    PointF(x.toFloat(), y.toFloat())
-                } else {
-                    getAssistedCurrentPoint()
-                }
-
-                // Method-level algorithm execution: Calculate finger placement dynamically
-                val effectiveFingerMode = overrideFingerMode ?: getCurrentFingerMode()
-                val fingerPlacement = fingerPlacementAlgorithm.calculateFingerPlacement(
-                    gestureType = GestureType.TAP,
-                    targetPoint = targetPoint,
-                    userFingerMode = effectiveFingerMode,
-                    screenBounds = getScreenBounds()
-                )
-
-                Log.d("GestureManager", "Tap placement: ${fingerPlacement.getDescription()}")
-
-                // Show feedback. Single-finger taps use the new ripple
-                // affordance; multi-finger keeps the existing colored
-                // finger-circles + connection line.
-                val duration = GestureData.TAP_DURATION
-                if (fingerPlacement.fingerCount == 1) {
-                    val p = fingerPlacement.primaryPoint
-                    activeSession.gestureVisualManager.showTapRipple(p.x.toInt(), p.y.toInt())
-                } else {
-                    activeSession.gestureVisualManager.showMultiFingerVisual(fingerPlacement, duration)
-                }
-
-                // Create dynamic gesture path based on algorithm results
-                val gestureDescription = GesturePathBuilder.createDynamicPath(
-                    gestureType = GestureType.TAP,
-                    fingerPlacement = fingerPlacement,
-                    duration = duration
-                )
-
-                // Create gesture data with placement metadata and finger count
-                val gestureData = GestureData(
-                    gestureType = GestureType.TAP,
-                    startPoint = fingerPlacement.primaryPoint,
-                    endPoint = null,
-                    fingerCount = fingerPlacement.fingerCount,
-                    fingerMode = effectiveFingerMode
-                )
-                activeSession.gestureDispatcher.dispatch(gestureDescription, GestureType.TAP, gestureData)
-            }
-        } catch (e: Exception) {
-            Logger.log(
-                LogEvent.GestureDispatchFailed,
-                data = mapOf(
-                    "result" to "failure",
-                    "reason" to "perform_tap_exception",
-                    "gesture_type" to GestureType.TAP.name.lowercase()
-                ),
-                throwable = e
-            )
-            Log.e("GestureManager", "Error performing tap", e)
-        }
+        performPressGesture(PressGesture.TAP, GestureType.TAP, x, y, overrideFingerMode)
     }
 
     /**
-     * Performs a double tap gesture at the current point.
+     * Taps twice at ([x], [y]), or at the current point when no coordinates are given.
      *
-     * @param x The x coordinate of the tap gesture. If null, the current point will be used.
-     * @param y The y coordinate of the tap gesture. If null, the current point will be used.
-     * @param overrideFingerMode Optional finger mode override for pattern playback
+     * @param overrideFingerMode Finger mode to use instead of the preference, for pattern playback
      */
     fun performDoubleTap(x: Int? = null, y: Int? = null, overrideFingerMode: FingerMode? = null) {
-        try {
-            session?.let { activeSession ->
-                val targetPoint = if (x != null && y != null) {
-                    PointF(x.toFloat(), y.toFloat())
-                } else {
-                    getAssistedCurrentPoint()
-                }
-
-                // Method-level algorithm: Determine optimal finger placement
-                val effectiveFingerMode = overrideFingerMode ?: getCurrentFingerMode()
-                val fingerPlacement = fingerPlacementAlgorithm.calculateFingerPlacement(
-                    gestureType = GestureType.DOUBLE_TAP,
-                    targetPoint = targetPoint,
-                    userFingerMode = effectiveFingerMode,
-                    screenBounds = getScreenBounds()
-                )
-
-                Log.d("GestureManager", "Double-tap placement: ${fingerPlacement.getDescription()}")
-
-                // Coordinate timing and visual feedback
-                val handler = activeSession.timingCoordinator.createDefaultHandler(
-                    onReady = { _, _ ->
-                        // Single-finger double-taps render two staggered
-                        // ripples so the second tap is visibly its own event;
-                        // multi-finger keeps the existing visual.
-                        if (fingerPlacement.fingerCount == 1) {
-                            val p = fingerPlacement.primaryPoint
-                            activeSession.gestureVisualManager.showDoubleTapRipple(
-                                p.x.toInt(),
-                                p.y.toInt(),
-                                GestureData.DOUBLE_TAP_INTERVAL
-                            )
-                        } else {
-                            activeSession.gestureVisualManager.showMultiFingerVisual(
-                                fingerPlacement,
-                                GestureData.TAP_DURATION
-                            )
-                        }
-                    }
-                )
-
-                activeSession.timingCoordinator.coordinateDoubleTap(
-                    handler,
-                    activeSession.gestureVisualManager,
-                    GestureData.DOUBLE_TAP_INTERVAL,
-                    GestureData.TAP_DURATION
-                )
-
-                // Create dynamic gesture path based on algorithm results
-                val gestureDescription = GesturePathBuilder.createDynamicPath(
-                    gestureType = GestureType.DOUBLE_TAP,
-                    fingerPlacement = fingerPlacement,
-                    duration = GestureData.TAP_DURATION
-                )
-
-                val gestureData = GestureData(
-                    gestureType = GestureType.DOUBLE_TAP,
-                    startPoint = fingerPlacement.primaryPoint,
-                    endPoint = null,
-                    fingerCount = fingerPlacement.fingerCount,
-                    fingerMode = effectiveFingerMode
-                )
-                activeSession.gestureDispatcher.dispatch(gestureDescription, GestureType.DOUBLE_TAP, gestureData)
-            }
-        } catch (e: Exception) {
-            Logger.log(
-                LogEvent.GestureDispatchFailed,
-                data = mapOf(
-                    "result" to "failure",
-                    "reason" to "perform_double_tap_exception",
-                    "gesture_type" to GestureType.DOUBLE_TAP.name.lowercase()
-                ),
-                throwable = e
-            )
-            Log.e("GestureManager", "Error performing double tap", e)
-        }
+        performPressGesture(PressGesture.DOUBLE_TAP, GestureType.DOUBLE_TAP, x, y, overrideFingerMode)
     }
 
     /**
-     * Performs a tap and hold gesture with extensible multi-finger support.
+     * Presses and holds at ([x], [y]), or at the current point when no coordinates are given,
+     * for the duration of [holdType].
      *
-     * This method demonstrates the method-level algorithm approach where tap-and-hold
-     * gestures automatically benefit from enhanced stability when using two-finger mode.
-     * The algorithm considers that tap-and-hold gestures are stability gestures that
-     * benefit from multi-finger input for users with tremors or motor impairments.
-     *
-     * @param x The x coordinate of the tap gesture. If null, the current point will be used.
-     * @param y The y coordinate of the tap gesture. If null, the current point will be used.
-     * @param overrideFingerMode Optional finger mode override for pattern playback
+     * @param holdType One of the TAP_AND_HOLD_* gesture types
+     * @param overrideFingerMode Finger mode to use instead of the preference, for pattern playback
      */
-    fun performTapAndHold(x: Int? = null, y: Int? = null, duration: Long = GestureData.TAP_AND_HOLD_1S_DURATION, gestureType: GestureType = GestureType.TAP_AND_HOLD_1S, overrideFingerMode: FingerMode? = null) {
+    fun performTapAndHold(
+        holdType: GestureType,
+        x: Int? = null,
+        y: Int? = null,
+        overrideFingerMode: FingerMode? = null
+    ) {
+        performPressGesture(PressGesture.TAP_AND_HOLD, holdType, x, y, overrideFingerMode)
+    }
+
+    private enum class PressGesture(val failureReason: String, val logLabel: String) {
+        TAP("perform_tap_exception", "tap"),
+        DOUBLE_TAP("perform_double_tap_exception", "double tap"),
+        TAP_AND_HOLD("perform_tap_and_hold_exception", "tap and hold")
+    }
+
+    /**
+     * Places the fingers for the user's finger mode (or [overrideFingerMode]), shows the
+     * feedback for [pressGesture] and dispatches every finger pressing together.
+     */
+    private fun performPressGesture(
+        pressGesture: PressGesture,
+        gestureType: GestureType,
+        x: Int?,
+        y: Int?,
+        overrideFingerMode: FingerMode?
+    ) {
         try {
-            session?.let { activeSession ->
-                val targetPoint = if (x != null && y != null) {
-                    PointF(x.toFloat(), y.toFloat())
-                } else {
-                    getAssistedCurrentPoint()
-                }
-
-                // Method-level algorithm: Determine optimal finger placement
-                val effectiveFingerMode = overrideFingerMode ?: getCurrentFingerMode()
-                val fingerPlacement = fingerPlacementAlgorithm.calculateFingerPlacement(
-                    gestureType = gestureType,
-                    targetPoint = targetPoint,
-                    userFingerMode = effectiveFingerMode,
-                    screenBounds = getScreenBounds()
-                )
-
-                Log.d(
-                    "GestureManager",
-                    "Tap-and-hold placement: ${fingerPlacement.getDescription()}"
-                )
-                // Single-finger holds get the progress-ring-with-duration
-                // visual; multi-finger keeps the existing colored circles.
-                if (fingerPlacement.fingerCount == 1) {
-                    val p = fingerPlacement.primaryPoint
-                    activeSession.gestureVisualManager.showTapAndHoldRing(
-                        p.x.toInt(),
-                        p.y.toInt(),
-                        duration
-                    )
-                } else {
-                    activeSession.gestureVisualManager.showMultiFingerVisual(fingerPlacement, duration)
-                }
-
-                // Create dynamic gesture path
-                val gestureDescription = GesturePathBuilder.createDynamicPath(
-                    gestureType = gestureType,
-                    fingerPlacement = fingerPlacement,
-                    duration = duration
-                )
-
-                val gestureData = GestureData(
-                    gestureType = gestureType,
-                    startPoint = fingerPlacement.primaryPoint,
-                    endPoint = null,
-                    fingerCount = fingerPlacement.fingerCount,
-                    fingerMode = effectiveFingerMode
-                )
-                activeSession.gestureDispatcher.dispatch(
-                    gestureDescription,
-                    gestureType,
-                    gestureData
-                )
+            val activeSession = session ?: return
+            val targetPoint = if (x != null && y != null) {
+                PointF(x.toFloat(), y.toFloat())
+            } else {
+                getAssistedCurrentPoint()
             }
+
+            val effectiveFingerMode = overrideFingerMode ?: getCurrentFingerMode()
+            val fingerPlacement = fingerPlacementAlgorithm.calculateFingerPlacement(
+                gestureType = gestureType,
+                targetPoint = targetPoint,
+                userFingerMode = effectiveFingerMode,
+                screenBounds = FingerPlacementAlgorithm.screenBounds(activeSession.accessibilityService)
+            )
+
+            Log.d(
+                "GestureManager",
+                "${pressGesture.logLabel} placement: ${fingerPlacement.getDescription()}"
+            )
+            showPressFeedback(activeSession.gestureVisualManager, pressGesture, gestureType, fingerPlacement)
+
+            val gestureDescription = GesturePathBuilder.createPressPath(
+                gestureType,
+                fingerPlacement.fingerPoints
+            )
+            val gestureData = GestureData(
+                gestureType = gestureType,
+                startPoint = fingerPlacement.primaryPoint,
+                endPoint = null,
+                fingerCount = fingerPlacement.fingerCount,
+                fingerMode = effectiveFingerMode
+            )
+            activeSession.gestureDispatcher.dispatch(gestureDescription, gestureType, gestureData)
         } catch (e: Exception) {
             Logger.log(
                 LogEvent.GestureDispatchFailed,
                 data = mapOf(
                     "result" to "failure",
-                    "reason" to "perform_tap_and_hold_exception",
+                    "reason" to pressGesture.failureReason,
                     "gesture_type" to gestureType.name.lowercase()
                 ),
                 throwable = e
             )
-            Log.e("GestureManager", "Error performing tap and hold", e)
+            Log.e("GestureManager", "Error performing ${pressGesture.logLabel}", e)
+        }
+    }
+
+    private fun showPressFeedback(
+        visualManager: GestureVisualManager,
+        pressGesture: PressGesture,
+        gestureType: GestureType,
+        fingerPlacement: FingerPlacement
+    ) {
+        if (fingerPlacement.fingerCount > 1) {
+            visualManager.showMultiFingerVisual(fingerPlacement, gestureType.strokeDurationMs)
+            return
+        }
+        val x = fingerPlacement.primaryPoint.x.toInt()
+        val y = fingerPlacement.primaryPoint.y.toInt()
+        when (pressGesture) {
+            PressGesture.TAP -> visualManager.showTapRipple(x, y)
+            PressGesture.DOUBLE_TAP -> visualManager.showDoubleTapRipple(x, y)
+            PressGesture.TAP_AND_HOLD ->
+                visualManager.showTapAndHoldRing(x, y, gestureType.strokeDurationMs)
         }
     }
 
@@ -529,7 +375,7 @@ class GestureManager private constructor() {
                         startPoint = point,
                         endPoint = null,
                         fingerCount = 1, // AutoScroll uses single-finger by default
-                        fingerMode = com.enaboapps.switchify.service.gestures.placement.FingerMode.ONE
+                        fingerMode = FingerMode.ONE
                     )
                 )
         ) return
@@ -545,14 +391,7 @@ class GestureManager private constructor() {
             )
         } else if (overrideFingerMode != null) {
             // Use explicit finger mode override for swipe pattern playback
-            val fingerCount = when (overrideFingerMode) {
-                com.enaboapps.switchify.service.gestures.placement.FingerMode.ONE -> 1
-                com.enaboapps.switchify.service.gestures.placement.FingerMode.TWO -> 2
-                com.enaboapps.switchify.service.gestures.placement.FingerMode.THREE -> 3
-                com.enaboapps.switchify.service.gestures.placement.FingerMode.FOUR -> 4
-                com.enaboapps.switchify.service.gestures.placement.FingerMode.FIVE -> 5
-            }
-            linearGesturePerformer?.startGesture(type, fingerCount, false, point)
+            linearGesturePerformer?.startGesture(type, overrideFingerMode.fingerCount, false, point)
         } else {
             // Use current user preference for normal swipe execution
             linearGesturePerformer?.startGesture(type, startingPoint = point)
@@ -653,7 +492,7 @@ class GestureManager private constructor() {
                 startPoint = point,
                 endPoint = null,
                 fingerCount = 2, // Pinch is always 2-finger pinch gesture
-                fingerMode = com.enaboapps.switchify.service.gestures.placement.FingerMode.TWO
+                fingerMode = FingerMode.TWO
             )
         )
         accessibilityService?.let {

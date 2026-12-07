@@ -53,7 +53,7 @@ import com.enaboapps.switchify.R
  * - **PreferenceManager**: Persists user's selected finger mode preference
  * - **GestureManager**: Applies finger mode to all gesture types
  */
-enum class FingerMode {
+enum class FingerMode(val fingerCount: Int) {
     /**
      * Single-finger gesture mode with precision targeting.
      *
@@ -70,7 +70,7 @@ enum class FingerMode {
      *
      * **Best for:** Users with good fine motor skills who prioritize precision over stability
      */
-    ONE,
+    ONE(1),
 
     /**
      * Two-finger natural placement mode with enhanced stability.
@@ -96,7 +96,7 @@ enum class FingerMode {
      * **Best for:** Users with mild tremors or motor challenges who benefit from stability
      * while still needing multi-touch app compatibility
      */
-    TWO,
+    TWO(2),
 
     /**
      * Three-finger natural tripod grip mode with superior stability.
@@ -124,7 +124,7 @@ enum class FingerMode {
      * **Best for:** Users with moderate to severe tremors or motor impairments who need
      * maximum stability while maintaining natural multi-touch gesture compatibility
      */
-    THREE,
+    THREE(3),
 
     /**
      * Four-finger natural swipe pattern mode with extreme stability.
@@ -152,7 +152,7 @@ enum class FingerMode {
      * **Best for:** Users with significant motor challenges, limited finger control, or
      * severe tremors who benefit from whole-hand stability and natural finger positioning
      */
-    FOUR,
+    FOUR(4),
 
     /**
      * Five-finger whole-hand placement mode with ultimate accessibility.
@@ -187,7 +187,7 @@ enum class FingerMode {
      * **Best for:** Users with severe motor impairments, limited dexterity, or those who
      * can only perform whole-hand movements and need maximum stability with natural positioning
      */
-    FIVE;
+    FIVE(5);
 
     /**
      * Returns the display name for the finger mode.
@@ -252,6 +252,12 @@ enum class FingerMode {
          * @return ONE finger mode as the default
          */
         fun getDefault(): FingerMode = ONE
+
+        /** The mode that uses [count] fingers, with [count] clamped to the supported range. */
+        fun fromCount(count: Int): FingerMode {
+            val supportedCount = count.coerceIn(ONE.fingerCount, FIVE.fingerCount)
+            return entries.first { it.fingerCount == supportedCount }
+        }
 
         /**
          * Returns all available finger modes for UI selection.
