@@ -9,7 +9,7 @@ import com.enaboapps.switchify.switches.SwitchConfigValidator
 import com.enaboapps.switchify.switches.SwitchEventStore
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
-import com.enaboapps.switchify.utils.SentryReporter
+import com.enaboapps.switchify.utils.TelemetryConsent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -117,8 +117,7 @@ class OnboardingViewModel(context: Context) : ViewModel() {
      * onboarding events (OnboardingUserType*, OnboardingCompleted) will be suppressed.
      */
     fun setTelemetryConsent(enabled: Boolean) {
-        preferenceManager.setTelemetryEnabled(enabled)
-        SentryReporter.setEnabled(enabled)
+        TelemetryConsent.setEnabled(preferenceManager, enabled)
     }
 
     fun setUserType(userType: UserType) {
