@@ -15,6 +15,7 @@ import java.util.UUID
  */
 object NodeSpeaker {
     private var tts: TextToSpeech? = null
+    private var engineGeneration = 0
     private var isInitialized = false
     private var defaultLocale = Locale.US
     private var defaultPitch = 1.0f
@@ -23,26 +24,19 @@ object NodeSpeaker {
     private var onErrorListener: ((String, Int) -> Unit)? = null
 
     /**
-     * Initializes the TTS object with default configuration.
+     * Creates the TTS engine with default configuration. The engine is reused
+     * until [shutdown] releases it, so each scan start does not create another one.
      *
      * @param context The context to use for initializing the TTS object.
-     * @param onInitialized Callback triggered when TTS is successfully initialized.
-     * @param onError Callback triggered when TTS initialization fails.
      */
-    fun init(
-        context: Context,
-        onInitialized: (() -> Unit)? = null,
-        onError: ((Int) -> Unit)? = null
-    ) {
+    fun init(context: Context) {
+        if (tts != null) return
+        val generation = engineGeneration
         tts = TextToSpeech(context.applicationContext) { status ->
+            // A shutdown before the engine finished starting leaves this callback stale.
+            if (generation != engineGeneration) return@TextToSpeech
             isInitialized = status == TextToSpeech.SUCCESS
-
-            if (isInitialized) {
-                configureTTS()
-                onInitialized?.invoke()
-            } else {
-                onError?.invoke(status)
-            }
+            if (isInitialized) configureTTS()
         }
     }
 
@@ -89,10 +83,7 @@ object NodeSpeaker {
         queueMode: Int = TextToSpeech.QUEUE_FLUSH,
         onComplete: ((String) -> Unit)? = null
     ): String? {
-        if (!isInitialized) {
-            println("TTS not initialized")
-            return null
-        }
+        if (!isInitialized) return null
 
         val utteranceId = UUID.randomUUID().toString()
         val params = Bundle().apply {
@@ -103,10 +94,7 @@ object NodeSpeaker {
             onSpeakCompleteListener = callback
         }
 
-        val content = node.getContentDescription()
-        println("Speaking: $content")
-
-        tts?.speak(content, queueMode, params, utteranceId)
+        tts?.speak(node.getContentDescription(), queueMode, params, utteranceId)
 
         return utteranceId
     }
@@ -127,10 +115,7 @@ object NodeSpeaker {
         queueMode: Int = TextToSpeech.QUEUE_FLUSH,
         onComplete: ((String) -> Unit)? = null
     ) {
-        if (!isInitialized || nodes.isEmpty()) {
-            println("TTS not initialized or nodes are empty")
-            return
-        }
+        if (!isInitialized || nodes.isEmpty()) return
 
         val utteranceId = UUID.randomUUID().toString()
         val params = Bundle().apply {
@@ -145,7 +130,6 @@ object NodeSpeaker {
             if (isGroup) "Group of ${nodes.size} items" else "Row of ${nodes.size} items"
         val firstNode = nodes.first()
         spokeText += " starting at ${firstNode.getContentDescription()}"
-        println("Speaking: $spokeText")
 
         tts?.speak(spokeText, queueMode, params, utteranceId)
     }
@@ -178,11 +162,7 @@ object NodeSpeaker {
      * Stops speaking immediately.
      */
     fun stopSpeaking() {
-        if (isInitialized) {
-            tts?.stop()
-        } else {
-            println("TTS not initialized")
-        }
+        if (isInitialized) tts?.stop()
     }
 
     /**
@@ -224,6 +204,7 @@ object NodeSpeaker {
             shutdown()
         }
         tts = null
+        engineGeneration++
         isInitialized = false
         onSpeakCompleteListener = null
         onErrorListener = null

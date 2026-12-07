@@ -8,10 +8,13 @@ import com.enaboapps.switchify.service.core.ServiceCore
 import com.enaboapps.switchify.service.switches.camera.CameraSwitchManager
 import com.enaboapps.switchify.service.techniques.AccessTechnique
 import com.enaboapps.switchify.service.utils.DeviceLockObserver
+import com.enaboapps.switchify.service.utils.launchTeardown
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 
 /**
  * Manages camera lifecycle based on switch configuration and access technique.
@@ -40,6 +43,7 @@ class CameraManager(
             context = context,
             lifecycleOwner = lifecycleOwner,
             deviceLockObserver = deviceLockObserver,
+            serviceScope = serviceScope + Dispatchers.Main,
             onServiceConnected = { onServiceConnected() },
             onServiceDisconnected = { /* No-op */ }
         )
@@ -144,7 +148,7 @@ class CameraManager(
     private fun cleanupCameraSwitchManager() {
         val manager = cameraSwitchManager ?: return
         cameraSwitchManager = null
-        serviceScope.launch {
+        serviceScope.launchTeardown {
             manager.cleanup()
         }
     }

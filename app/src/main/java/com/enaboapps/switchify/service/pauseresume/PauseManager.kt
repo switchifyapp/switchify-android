@@ -176,9 +176,7 @@ class PauseManager private constructor() {
      * Displays resume message and notifies all listeners.
      */
     fun resume() {
-        isPaused = false
-        pauseJob?.cancel()
-        pauseJob = null
+        endPause()
 
         ServiceMessageHUD.instance.dismissStatus(PAUSE_HUD_KEY)
         ServiceMessageHUD.instance.showMessage(
@@ -195,4 +193,18 @@ class PauseManager private constructor() {
         }
     }
 
+    /**
+     * Ends any pause without announcing it and drops the service context when the
+     * service tears down, so a restarted service does not start paused.
+     */
+    fun release() {
+        endPause()
+        contextRef = null
+    }
+
+    private fun endPause() {
+        isPaused = false
+        pauseJob?.cancel()
+        pauseJob = null
+    }
 }

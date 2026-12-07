@@ -632,6 +632,13 @@ class LinearGesturePerformer(
         cancelGesture()
     }
 
+    /**
+     * Releases the gesture visuals when the service tears down.
+     */
+    fun release() {
+        gestureVisualManager.release()
+    }
+
     // === Helper Methods for Multi-Finger Support ===
 
     /**

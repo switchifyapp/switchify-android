@@ -54,12 +54,26 @@ class GestureManager private constructor() {
         val instance: GestureManager by lazy { GestureManager() }
     }
 
-    private var accessibilityService: SwitchifyAccessibilityService? = null
-    private var preferenceManager: PreferenceManager? = null
-    private lateinit var linearGesturePerformer: LinearGesturePerformer
-    private lateinit var gestureVisualManager: GestureVisualManager
-    private lateinit var gestureDispatcher: GestureDispatcher
-    private lateinit var timingCoordinator: GestureTimingCoordinator
+    /** Everything [setup] builds for one service session; [release] drops it. */
+    private class GestureSession(
+        val accessibilityService: SwitchifyAccessibilityService,
+        val preferenceManager: PreferenceManager,
+        val linearGesturePerformer: LinearGesturePerformer,
+        val gestureVisualManager: GestureVisualManager,
+        val gestureDispatcher: GestureDispatcher,
+        val timingCoordinator: GestureTimingCoordinator
+    ) {
+        fun release() {
+            timingCoordinator.cancelAll()
+            linearGesturePerformer.release()
+            gestureVisualManager.release()
+        }
+    }
+
+    private var session: GestureSession? = null
+    private val accessibilityService get() = session?.accessibilityService
+    private val preferenceManager get() = session?.preferenceManager
+    private val linearGesturePerformer get() = session?.linearGesturePerformer
     private val fingerPlacementAlgorithm: FingerPlacementAlgorithm = FingerPlacementAlgorithm()
 
     /**
@@ -85,27 +99,38 @@ class GestureManager private constructor() {
         accessibilityService: SwitchifyAccessibilityService,
         gestureTargetIndicator: GestureTargetIndicatorController
     ) {
-        this.accessibilityService = accessibilityService
+        // Release first: visual managers register their state listener by role, so
+        // releasing the old session after building the new one would unregister it.
+        release()
         AutoScrollManager.getInstance().init(accessibilityService)
         GesturePatternManager.init(accessibilityService)
-        preferenceManager = PreferenceManager(accessibilityService)
 
-        // Initialize unified execution pipeline components
-        gestureDispatcher = GestureDispatcher(accessibilityService)
-        timingCoordinator = GestureTimingCoordinator()
-
-        linearGesturePerformer =
-            LinearGesturePerformer(
+        session = GestureSession(
+            accessibilityService = accessibilityService,
+            preferenceManager = PreferenceManager(accessibilityService),
+            linearGesturePerformer = LinearGesturePerformer(
                 accessibilityService,
                 GestureLockManager.instance,
                 gestureTargetIndicator
-            )
-        gestureVisualManager = GestureVisualManager(
-            accessibilityService,
-            GestureVisualManagerRole.GESTURE_MANAGER
+            ),
+            gestureVisualManager = GestureVisualManager(
+                accessibilityService,
+                GestureVisualManagerRole.GESTURE_MANAGER
+            ),
+            gestureDispatcher = GestureDispatcher(accessibilityService),
+            timingCoordinator = GestureTimingCoordinator()
         )
         GestureLockManager.instance.init(accessibilityService)
         GestureRepeatManager.instance.init(accessibilityService)
+    }
+
+    /**
+     * Releases the performers, visuals and service reference built by [setup].
+     * Gestures are ignored until the next [setup].
+     */
+    fun release() {
+        session?.release()
+        session = null
     }
 
     /**
@@ -183,7 +208,7 @@ class GestureManager private constructor() {
      */
     fun performTap(x: Int? = null, y: Int? = null, overrideFingerMode: FingerMode? = null) {
         try {
-            accessibilityService?.let {
+            session?.let { activeSession ->
                 val targetPoint = if (x != null && y != null) {
                     PointF(x.toFloat(), y.toFloat())
                 } else {
@@ -207,9 +232,9 @@ class GestureManager private constructor() {
                 val duration = GestureData.TAP_DURATION
                 if (fingerPlacement.fingerCount == 1) {
                     val p = fingerPlacement.primaryPoint
-                    gestureVisualManager.showTapRipple(p.x.toInt(), p.y.toInt())
+                    activeSession.gestureVisualManager.showTapRipple(p.x.toInt(), p.y.toInt())
                 } else {
-                    gestureVisualManager.showMultiFingerVisual(fingerPlacement, duration)
+                    activeSession.gestureVisualManager.showMultiFingerVisual(fingerPlacement, duration)
                 }
 
                 // Create dynamic gesture path based on algorithm results
@@ -227,7 +252,7 @@ class GestureManager private constructor() {
                     fingerCount = fingerPlacement.fingerCount,
                     fingerMode = effectiveFingerMode
                 )
-                gestureDispatcher.dispatch(gestureDescription, GestureType.TAP, gestureData)
+                activeSession.gestureDispatcher.dispatch(gestureDescription, GestureType.TAP, gestureData)
             }
         } catch (e: Exception) {
             Logger.log(
@@ -252,7 +277,7 @@ class GestureManager private constructor() {
      */
     fun performDoubleTap(x: Int? = null, y: Int? = null, overrideFingerMode: FingerMode? = null) {
         try {
-            accessibilityService?.let {
+            session?.let { activeSession ->
                 val targetPoint = if (x != null && y != null) {
                     PointF(x.toFloat(), y.toFloat())
                 } else {
@@ -271,20 +296,20 @@ class GestureManager private constructor() {
                 Log.d("GestureManager", "Double-tap placement: ${fingerPlacement.getDescription()}")
 
                 // Coordinate timing and visual feedback
-                val handler = timingCoordinator.createDefaultHandler(
+                val handler = activeSession.timingCoordinator.createDefaultHandler(
                     onReady = { _, _ ->
                         // Single-finger double-taps render two staggered
                         // ripples so the second tap is visibly its own event;
                         // multi-finger keeps the existing visual.
                         if (fingerPlacement.fingerCount == 1) {
                             val p = fingerPlacement.primaryPoint
-                            gestureVisualManager.showDoubleTapRipple(
+                            activeSession.gestureVisualManager.showDoubleTapRipple(
                                 p.x.toInt(),
                                 p.y.toInt(),
                                 GestureData.DOUBLE_TAP_INTERVAL
                             )
                         } else {
-                            gestureVisualManager.showMultiFingerVisual(
+                            activeSession.gestureVisualManager.showMultiFingerVisual(
                                 fingerPlacement,
                                 GestureData.TAP_DURATION
                             )
@@ -292,9 +317,9 @@ class GestureManager private constructor() {
                     }
                 )
 
-                timingCoordinator.coordinateDoubleTap(
+                activeSession.timingCoordinator.coordinateDoubleTap(
                     handler,
-                    gestureVisualManager,
+                    activeSession.gestureVisualManager,
                     GestureData.DOUBLE_TAP_INTERVAL,
                     GestureData.TAP_DURATION
                 )
@@ -313,7 +338,7 @@ class GestureManager private constructor() {
                     fingerCount = fingerPlacement.fingerCount,
                     fingerMode = effectiveFingerMode
                 )
-                gestureDispatcher.dispatch(gestureDescription, GestureType.DOUBLE_TAP, gestureData)
+                activeSession.gestureDispatcher.dispatch(gestureDescription, GestureType.DOUBLE_TAP, gestureData)
             }
         } catch (e: Exception) {
             Logger.log(
@@ -343,7 +368,7 @@ class GestureManager private constructor() {
      */
     fun performTapAndHold(x: Int? = null, y: Int? = null, duration: Long = GestureData.TAP_AND_HOLD_1S_DURATION, gestureType: GestureType = GestureType.TAP_AND_HOLD_1S, overrideFingerMode: FingerMode? = null) {
         try {
-            accessibilityService?.let {
+            session?.let { activeSession ->
                 val targetPoint = if (x != null && y != null) {
                     PointF(x.toFloat(), y.toFloat())
                 } else {
@@ -367,13 +392,13 @@ class GestureManager private constructor() {
                 // visual; multi-finger keeps the existing colored circles.
                 if (fingerPlacement.fingerCount == 1) {
                     val p = fingerPlacement.primaryPoint
-                    gestureVisualManager.showTapAndHoldRing(
+                    activeSession.gestureVisualManager.showTapAndHoldRing(
                         p.x.toInt(),
                         p.y.toInt(),
                         duration
                     )
                 } else {
-                    gestureVisualManager.showMultiFingerVisual(fingerPlacement, duration)
+                    activeSession.gestureVisualManager.showMultiFingerVisual(fingerPlacement, duration)
                 }
 
                 // Create dynamic gesture path
@@ -390,7 +415,7 @@ class GestureManager private constructor() {
                     fingerCount = fingerPlacement.fingerCount,
                     fingerMode = effectiveFingerMode
                 )
-                gestureDispatcher.dispatch(
+                activeSession.gestureDispatcher.dispatch(
                     gestureDescription,
                     gestureType,
                     gestureData
@@ -465,13 +490,13 @@ class GestureManager private constructor() {
             gestureData.gestureType,
             gestureData.fingerCount
         )
-        linearGesturePerformer.startGesture(
+        linearGesturePerformer?.startGesture(
             gestureData.gestureType,
             fingerCount,
             false,
             gestureData.startPoint
         )
-        linearGesturePerformer.endGesture(gestureData.endPoint)
+        linearGesturePerformer?.endGesture(gestureData.endPoint)
         return true
     }
 
@@ -512,7 +537,7 @@ class GestureManager private constructor() {
         // Enforce single-finger for all scroll gestures
         if (type.isScrollGesture()) {
             // Force single-finger for scroll gestures regardless of user preference or override
-            linearGesturePerformer.startGesture(
+            linearGesturePerformer?.startGesture(
                 type,
                 explicitFingerCount = 1,
                 showMessage = false,
@@ -527,12 +552,12 @@ class GestureManager private constructor() {
                 com.enaboapps.switchify.service.gestures.placement.FingerMode.FOUR -> 4
                 com.enaboapps.switchify.service.gestures.placement.FingerMode.FIVE -> 5
             }
-            linearGesturePerformer.startGesture(type, fingerCount, false, point)
+            linearGesturePerformer?.startGesture(type, fingerCount, false, point)
         } else {
             // Use current user preference for normal swipe execution
-            linearGesturePerformer.startGesture(type, startingPoint = point)
+            linearGesturePerformer?.startGesture(type, startingPoint = point)
         }
-        linearGesturePerformer.endGesture()
+        linearGesturePerformer?.endGesture()
     }
 
     /**
@@ -546,11 +571,11 @@ class GestureManager private constructor() {
      * State Management: Updates GestureStateManager to track active gesture
      */
     fun startDragGesture() {
-        linearGesturePerformer.startGesture(GestureType.DRAG)
+        linearGesturePerformer?.startGesture(GestureType.DRAG)
     }
 
     fun startHoldAndDragGesture() {
-        linearGesturePerformer.startGesture(
+        linearGesturePerformer?.startGesture(
             GestureType.HOLD_AND_DRAG,
             explicitFingerCount = 1
         )
@@ -567,7 +592,7 @@ class GestureManager private constructor() {
      * State Management: Updates GestureStateManager to track active gesture
      */
     fun startCustomSwipe() {
-        linearGesturePerformer.startGesture(GestureType.CUSTOM_SWIPE)
+        linearGesturePerformer?.startGesture(GestureType.CUSTOM_SWIPE)
     }
 
     /**
@@ -583,7 +608,7 @@ class GestureManager private constructor() {
      */
     fun endLinearGesture() {
         Log.d("GestureManager", "endLinearGesture called")
-        linearGesturePerformer.endGesture()
+        linearGesturePerformer?.endGesture()
     }
 
     /**
@@ -598,7 +623,7 @@ class GestureManager private constructor() {
      * Used when: user changes mind, system error, or conflicting input
      */
     fun cancelLinearGesture() {
-        linearGesturePerformer.cancelGesture()
+        linearGesturePerformer?.cancelGesture()
     }
 
     /**

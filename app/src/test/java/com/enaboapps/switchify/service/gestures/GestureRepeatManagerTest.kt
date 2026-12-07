@@ -90,6 +90,21 @@ class GestureRepeatManagerTest {
     }
 
     @Test
+    fun releaseStopsRepeatSilentlySoARestartedServiceStartsWithRepeatOff() {
+        repeatManager.setAutoRepeatEnabledForTesting(true)
+        performGestureForRepeat()
+        messages.clear()
+
+        repeatManager.release()
+
+        assertFalse(repeatManager.isAutoRepeatEnabled())
+        assertFalse(repeatManager.isRepeating())
+        assertFalse(repeatManager.isRepeatSessionActive())
+        assertNull(repeatManager.getRepeatedGestureDataForTesting())
+        assertEquals(emptyList<Int>(), messages)
+    }
+
+    @Test
     fun capturedGestureStartsRepeatWhenRepeatEnabledWithoutGestureLock() {
         repeatManager.setAutoRepeatEnabledForTesting(true)
 
