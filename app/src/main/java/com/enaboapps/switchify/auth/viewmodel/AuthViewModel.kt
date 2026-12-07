@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.enaboapps.switchify.R
 import com.enaboapps.switchify.auth.google.GoogleSignInManager
 import com.enaboapps.switchify.auth.google.GoogleSignInResult
 import com.enaboapps.switchify.auth.repository.AuthRepository
@@ -32,8 +33,8 @@ class AuthViewModel : ViewModel() {
     private val _otp = MutableStateFlow("")
     val otp: StateFlow<String> = _otp.asStateFlow()
 
-    private val _errorMessage = MutableStateFlow<String?>(null)
-    val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+    private val _errorMessage = MutableStateFlow<Int?>(null)
+    val errorMessage: StateFlow<Int?> = _errorMessage.asStateFlow()
 
     fun updateEmail(newEmail: String) {
         _email.value = newEmail
@@ -49,7 +50,7 @@ class AuthViewModel : ViewModel() {
 
     fun sendOtp() {
         if (_email.value.isBlank() || !isValidEmail(_email.value)) {
-            _errorMessage.value = "Please enter a valid email address"
+            _errorMessage.value = R.string.auth_error_invalid_email
             return
         }
 
@@ -100,7 +101,7 @@ class AuthViewModel : ViewModel() {
 
     fun verifyOtp() {
         if (_otp.value.length != 6) {
-            _errorMessage.value = "Please enter a 6-digit OTP"
+            _errorMessage.value = R.string.auth_error_otp_length
             return
         }
 
@@ -209,10 +210,11 @@ class AuthViewModel : ViewModel() {
                     data = mapOf(
                         "component" to "AuthViewModel",
                         "authFlow" to "unified",
-                        "errorMessage" to result.message
-                    )
+                        "failure" to result.failure.name
+                    ),
+                    throwable = result.cause
                 )
-                _errorMessage.value = "Google Sign-In failed: ${result.message}"
+                _errorMessage.value = result.failure.messageRes
                 _uiState.value = AuthUiState.EmailInput
             }
         }

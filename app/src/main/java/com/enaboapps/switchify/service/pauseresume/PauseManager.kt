@@ -10,7 +10,7 @@ import com.enaboapps.switchify.service.scanning.ScanInterval
 import com.enaboapps.switchify.service.window.MessageSeverity
 import com.enaboapps.switchify.service.window.ServiceHudMessage
 import com.enaboapps.switchify.service.window.ServiceMessageHUD
-import com.enaboapps.switchify.utils.Resources
+import com.enaboapps.switchify.utils.DurationText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -130,9 +130,10 @@ class PauseManager private constructor() {
      * Shows or refreshes the pause banner with a countdown to automatic resume.
      */
     private fun showPauseStatus(speak: Boolean) {
+        val resources = contextRef?.get()?.resources ?: return
         ServiceMessageHUD.instance.show(
             ServiceHudMessage(
-                text = Resources.getString(R.string.hud_pause, timeoutDisplay(pauseTimeoutMs)),
+                text = resources.getString(R.string.hud_pause, DurationText.full(resources, pauseTimeoutMs)),
                 severity = MessageSeverity.Warning,
                 durationMillis = null,
                 key = PAUSE_HUD_KEY,
@@ -140,16 +141,6 @@ class PauseManager private constructor() {
                 speak = speak
             )
         )
-    }
-
-    private fun timeoutDisplay(timeoutMs: Long): String = when (timeoutMs) {
-        30000L -> "30 seconds"
-        60000L -> "1 minute"
-        120000L -> "2 minutes"
-        180000L -> "3 minutes"
-        240000L -> "4 minutes"
-        300000L -> "5 minutes"
-        else -> "${timeoutMs / 1000} seconds"
     }
 
     /**

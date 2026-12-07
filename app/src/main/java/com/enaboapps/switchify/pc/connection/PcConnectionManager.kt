@@ -117,7 +117,7 @@ class PcConnectionManager(
     val commands: PcCommandChannel = object : PcCommandChannel {
         override suspend fun request(command: PcCommand, responseMode: PcResponseMode): PcResponse =
             this@PcConnectionManager.request(command, responseMode)
-                ?: PcResponse.Error(null, COMMAND_FAILED, PcDiagnosticEvent.CommandFailed.message)
+                ?: PcResponse.Error(null, COMMAND_FAILED, COMMAND_FAILED)
     }
 
     fun registerCleanup(cleanup: suspend () -> Unit): PcUnsubscribe {

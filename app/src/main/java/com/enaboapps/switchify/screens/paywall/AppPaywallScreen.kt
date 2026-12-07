@@ -78,14 +78,14 @@ fun AppPaywallScreen(navController: NavController) {
                 padding = 25.dp
             ) {
                 Text(
-                    text = IAPHandler.getPurchaseCapabilityReason() ?: "Purchases unavailable",
+                    text = stringResource(IAPHandler.getPurchaseCapabilityReason() ?: R.string.purchase_capability_unavailable),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(horizontal = 20.dp)
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Please check your device settings or contact support if you believe this is an error.",
+                    text = stringResource(R.string.purchase_capability_help),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp)
@@ -108,7 +108,7 @@ fun AppPaywallScreen(navController: NavController) {
                 padding = 25.dp
             ) {
                 Text(
-                    text = "Checking purchase availability...",
+                    text = stringResource(R.string.purchase_capability_checking),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(horizontal = 20.dp)

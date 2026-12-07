@@ -105,10 +105,6 @@ object PointScanSettings {
         return ContinuousLineSpeedUtils.getLinearSpeedPxPerSecond(context, getLineSpeedLevel())
     }
 
-    fun getSpeedLevelDescription(speedLevel: Int): String {
-        return ContinuousLineSpeedUtils.getDisplayName(speedLevel)
-    }
-
     /**
      * Set the point scan block count
      * @param count The block count

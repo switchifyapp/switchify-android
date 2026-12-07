@@ -105,15 +105,6 @@ class ScanSettings(context: Context) {
     }
 
     /**
-     * Get radar speed level description for UI display
-     * @param speedLevel The speed level (1-25)
-     * @return User-friendly description
-     */
-    fun getRadarSpeedLevelDescription(speedLevel: Int): String {
-        return ContinuousLineSpeedUtils.getDisplayName(speedLevel)
-    }
-
-    /**
      * Check if radar slow down then select mode is enabled
      * @return true if radar slow down then select mode is enabled, false otherwise
      */

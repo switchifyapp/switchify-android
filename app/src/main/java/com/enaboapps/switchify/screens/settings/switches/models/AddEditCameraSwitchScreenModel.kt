@@ -20,6 +20,7 @@ class AddEditCameraSwitchScreenModel : ViewModel() {
     }
 
     private var customName: String? = null
+    private var unnamedGestureName = ""
     val name = mutableStateOf("")
     val selectedGesture = mutableStateOf<CameraSwitchFacialGesture?>(
         CameraSwitchFacialGesture(CameraSwitchFacialGesture.SMILE)
@@ -35,6 +36,7 @@ class AddEditCameraSwitchScreenModel : ViewModel() {
 
     fun init(code: String?, context: Context, profileId: String? = null) {
         store = SwitchEventStore.getInstance()
+        unnamedGestureName = context.getString(R.string.switch_type_camera)
         this.code = code
         this.profileId = profileId
 
@@ -64,7 +66,7 @@ class AddEditCameraSwitchScreenModel : ViewModel() {
     }
 
     private fun refreshName() {
-        name.value = customName ?: SwitchNameGenerator.forGesture(selectedGesture.value)
+        name.value = customName ?: SwitchNameGenerator.forGesture(selectedGesture.value) ?: unnamedGestureName
     }
 
     fun setGesture(gesture: CameraSwitchFacialGesture) {

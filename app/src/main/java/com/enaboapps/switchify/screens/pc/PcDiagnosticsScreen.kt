@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.ViewModel
@@ -49,12 +50,16 @@ import java.util.Date
 class PcDiagnosticsViewModel(private val log: PcDiagnosticLog) : ViewModel() {
     val entries: StateFlow<List<PcDiagnosticEntry>> = log.entries
 
-    fun export(): String = log.export()
+    fun export(describe: (PcDiagnosticEntry) -> String): String = log.export(describe)
 
     fun clear() = log.clear()
 
-    fun exportTo(output: () -> OutputStream?, onResult: (Boolean) -> Unit) {
-        val text = log.export()
+    fun exportTo(
+        describe: (PcDiagnosticEntry) -> String,
+        output: () -> OutputStream?,
+        onResult: (Boolean) -> Unit
+    ) {
+        val text = log.export(describe)
         viewModelScope.launch {
             val written = withContext(Dispatchers.IO) {
                 try {
@@ -85,6 +90,8 @@ fun PcDiagnosticsScreen(navController: NavController) {
     val viewModel: PcDiagnosticsViewModel = viewModel { PcDiagnosticsViewModel(graph.diagnostics) }
     val entries by viewModel.entries.collectAsStateWithLifecycle()
     val timeFormat = remember { DateFormat.getTimeInstance(DateFormat.MEDIUM) }
+    val resources = LocalResources.current
+    val describe: (PcDiagnosticEntry) -> String = { entry -> entry.displayMessage(resources) }
     val copiedMessage = stringResource(R.string.pc_diagnostics_copied)
     val exportTitle = stringResource(R.string.pc_diagnostics_export_title)
     val exportedMessage = stringResource(R.string.pc_diagnostics_exported)
@@ -94,7 +101,7 @@ fun PcDiagnosticsScreen(navController: NavController) {
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val appContext = context.applicationContext
-        viewModel.exportTo({ appContext.contentResolver.openOutputStream(uri) }) { written ->
+        viewModel.exportTo(describe, { appContext.contentResolver.openOutputStream(uri) }) { written ->
             Toast.makeText(appContext, if (written) exportedMessage else exportFailedMessage, Toast.LENGTH_SHORT).show()
         }
     }
@@ -119,7 +126,7 @@ fun PcDiagnosticsScreen(navController: NavController) {
                     applyPadding = false,
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText(exportTitle, viewModel.export()))
+                        clipboard.setPrimaryClip(ClipData.newPlainText(exportTitle, viewModel.export(describe)))
                         Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
                     }
                 )
@@ -161,7 +168,7 @@ fun PcDiagnosticsScreen(navController: NavController) {
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Text(text = entry.displayMessage(), style = MaterialTheme.typography.bodyMedium)
+                                Text(text = entry.displayMessage(resources), style = MaterialTheme.typography.bodyMedium)
                             }
                         }
                     }

@@ -125,7 +125,7 @@ fun SwitchListItem(
                     if (hasConfigurationIssues) {
                         Icon(
                             imageVector = Icons.Default.Warning,
-                            contentDescription = "Configuration issues",
+                            contentDescription = stringResource(R.string.content_desc_configuration_issues),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(16.dp)
                         )
@@ -135,7 +135,7 @@ fun SwitchListItem(
                     if (!isEnabled) {
                         Icon(
                             imageVector = Icons.Default.Block,
-                            contentDescription = "Disabled",
+                            contentDescription = stringResource(R.string.content_desc_disabled),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp)
                         )

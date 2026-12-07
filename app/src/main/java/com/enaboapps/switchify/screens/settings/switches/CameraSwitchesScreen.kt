@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -72,7 +73,7 @@ fun CameraSwitchesScreen(navController: NavController, profileId: String? = null
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_baseline_add_24),
-                        contentDescription = "Add"
+                        contentDescription = stringResource(R.string.button_add)
                     )
                 }
             }
@@ -120,7 +121,7 @@ private fun CameraSwitchesContent(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "No camera switches found",
+                text = stringResource(R.string.switch_list_empty_camera),
                 style = MaterialTheme.typography.titleMedium
             )
         }

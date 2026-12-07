@@ -16,12 +16,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PcConnectionSupportTest {
+    private val describeByCode: (PcDiagnosticEntry) -> String = { it.code }
+
     @Test
     fun recordsStageDiagnosticsWithTheRemoteVocabularyInABoundedNewestFirstLog() {
         val log = PcDiagnosticLog(PcClock { 1_760_000_000_123 })
         repeat(205) { log.addConnectionStage(PcConnectionStage.Connect, PcConnectionStageOutcome.Started) }
         assertEquals(PcDiagnosticLog.MAX_ENTRIES, log.entries.value.size)
-        assertTrue(log.export().contains("ble_connect_started: Connect to the selected PC: started."))
+        assertTrue(log.export(describeByCode).contains("ble_connect_started: ble_connect_started"))
         log.onConnectionStage(PcConnectionStage.NotificationReady, PcConnectionStageOutcome.Failed)
         val newest = log.entries.value.first()
         assertEquals("ble_notification_ready_failed", newest.code)
@@ -32,13 +34,12 @@ class PcConnectionSupportTest {
         log.addConnectionStage(PcConnectionStage.SelectedMatch, PcConnectionStageOutcome.NotMatched)
         assertEquals(PcDiagnosticLevel.Info, log.entries.value.first().level)
         assertTrue(
-            log.export().startsWith(
-                "2025-10-09T08:53:20.123Z [info] ble_selected_match_not_matched: " +
-                    "Match discovery status to the selected PC: not_matched."
+            log.export(describeByCode).startsWith(
+                "2025-10-09T08:53:20.123Z [info] ble_selected_match_not_matched: ble_selected_match_not_matched"
             )
         )
         log.clear()
-        assertEquals("", log.export())
+        assertEquals("", log.export(describeByCode))
     }
 
     @Test
@@ -59,25 +60,24 @@ class PcConnectionSupportTest {
     }
 
     @Test
-    fun describesEveryTransportStage() {
-        PcConnectionStage.entries.forEach { stage ->
-            assertTrue(PcDiagnosticLog.stageDescription(stage).isNotBlank())
-        }
+    fun recordsTheEventForDisplay() {
         val log = PcDiagnosticLog(PcClock { 0 })
         log.add(PcDiagnosticEvent.AuthenticationFailed, PcDiagnosticLevel.Error)
         assertEquals("authentication_failed", log.entries.value.single().code)
-        assertEquals("Saved access is no longer valid.", log.entries.value.single().message)
         assertEquals(PcDiagnosticDetail.Event(PcDiagnosticEvent.AuthenticationFailed), log.entries.value.single().detail)
     }
 
     @Test
-    fun keepsEnglishForExportAndRecordsTheStageForDisplay() {
+    fun exportsEachEntryWithTheGivenDescriptionAndRecordsTheStageForDisplay() {
         val log = PcDiagnosticLog(PcClock { 0 })
         log.addConnectionStage(PcConnectionStage.Mtu, PcConnectionStageOutcome.TimedOut)
         val entry = log.entries.value.single()
         assertEquals(PcDiagnosticLevel.Warning, entry.level)
         assertEquals(PcDiagnosticDetail.Stage(PcConnectionStage.Mtu, PcConnectionStageOutcome.TimedOut), entry.detail)
-        assertEquals("1970-01-01T00:00:00.000Z [warning] ble_mtu_timed_out: Negotiate Bluetooth MTU: timed_out.", log.export())
+        assertEquals(
+            "1970-01-01T00:00:00.000Z [warning] ble_mtu_timed_out: MTU timed out",
+            log.export { "MTU timed out" }
+        )
     }
 
     @Test

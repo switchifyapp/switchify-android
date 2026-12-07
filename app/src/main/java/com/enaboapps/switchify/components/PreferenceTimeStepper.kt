@@ -160,7 +160,7 @@ private fun TimeStepperControls(
         ) {
             Icon(
                 imageVector = Icons.Default.Remove,
-                contentDescription = "Decrease",
+                contentDescription = stringResource(R.string.content_desc_decrease),
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -185,7 +185,7 @@ private fun TimeStepperControls(
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
-                contentDescription = "Increase",
+                contentDescription = stringResource(R.string.content_desc_increase),
                 modifier = Modifier.size(20.dp)
             )
         }

@@ -1,5 +1,6 @@
 package com.enaboapps.switchify.auth.utils
 
+import com.enaboapps.switchify.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -19,7 +20,7 @@ class ErrorMessageMapperTest {
         testCases.forEach { error ->
             val result = ErrorMessageMapper.mapErrorToUserFriendlyMessage(error)
             assertEquals(
-                "Email address not found. Please check your email and try again.",
+                R.string.auth_error_email_not_found,
                 result
             )
         }
@@ -37,9 +38,23 @@ class ErrorMessageMapperTest {
         testCases.forEach { error ->
             val result = ErrorMessageMapper.mapErrorToUserFriendlyMessage(error)
             assertEquals(
-                "This email is already registered. Try signing in instead.",
+                R.string.auth_error_already_registered,
                 result
             )
+        }
+    }
+
+    @Test
+    fun `maps account linking conflicts before the general already registered message`() {
+        val testCases = listOf(
+            "User already registered with different provider",
+            "Email already exists with different provider",
+            "Account linking required"
+        )
+
+        testCases.forEach { error ->
+            val result = ErrorMessageMapper.mapErrorToUserFriendlyMessage(error)
+            assertEquals(R.string.auth_error_account_linking, result)
         }
     }
 
@@ -60,7 +75,7 @@ class ErrorMessageMapperTest {
         testCases.forEach { error ->
             val result = ErrorMessageMapper.mapErrorToUserFriendlyMessage(error)
             assertEquals(
-                "Incorrect verification code. Please check your code and try again.",
+                R.string.auth_error_incorrect_code,
                 result
             )
         }
@@ -79,7 +94,7 @@ class ErrorMessageMapperTest {
         testCases.forEach { error ->
             val result = ErrorMessageMapper.mapErrorToUserFriendlyMessage(error)
             assertEquals(
-                "Too many attempts. Please wait a few minutes before trying again.",
+                R.string.auth_error_rate_limited,
                 result
             )
         }
@@ -99,7 +114,7 @@ class ErrorMessageMapperTest {
         testCases.forEach { error ->
             val result = ErrorMessageMapper.mapErrorToUserFriendlyMessage(error)
             assertEquals(
-                "Connection problem. Please check your internet and try again.",
+                R.string.auth_error_connection,
                 result
             )
         }
@@ -117,7 +132,7 @@ class ErrorMessageMapperTest {
         testCases.forEach { error ->
             val result = ErrorMessageMapper.mapErrorToUserFriendlyMessage(error)
             assertEquals(
-                "Please enter a valid email address.",
+                R.string.auth_error_invalid_email,
                 result
             )
         }
@@ -137,7 +152,7 @@ class ErrorMessageMapperTest {
         testCases.forEach { error ->
             val result = ErrorMessageMapper.mapErrorToUserFriendlyMessage(error)
             assertEquals(
-                "Server temporarily unavailable. Please try again in a few minutes.",
+                R.string.auth_error_server,
                 result
             )
         }
@@ -155,7 +170,7 @@ class ErrorMessageMapperTest {
         testCases.forEach { error ->
             val result = ErrorMessageMapper.mapErrorToUserFriendlyMessage(error)
             assertEquals(
-                "Authentication failed. Please try again.",
+                R.string.auth_error_authentication_failed,
                 result
             )
         }
@@ -174,7 +189,7 @@ class ErrorMessageMapperTest {
         testCases.forEach { error ->
             val result = ErrorMessageMapper.mapErrorToUserFriendlyMessage(error)
             assertEquals(
-                "Something went wrong. Please try again or contact support if the problem continues.",
+                R.string.auth_error_generic,
                 result
             )
         }
@@ -186,7 +201,7 @@ class ErrorMessageMapperTest {
         val result = ErrorMessageMapper.mapExceptionToUserFriendlyMessage(exception, "verifyOtp")
 
         assertEquals(
-            "Incorrect verification code. Please check your code and try again.",
+            R.string.auth_error_incorrect_code,
             result
         )
     }
@@ -197,7 +212,7 @@ class ErrorMessageMapperTest {
         val result = ErrorMessageMapper.mapExceptionToUserFriendlyMessage(exception, "test")
 
         assertEquals(
-            "Something went wrong. Please try again or contact support if the problem continues.",
+            R.string.auth_error_generic,
             result
         )
     }
@@ -208,7 +223,7 @@ class ErrorMessageMapperTest {
         val result = ErrorMessageMapper.findMatchingPattern(error)
 
         assertEquals(
-            "Email address not found. Please check your email and try again.",
+            R.string.auth_error_email_not_found,
             result
         )
     }

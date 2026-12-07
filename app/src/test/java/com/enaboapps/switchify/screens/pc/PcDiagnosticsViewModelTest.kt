@@ -1,5 +1,6 @@
 package com.enaboapps.switchify.screens.pc
 
+import com.enaboapps.switchify.pc.connection.PcDiagnosticEntry
 import com.enaboapps.switchify.pc.connection.PcDiagnosticEvent
 import com.enaboapps.switchify.pc.connection.PcDiagnosticLog
 import kotlinx.coroutines.Dispatchers
@@ -22,9 +23,11 @@ class PcDiagnosticsViewModelTest {
 
     @After fun tearDown() = Dispatchers.resetMain()
 
+    private val describe: (PcDiagnosticEntry) -> String = { it.code }
+
     private fun awaitResult(viewModel: PcDiagnosticsViewModel, output: () -> OutputStream?): Boolean {
         val result = java.util.concurrent.LinkedBlockingQueue<Boolean>()
-        viewModel.exportTo(output) { result.put(it) }
+        viewModel.exportTo(describe, output) { result.put(it) }
         return result.poll(5, java.util.concurrent.TimeUnit.SECONDS)!!
     }
 
@@ -34,7 +37,7 @@ class PcDiagnosticsViewModelTest {
         val viewModel = PcDiagnosticsViewModel(log)
         val bytes = ByteArrayOutputStream()
         assertTrue(awaitResult(viewModel) { bytes })
-        assertEquals(log.export(), bytes.toString(Charsets.UTF_8.name()))
+        assertEquals(log.export(describe), bytes.toString(Charsets.UTF_8.name()))
     }
 
     @Test

@@ -1,6 +1,8 @@
 package com.enaboapps.switchify.switches
 
 import android.view.MotionEvent
+import androidx.annotation.StringRes
+import com.enaboapps.switchify.R
 
 enum class JoystickControl(val armsOnFirstEvent: Boolean) {
     LEFT_STICK(false),
@@ -12,25 +14,25 @@ enum class JoystickControl(val armsOnFirstEvent: Boolean) {
 
 enum class JoystickDirection(
     val code: Int,
-    val displayName: String,
+    @StringRes val nameRes: Int,
     val control: JoystickControl,
     private val positive: Boolean,
     private vararg val axes: Int
 ) {
-    LEFT_STICK_UP(100_001, "Left Stick Up", JoystickControl.LEFT_STICK, false, MotionEvent.AXIS_Y),
-    LEFT_STICK_DOWN(100_002, "Left Stick Down", JoystickControl.LEFT_STICK, true, MotionEvent.AXIS_Y),
-    LEFT_STICK_LEFT(100_003, "Left Stick Left", JoystickControl.LEFT_STICK, false, MotionEvent.AXIS_X),
-    LEFT_STICK_RIGHT(100_004, "Left Stick Right", JoystickControl.LEFT_STICK, true, MotionEvent.AXIS_X),
-    RIGHT_STICK_UP(100_005, "Right Stick Up", JoystickControl.RIGHT_STICK, false, MotionEvent.AXIS_RZ, MotionEvent.AXIS_RY),
-    RIGHT_STICK_DOWN(100_006, "Right Stick Down", JoystickControl.RIGHT_STICK, true, MotionEvent.AXIS_RZ, MotionEvent.AXIS_RY),
-    RIGHT_STICK_LEFT(100_007, "Right Stick Left", JoystickControl.RIGHT_STICK, false, MotionEvent.AXIS_Z, MotionEvent.AXIS_RX),
-    RIGHT_STICK_RIGHT(100_008, "Right Stick Right", JoystickControl.RIGHT_STICK, true, MotionEvent.AXIS_Z, MotionEvent.AXIS_RX),
-    HAT_UP(100_009, "D-pad Up", JoystickControl.HAT, false, MotionEvent.AXIS_HAT_Y),
-    HAT_DOWN(100_010, "D-pad Down", JoystickControl.HAT, true, MotionEvent.AXIS_HAT_Y),
-    HAT_LEFT(100_011, "D-pad Left", JoystickControl.HAT, false, MotionEvent.AXIS_HAT_X),
-    HAT_RIGHT(100_012, "D-pad Right", JoystickControl.HAT, true, MotionEvent.AXIS_HAT_X),
-    LEFT_TRIGGER(100_013, "Left Trigger", JoystickControl.LEFT_TRIGGER, true, MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_BRAKE),
-    RIGHT_TRIGGER(100_014, "Right Trigger", JoystickControl.RIGHT_TRIGGER, true, MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_GAS);
+    LEFT_STICK_UP(100_001, R.string.joystick_left_stick_up, JoystickControl.LEFT_STICK, false, MotionEvent.AXIS_Y),
+    LEFT_STICK_DOWN(100_002, R.string.joystick_left_stick_down, JoystickControl.LEFT_STICK, true, MotionEvent.AXIS_Y),
+    LEFT_STICK_LEFT(100_003, R.string.joystick_left_stick_left, JoystickControl.LEFT_STICK, false, MotionEvent.AXIS_X),
+    LEFT_STICK_RIGHT(100_004, R.string.joystick_left_stick_right, JoystickControl.LEFT_STICK, true, MotionEvent.AXIS_X),
+    RIGHT_STICK_UP(100_005, R.string.joystick_right_stick_up, JoystickControl.RIGHT_STICK, false, MotionEvent.AXIS_RZ, MotionEvent.AXIS_RY),
+    RIGHT_STICK_DOWN(100_006, R.string.joystick_right_stick_down, JoystickControl.RIGHT_STICK, true, MotionEvent.AXIS_RZ, MotionEvent.AXIS_RY),
+    RIGHT_STICK_LEFT(100_007, R.string.joystick_right_stick_left, JoystickControl.RIGHT_STICK, false, MotionEvent.AXIS_Z, MotionEvent.AXIS_RX),
+    RIGHT_STICK_RIGHT(100_008, R.string.joystick_right_stick_right, JoystickControl.RIGHT_STICK, true, MotionEvent.AXIS_Z, MotionEvent.AXIS_RX),
+    HAT_UP(100_009, R.string.joystick_dpad_up, JoystickControl.HAT, false, MotionEvent.AXIS_HAT_Y),
+    HAT_DOWN(100_010, R.string.joystick_dpad_down, JoystickControl.HAT, true, MotionEvent.AXIS_HAT_Y),
+    HAT_LEFT(100_011, R.string.joystick_dpad_left, JoystickControl.HAT, false, MotionEvent.AXIS_HAT_X),
+    HAT_RIGHT(100_012, R.string.joystick_dpad_right, JoystickControl.HAT, true, MotionEvent.AXIS_HAT_X),
+    LEFT_TRIGGER(100_013, R.string.joystick_left_trigger, JoystickControl.LEFT_TRIGGER, true, MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_BRAKE),
+    RIGHT_TRIGGER(100_014, R.string.joystick_right_trigger, JoystickControl.RIGHT_TRIGGER, true, MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_GAS);
 
     fun valueFrom(axisValue: (Int) -> Float, hasAxis: (Int) -> Boolean): Float {
         val axis = axes.firstOrNull(hasAxis) ?: return 0f

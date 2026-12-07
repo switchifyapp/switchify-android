@@ -93,7 +93,7 @@ class AddEditExternalSwitchScreenModel : ViewModel() {
         viewModelScope.launch {
             if (code != null) {
                 val event = store.find(code ?: "", profileId)
-                autoName = code?.toIntOrNull()?.let { SwitchNameGenerator.forKeyCode(it) } ?: ""
+                autoName = code?.toIntOrNull()?.let { SwitchNameGenerator.forKeyCode(context.resources, it) } ?: ""
                 customName = event?.name?.takeIf { it.isNotBlank() }
                 refreshName()
                 val initialPress = event?.pressAction ?: SwitchAction(SwitchAction.ACTION_SELECT)
@@ -142,7 +142,7 @@ class AddEditExternalSwitchScreenModel : ViewModel() {
         }
 
         code = switchCode.toString()
-        autoName = SwitchNameGenerator.forKeyCode(switchCode)
+        autoName = SwitchNameGenerator.forKeyCode(context.resources, switchCode)
         refreshName()
         hasUnsavedChanges.value = true
         validateIfInitialized()

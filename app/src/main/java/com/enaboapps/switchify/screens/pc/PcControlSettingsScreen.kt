@@ -142,7 +142,7 @@ fun PcControlSettingsScreen(navController: NavController, tabBar: @Composable ()
             SettingCard(R.string.pc_settings_forwarding_title, R.string.pc_settings_forwarding_summary) {
                 val labels = PcForwardingPreferences.HOLD_TO_STOP_OPTIONS_MS.associate { milliseconds ->
                     val seconds = (milliseconds / 1000).toInt()
-                    milliseconds.toInt() to pluralStringResource(R.plurals.pc_forwarding_seconds, seconds, seconds)
+                    milliseconds.toInt() to pluralStringResource(R.plurals.duration_seconds, seconds, seconds)
                 }
                 Panel(modifier = Modifier.fillMaxWidth()) {
                     PreferenceValueSelector(

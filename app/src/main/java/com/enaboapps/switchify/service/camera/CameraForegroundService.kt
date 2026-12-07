@@ -120,7 +120,6 @@ class CameraForegroundService : Service(), CameraLifecycle {
         private const val TAG = "CameraForegroundService"
         private const val NOTIFICATION_ID = 2001
         private const val CHANNEL_ID = "camera_processing_channel"
-        private const val CHANNEL_NAME = "Camera Processing"
 
         // Processing configuration
         private const val IMAGE_ANALYSIS_TARGET_RESOLUTION_WIDTH = 640
@@ -711,10 +710,10 @@ class CameraForegroundService : Service(), CameraLifecycle {
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            CHANNEL_NAME,
+            getString(R.string.camera_notification_channel_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Camera processing for accessibility features"
+            description = getString(R.string.camera_notification_channel_description)
             setShowBadge(false)
         }
 
@@ -728,8 +727,8 @@ class CameraForegroundService : Service(), CameraLifecycle {
      */
     private fun createNotification(): Notification {
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Switchify Camera")
-            .setContentText("Processing camera input for accessibility gestures")
+            .setContentTitle(getString(R.string.camera_notification_title))
+            .setContentText(getString(R.string.camera_notification_text))
             .setSmallIcon(android.R.drawable.ic_menu_camera)
             .setOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)

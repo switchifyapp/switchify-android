@@ -72,7 +72,7 @@ fun PcForwardingSurface(onOpenPcs: () -> Unit) {
     val holdToStopMs by viewModel.holdToStopMs.collectAsState()
     val holdToStopLabels = PcForwardingPreferences.HOLD_TO_STOP_OPTIONS_MS.associate { milliseconds ->
         val seconds = (milliseconds / 1000).toInt()
-        milliseconds.toInt() to pluralStringResource(R.plurals.pc_forwarding_seconds, seconds, seconds)
+        milliseconds.toInt() to pluralStringResource(R.plurals.duration_seconds, seconds, seconds)
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current

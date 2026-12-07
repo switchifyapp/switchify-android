@@ -206,6 +206,6 @@ class JoystickDirectionDetectorTest {
         assertEquals(codes.size, codes.toSet().size)
         assertTrue(codes.all { it > 100_000 })
         assertEquals(JoystickDirection.HAT_UP, JoystickDirection.fromCode("100009"))
-        assertEquals("D-pad Up", SwitchNameGenerator.forKeyCode(100_009))
+        assertEquals(JoystickDirection.entries.size, JoystickDirection.entries.map { it.nameRes }.toSet().size)
     }
 }

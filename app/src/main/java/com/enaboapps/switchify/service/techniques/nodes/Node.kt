@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import com.enaboapps.switchify.R
 import com.enaboapps.switchify.service.gestures.GestureManager
 import com.enaboapps.switchify.service.gestures.GesturePoint
 import com.enaboapps.switchify.service.gestures.placement.FingerMode
@@ -170,7 +171,7 @@ class Node(
             node.overlayNodeBounds = OverlayNodeBounds.displayOnly(
                 Rect(node.x, node.y, node.x + node.width, node.y + node.height)
             )
-            node.contentDescription = "Block ${block.position + 1}"
+            node.contentDescription = Resources.getString(R.string.scan_block_label, block.position + 1)
             return node
         }
 
