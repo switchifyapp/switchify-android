@@ -17,13 +17,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+/** What a running repeat is doing. A key repeat and a pointer repeat are stopped and announced differently. */
+enum class PcRepeatKind { MOVE, SCROLL, KEY }
+
 data class PcRemoteSessionState(
-    val repeat: String? = null,
+    val repeat: PcRepeatKind? = null,
     val dragging: Boolean = false,
     val modifiers: List<PcModifierKey> = emptyList(),
     val streamOpen: Boolean = false
 ) {
-    val repeatingKey: Boolean get() = repeat == PcCommandTypes.KEYBOARD_KEY
+    val repeatingKey: Boolean get() = repeat == PcRepeatKind.KEY
 }
 
 fun interface PcRemoteSender {
@@ -197,7 +200,7 @@ class PcRemoteSession(
         val repeatCommand = if (repeatable) repeatCommandFor(command) else null
         val mouseRepeat = profile?.capabilities?.mouseRepeat
         if (repeatCommand != null && repeatCommandsSupported() && mouseRepeat?.supported == true && mouseRepeat.enabled) {
-            return startRepeat(PcCommands.repeatStart(repeatCommand), command.type, null)
+            return startRepeat(repeatCommand)
         }
         return sendAccepted(command, responseModeFor(command.type))
     }
@@ -206,24 +209,24 @@ class PcRemoteSession(
         if (!supports(PcCommandTypes.KEYBOARD_KEY)) return false
         val current = _state.value
         if (current.repeat != null || stopPending) {
-            val ownRepeat = current.repeat == PcCommandTypes.KEYBOARD_KEY && repeatingKey == key
+            val ownRepeat = current.repeat == PcRepeatKind.KEY && repeatingKey == key
             stopRepeatNow()
             if (ownRepeat) return true
             return sendKey(key)
         }
         if (repeatableKey(key)) {
-            return startRepeat(PcCommands.repeatStart(PcRepeatCommand.Key(key)), PcCommandTypes.KEYBOARD_KEY, key)
+            return startRepeat(PcRepeatCommand.Key(key))
         }
         return sendKey(key)
     }
 
-    private suspend fun startRepeat(start: PcCommand, type: String, key: String?): Boolean {
-        val outcome = sender.send(start, PcResponseMode.Ack)
+    private suspend fun startRepeat(command: PcRepeatCommand): Boolean {
+        val outcome = sender.send(PcCommands.repeatStart(command), PcResponseMode.Ack)
         if (outcome != PcSendOutcome.Rejected) repeatMayBeActive = true
         return when (outcome) {
             PcSendOutcome.Accepted -> {
-                repeatingKey = key
-                update { copy(repeat = type) }
+                repeatingKey = (command as? PcRepeatCommand.Key)?.key
+                update { copy(repeat = repeatKindOf(command)) }
                 armSwitchStop()
                 true
             }
@@ -315,6 +318,12 @@ class PcRemoteSession(
             PcCommandTypes.MOUSE_SCROLL -> PcRepeatCommand.Scroll(dx, dy)
             else -> null
         }
+    }
+
+    private fun repeatKindOf(command: PcRepeatCommand): PcRepeatKind = when (command) {
+        is PcRepeatCommand.Move -> PcRepeatKind.MOVE
+        is PcRepeatCommand.Scroll -> PcRepeatKind.SCROLL
+        is PcRepeatCommand.Key -> PcRepeatKind.KEY
     }
 
     private fun reserveRepeatStop(): Boolean {

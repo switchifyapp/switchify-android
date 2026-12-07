@@ -84,10 +84,9 @@ fun SwitchActionSelectionScreen(
             context,
             SwitchEventStore.getInstance().getSwitchEvents(resolvedProfileId)
         )
-        val allowedIds = availableActions.map { it.id }.toSet()
-        val missingIds = validation.missingActionIds - currentActionId
-        missingActions = missingIds
-            .filter { allowedIds.contains(it) }
+        val allowedTypes = availableActions.mapNotNull { it.type }.toSet()
+        missingActions = validation.missingActions
+            .filter { it.id != currentActionId && it in allowedTypes }
             .map { SwitchAction(it) }
     }
 

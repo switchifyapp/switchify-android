@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.enaboapps.switchify.BuildConfig
+import com.enaboapps.switchify.service.techniques.AccessTechnique
+import com.enaboapps.switchify.service.techniques.AccessTechnique.Technique
 import com.enaboapps.switchify.service.window.MenuHighlightHud
 import com.enaboapps.switchify.service.window.ServiceMessageHUD
 import com.enaboapps.switchify.service.window.ServiceStartupSplash
@@ -30,16 +32,17 @@ class AdbTestingBridgeReceiver : BroadcastReceiver() {
             return
         }
         if (actionName == "scan_state") {
-            val technique = com.enaboapps.switchify.service.techniques.AccessTechnique
-            Log.d(TAG, "Scan state: foreground=${ServiceCore.getScanningManager()?.currentForegroundPackage()} current=${technique.getCurrentTechnique()} default=${technique.getStoredTechnique()} temporary=${technique.isTemporaryTechniqueActive()}")
+            val technique = AccessTechnique
+            Log.d(TAG, "Scan state: foreground=${ServiceCore.getScanningManager()?.currentForegroundPackage()} current=${technique.getCurrentTechnique().storedValue} default=${technique.getStoredTechnique()?.storedValue} temporary=${technique.isTemporaryTechniqueActive()}")
             return
         }
         if (actionName == "scan_technique") {
             val manager = ServiceCore.getScanningManager() ?: return
-            when (intent.getStringExtra("technique")) {
-                "item_scan" -> manager.setItemScanType()
-                "point_scan" -> manager.setPointScanType()
-                "radar" -> manager.setRadarType()
+            when (Technique.fromStored(intent.getStringExtra("technique"))) {
+                Technique.ITEM_SCAN -> manager.setItemScanType()
+                Technique.POINT_SCAN -> manager.setPointScanType()
+                Technique.RADAR -> manager.setRadarType()
+                Technique.MENU, null -> Unit
             }
             return
         }

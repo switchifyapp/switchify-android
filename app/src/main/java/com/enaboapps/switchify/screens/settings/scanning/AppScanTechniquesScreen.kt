@@ -48,7 +48,7 @@ internal class AppScanTechniquesScreenModel(context: Context) : ViewModel() {
         if (key == PreferenceManager.PREFERENCE_KEY_APP_SCAN_TECHNIQUES) currentRules.value = settings.rules()
     }
     init { preferences.registerChangeListener(listener) }
-    fun setRule(app: String, technique: String?) = settings.setRule(app, technique)
+    fun setRule(app: String, technique: AccessTechnique.Technique?) = settings.setRule(app, technique)
     override fun onCleared() { preferences.unregisterChangeListener(listener) }
 }
 
@@ -101,7 +101,7 @@ fun AppScanTechniquesScreen(navController: NavController) {
                     modifier = Modifier.selectableGroup(),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)
                 ) {
-                    AppScanTechniqueSettings.techniques.forEach { technique ->
+                    AccessTechnique.Technique.SCAN_TECHNIQUES.forEach { technique ->
                         PickerOption(
                             label = AccessTechnique.getName(technique),
                             selected = currentRule == technique,

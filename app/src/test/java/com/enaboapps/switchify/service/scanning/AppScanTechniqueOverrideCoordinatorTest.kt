@@ -21,7 +21,7 @@ class AppScanTechniqueOverrideCoordinatorTest {
     fun emptyAndInvalidRulesDoNotOverrideAnyApp() {
         assertTrue(AppScanTechniqueSettings.decode("{}").isEmpty())
         assertTrue(AppScanTechniqueSettings.decode("invalid").isEmpty())
-        assertEquals(mapOf("app" to "radar"), AppScanTechniqueSettings.decode("{\"app\":\"radar\",\"bad\":\"menu\"}"))
+        assertEquals(mapOf("app" to AccessTechnique.Technique.RADAR), AppScanTechniqueSettings.decode("{\"app\":\"radar\",\"bad\":\"menu\"}"))
     }
 
     @Test
@@ -272,7 +272,7 @@ class AppScanTechniqueOverrideCoordinatorTest {
     @Test
     fun ruleEditsRespectManualChoiceAndRemovalRestoresDefault() = runTest {
         val controller = CountingScanModeController(AccessTechnique.Technique.POINT_SCAN)
-        var rule: String? = AccessTechnique.Technique.ITEM_SCAN
+        var rule: AccessTechnique.Technique? = AccessTechnique.Technique.ITEM_SCAN
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
         val coordinator = AppScanTechniqueOverrideCoordinator(controller, AppScanTechniquePolicy { rule },
             AppScanTechniqueOverrideMenuActions(dispatcher, { false }, {}), dispatcher)
@@ -322,25 +322,25 @@ class AppScanTechniqueOverrideCoordinatorTest {
     )
 
     private class CountingScanModeController(
-        initialTechnique: String,
-        private var preferredTechnique: String = initialTechnique
+        initialTechnique: AccessTechnique.Technique,
+        private var preferredTechnique: AccessTechnique.Technique = initialTechnique
     ) : ScanModeController {
         private var technique = initialTechnique
         private var temporary = false
         var temporaryCalls = 0
         var restoreCalls = 0
 
-        override fun currentTechnique(): String = technique
-        override fun preferredTechnique(): String = preferredTechnique
+        override fun currentTechnique(): AccessTechnique.Technique = technique
+        override fun preferredTechnique(): AccessTechnique.Technique = preferredTechnique
         override fun isTemporaryTechniqueActive(): Boolean = temporary
 
-        override fun setTemporaryTechnique(technique: String) {
+        override fun setTemporaryTechnique(technique: AccessTechnique.Technique) {
             temporaryCalls++
             this.technique = technique
             temporary = true
         }
 
-        override fun restoreTemporaryTechnique(technique: String) {
+        override fun restoreTemporaryTechnique(technique: AccessTechnique.Technique) {
             if (!temporary) return
             restoreCalls++
             this.technique = technique
@@ -348,7 +348,7 @@ class AppScanTechniqueOverrideCoordinatorTest {
             temporary = false
         }
 
-        fun setPersistentTechnique(technique: String) {
+        fun setPersistentTechnique(technique: AccessTechnique.Technique) {
             this.technique = technique
             preferredTechnique = technique
             temporary = false

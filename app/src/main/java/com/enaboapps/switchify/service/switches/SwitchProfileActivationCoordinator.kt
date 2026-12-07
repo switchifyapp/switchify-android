@@ -8,6 +8,7 @@ import com.enaboapps.switchify.service.core.ServiceCore
 import com.enaboapps.switchify.service.window.MessageSeverity
 import com.enaboapps.switchify.service.window.ServiceMessageHUD
 import com.enaboapps.switchify.switches.SwitchAction
+import com.enaboapps.switchify.switches.SwitchConfigValidationResult
 import com.enaboapps.switchify.switches.SwitchConfigValidator
 import com.enaboapps.switchify.switches.SwitchEventKind
 import com.enaboapps.switchify.switches.SwitchEventStore
@@ -78,8 +79,7 @@ internal class SwitchProfileActivationCoordinator(
                     generation,
                     profileId,
                     SwitchProfileActivationFailure.INVALID,
-                    validation.missingActionIds,
-                    validation.unsupportedActionIds
+                    validation
                 )
                 return@launch
             }
@@ -254,8 +254,7 @@ internal class SwitchProfileActivationCoordinator(
         generation: Long
     ) = withContext(NonCancellable) {
         var failureReason = SwitchProfileActivationFailure.STORAGE
-        var missingActionIds = emptySet<Int>()
-        var unsupportedActionIds = emptySet<Int>()
+        var invalidValidation: SwitchConfigValidationResult? = null
         val store = SwitchEventStore.getInstance()
         val activated = repository.commitActiveProfile(
             profileId = verifying.profile.id,
@@ -264,8 +263,7 @@ internal class SwitchProfileActivationCoordinator(
                 val validation = validate(target)
                 if (!validation.isValid) {
                     failureReason = SwitchProfileActivationFailure.INVALID
-                    missingActionIds = validation.missingActionIds
-                    unsupportedActionIds = validation.unsupportedActionIds
+                    invalidValidation = validation
                     return@commitActiveProfile false
                 }
                 if (target.switches.any { it.kind == SwitchEventKind.CAMERA } &&
@@ -295,8 +293,7 @@ internal class SwitchProfileActivationCoordinator(
                 generation,
                 verifying.profile.id,
                 failureReason,
-                missingActionIds,
-                unsupportedActionIds,
+                invalidValidation,
                 verifying.confirmationMode
             )
             return@withContext
@@ -334,8 +331,7 @@ internal class SwitchProfileActivationCoordinator(
         generation: Long,
         profileId: String,
         reason: SwitchProfileActivationFailure,
-        missingActionIds: Set<Int> = emptySet(),
-        unsupportedActionIds: Set<Int> = emptySet(),
+        validation: SwitchConfigValidationResult? = null,
         confirmationMode: SwitchProfileConfirmationMode =
             SwitchProfileConfirmationMode.INPUT_ACTION
     ) {
@@ -356,22 +352,13 @@ internal class SwitchProfileActivationCoordinator(
             ServiceBridge.ServiceEvent.SwitchProfileActivationFailed(
                 profileId,
                 reason,
-                missingActionIds,
-                unsupportedActionIds
+                validation?.missingActions.orEmpty(),
+                validation?.unsupportedActions.orEmpty()
             )
         )
         val message = when (reason) {
             SwitchProfileActivationFailure.CAMERA_PERMISSION -> context.getString(R.string.switch_profile_camera_permission_required)
-            SwitchProfileActivationFailure.INVALID -> when {
-                missingActionIds.isNotEmpty() -> context.getString(
-                    R.string.switch_profile_missing_actions,
-                    missingActionIds.joinToString { SwitchAction(it).getActionName() }
-                )
-                else -> context.getString(
-                    R.string.switch_profile_unsupported_actions,
-                    unsupportedActionIds.joinToString { SwitchAction(it).getActionName() }
-                )
-            }
+            SwitchProfileActivationFailure.INVALID -> invalidMessage(validation)
             SwitchProfileActivationFailure.NOT_FOUND,
             SwitchProfileActivationFailure.ALREADY_ACTIVE,
             SwitchProfileActivationFailure.STORAGE,
@@ -388,6 +375,23 @@ internal class SwitchProfileActivationCoordinator(
                 confirmationStarted = false
             }
         }
+    }
+
+    private fun invalidMessage(validation: SwitchConfigValidationResult?): String {
+        val missing = validation?.missingActions.orEmpty()
+        if (missing.isNotEmpty()) {
+            return context.getString(
+                R.string.switch_profile_missing_actions,
+                missing.joinToString { SwitchAction(it).getActionName() }
+            )
+        }
+        val unsupportedNames = validation?.unsupportedActions.orEmpty().map { SwitchAction(it).getActionName() }
+        val unknownNames =
+            if (validation?.hasUnknownActions == true) listOf(context.getString(R.string.unknown)) else emptyList()
+        return context.getString(
+            R.string.switch_profile_unsupported_actions,
+            (unsupportedNames + unknownNames).joinToString()
+        )
     }
 
     private fun validate(profile: SwitchProfile) = SwitchConfigValidator.validate(context, profile.switches)

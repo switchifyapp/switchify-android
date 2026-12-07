@@ -64,7 +64,7 @@ class PcRemoteSessionTest {
         val sender = FakeRemoteSender()
         val session = session(sender)
         session.mouse(PcCommands.move(10.0, 0.0), repeatable = true)
-        assertEquals("mouse.move", session.snapshot().repeat)
+        assertEquals(PcRepeatKind.MOVE, session.snapshot().repeat)
         assertTrue(session.mouse(PcCommands.click()))
         assertEquals(listOf(moveRepeat, stop), sender.calls)
         assertNull(session.snapshot().repeat)
@@ -75,7 +75,7 @@ class PcRemoteSessionTest {
         val sender = FakeRemoteSender()
         val session = session(sender)
         session.key("ArrowDown")
-        assertEquals("keyboard.key", session.snapshot().repeat)
+        assertEquals(PcRepeatKind.KEY, session.snapshot().repeat)
         session.key("ArrowDown")
         assertNull(session.snapshot().repeat)
         assertEquals(listOf(keyRepeat("ArrowDown"), stop), sender.calls)
@@ -233,7 +233,7 @@ class PcRemoteSessionTest {
         }
         assertEquals(listOf(key("Enter"), key("a"), key("Escape")), sender.calls)
         session.key("ArrowDown")
-        assertEquals("keyboard.key", session.snapshot().repeat)
+        assertEquals(PcRepeatKind.KEY, session.snapshot().repeat)
     }
 
     @Test
@@ -283,7 +283,7 @@ class PcRemoteSessionTest {
         session.mouse(PcCommands.move(-10.0, 0.0), repeatable = true)
         stale()
         runCurrent()
-        assertEquals("mouse.move", session.snapshot().repeat)
+        assertEquals(PcRepeatKind.MOVE, session.snapshot().repeat)
         assertTrue(switchStop.press())
         runCurrent()
         assertNull(session.snapshot().repeat)
@@ -361,7 +361,7 @@ class PcRemoteSessionTest {
         assertEquals(listOf("mouse.repeat.start", "mouse.repeat.stop", "mouse.repeat.start"), sender.types)
         assertEquals(PcResponseMode.Ack, sender.calls[1].mode)
         assertNull(old.snapshot().repeat)
-        assertEquals("mouse.move", replacement.snapshot().repeat)
+        assertEquals(PcRepeatKind.MOVE, replacement.snapshot().repeat)
     }
 
     @Test
@@ -369,7 +369,7 @@ class PcRemoteSessionTest {
         val sender = FakeRemoteSender()
         val session = session(sender)
         session.mouse(PcCommands.scroll(0.0, 5.0), repeatable = true)
-        assertEquals("mouse.scroll", session.snapshot().repeat)
+        assertEquals(PcRepeatKind.SCROLL, session.snapshot().repeat)
         assertEquals("{\"command\":{\"type\":\"mouse.scroll\",\"payload\":{\"dx\":0,\"dy\":5}}}", sender.calls[0].payload)
 
         val plain = FakeRemoteSender()

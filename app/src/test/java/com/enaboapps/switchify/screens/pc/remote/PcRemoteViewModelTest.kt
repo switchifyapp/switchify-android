@@ -6,6 +6,7 @@ import com.enaboapps.switchify.pc.protocol.PcCommands
 import com.enaboapps.switchify.pc.protocol.PcModifierKey
 import com.enaboapps.switchify.pc.protocol.PcPlatform
 import com.enaboapps.switchify.pc.remote.PcRemoteSurface
+import com.enaboapps.switchify.pc.remote.PcRepeatKind
 import com.enaboapps.switchify.pc.remote.PcTypingMode
 import com.enaboapps.switchify.pc.remote.remoteProfile
 import com.enaboapps.switchify.pc.storage.PcSavedPc
@@ -89,7 +90,7 @@ class PcRemoteViewModelTest {
         advanceUntilIdle()
 
         assertEquals(emptyList<String>(), connection.sender.types)
-        assertEquals("mouse.move", viewModel.holder.value!!.session.snapshot().repeat)
+        assertEquals(PcRepeatKind.MOVE, viewModel.holder.value!!.session.snapshot().repeat)
     }
 
     @Test

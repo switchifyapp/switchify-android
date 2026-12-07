@@ -16,7 +16,7 @@ class SwitchConfigValidatorTest {
         )
 
         assertFalse(result.isValid)
-        assertEquals(setOf(SwitchActionType.SELECT.id), result.missingActionIds)
+        assertEquals(setOf(SwitchActionType.SELECT), result.missingActions)
     }
 
     @Test
@@ -42,8 +42,8 @@ class SwitchConfigValidatorTest {
         )
 
         assertEquals(
-            setOf(SwitchActionType.MOVE_TO_NEXT_ITEM.id, SwitchActionType.MOVE_TO_PREVIOUS_ITEM.id),
-            result.missingActionIds
+            setOf(SwitchActionType.MOVE_TO_NEXT_ITEM, SwitchActionType.MOVE_TO_PREVIOUS_ITEM),
+            result.missingActions
         )
     }
 
@@ -67,8 +67,8 @@ class SwitchConfigValidatorTest {
         )
 
         assertEquals(
-            setOf(SwitchActionType.MOVE_TO_NEXT_ITEM.id, SwitchActionType.MOVE_TO_PREVIOUS_ITEM.id),
-            result.missingActionIds
+            setOf(SwitchActionType.MOVE_TO_NEXT_ITEM, SwitchActionType.MOVE_TO_PREVIOUS_ITEM),
+            result.missingActions
         )
     }
 
@@ -85,8 +85,9 @@ class SwitchConfigValidatorTest {
         )
 
         assertFalse(result.isValid)
-        assertTrue(result.missingActionIds.isEmpty())
-        assertEquals(setOf(SwitchActionType.MOVE_TO_NEXT_ITEM.id, 999), result.unsupportedActionIds)
+        assertTrue(result.missingActions.isEmpty())
+        assertEquals(setOf(SwitchActionType.MOVE_TO_NEXT_ITEM), result.unsupportedActions)
+        assertTrue(result.hasUnknownActions)
     }
 
     @Test
@@ -109,7 +110,7 @@ class SwitchConfigValidatorTest {
         )
 
         assertFalse(result.isValid)
-        assertEquals(setOf(SwitchActionType.SELECT.id), result.missingActionIds)
+        assertEquals(setOf(SwitchActionType.SELECT), result.missingActions)
     }
 
     @Test
@@ -121,7 +122,8 @@ class SwitchConfigValidatorTest {
         )
 
         assertTrue(result.isValid)
-        assertTrue(result.unsupportedActionIds.isEmpty())
+        assertTrue(result.unsupportedActions.isEmpty())
+        assertFalse(result.hasUnknownActions)
     }
 
     private fun event(code: String, pressAction: Int, vararg holdActions: Int) = SwitchEvent(

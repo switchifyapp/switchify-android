@@ -4,12 +4,17 @@ import android.content.Context
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.service.scanning.ScanMode
 
+/**
+ * [hasUnknownActions] is true when a switch uses an action id this version does not know,
+ * for example one written by a newer app version. Such a configuration is not valid.
+ */
 internal data class SwitchConfigValidationResult(
-    val missingActionIds: Set<Int>,
-    val unsupportedActionIds: Set<Int>
+    val missingActions: Set<SwitchActionType>,
+    val unsupportedActions: Set<SwitchActionType>,
+    val hasUnknownActions: Boolean
 ) {
     val isValid: Boolean
-        get() = missingActionIds.isEmpty() && unsupportedActionIds.isEmpty()
+        get() = missingActions.isEmpty() && unsupportedActions.isEmpty() && !hasUnknownActions
 }
 
 internal object SwitchConfigValidator {
@@ -32,21 +37,23 @@ internal object SwitchConfigValidator {
         holdEnabled: Boolean
     ): SwitchConfigValidationResult {
         val scanMode = ScanMode.fromId(storedScanMode).id
-        val configured = SwitchHoldPolicy.configuredActionIds(events, holdEnabled)
-        val supported = SupportedActionsPolicy.supportedActionIdsForMode(scanMode) + SwitchActionType.NONE.id
+        val configured = SwitchHoldPolicy.configuredActions(events, holdEnabled).map { it.type }.toSet()
+        val known = configured.filterNotNull().toSet()
+        val supported = SupportedActionsPolicy.supportedActionTypesForMode(scanMode) + SwitchActionType.NONE
         return SwitchConfigValidationResult(
-            missingActionIds = requiredActionIds(scanMode) - configured,
-            unsupportedActionIds = configured - supported
+            missingActions = requiredActions(scanMode) - known,
+            unsupportedActions = known - supported,
+            hasUnknownActions = null in configured
         )
     }
 
-    private fun requiredActionIds(scanMode: String): Set<Int> = when (scanMode) {
+    private fun requiredActions(scanMode: String): Set<SwitchActionType> = when (scanMode) {
         ScanMode.Modes.MODE_MANUAL -> setOf(
-            SwitchActionType.SELECT.id,
-            SwitchActionType.MOVE_TO_NEXT_ITEM.id,
-            SwitchActionType.MOVE_TO_PREVIOUS_ITEM.id
+            SwitchActionType.SELECT,
+            SwitchActionType.MOVE_TO_NEXT_ITEM,
+            SwitchActionType.MOVE_TO_PREVIOUS_ITEM
         )
 
-        else -> setOf(SwitchActionType.SELECT.id)
+        else -> setOf(SwitchActionType.SELECT)
     }
 }

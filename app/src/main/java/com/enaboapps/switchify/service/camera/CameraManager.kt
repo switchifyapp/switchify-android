@@ -60,14 +60,14 @@ class CameraManager(
 
         Log.d(
             TAG,
-            "evaluateAndUpdateCameraState - technique: $currentTechnique, hasSwitch: $hasCameraSwitch"
+            "evaluateAndUpdateCameraState - technique: ${currentTechnique.storedValue}, hasSwitch: $hasCameraSwitch"
         )
 
         Logger.log(
             LogEvent.CameraStateEvaluated,
             data = mapOf(
                 "result" to "evaluated",
-                "technique" to currentTechnique,
+                "technique" to currentTechnique.storedValue,
                 "should_have_camera" to hasCameraSwitch,
                 "has_camera_switch" to hasCameraSwitch,
                 "camera_active" to isCameraActive()

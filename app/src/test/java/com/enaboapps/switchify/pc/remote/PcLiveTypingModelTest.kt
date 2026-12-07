@@ -128,7 +128,7 @@ class PcLiveTypingModelTest {
 
         assertEquals(R.string.pc_remote_profile_restored_announcement, PcRemotePresentation.profileAnnouncement(PcProfileStatus.Ready, PcProfileStatus.Recovering))
         assertNull(PcRemotePresentation.profileAnnouncement(PcProfileStatus.Ready, null))
-        assertEquals(R.string.pc_repeat_stop_repeating, PcRemotePresentation.repeatStopLabel("keyboard.key"))
-        assertEquals(R.string.pc_repeat_stop_movement, PcRemotePresentation.repeatStopLabel("mouse.scroll"))
+        assertEquals(R.string.pc_repeat_stop_repeating, PcRemotePresentation.repeatStopLabel(PcRepeatKind.KEY))
+        assertEquals(R.string.pc_repeat_stop_movement, PcRemotePresentation.repeatStopLabel(PcRepeatKind.SCROLL))
     }
 }

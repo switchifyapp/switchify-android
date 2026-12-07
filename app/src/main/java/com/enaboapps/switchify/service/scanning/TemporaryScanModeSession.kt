@@ -3,18 +3,18 @@ package com.enaboapps.switchify.service.scanning
 import com.enaboapps.switchify.service.techniques.AccessTechnique
 
 interface ScanModeController {
-    fun currentTechnique(): String
-    fun preferredTechnique(): String
+    fun currentTechnique(): AccessTechnique.Technique
+    fun preferredTechnique(): AccessTechnique.Technique
     fun isTemporaryTechniqueActive(): Boolean
-    fun setTemporaryTechnique(technique: String)
-    fun restoreTemporaryTechnique(technique: String)
+    fun setTemporaryTechnique(technique: AccessTechnique.Technique)
+    fun restoreTemporaryTechnique(technique: AccessTechnique.Technique)
 }
 
 class ScanningManagerScanModeController(
     private val scanningManager: ScanningManager
 ) : ScanModeController {
-    override fun currentTechnique(): String = AccessTechnique.getCurrentTechnique()
-    override fun preferredTechnique(): String =
+    override fun currentTechnique(): AccessTechnique.Technique = AccessTechnique.getCurrentTechnique()
+    override fun preferredTechnique(): AccessTechnique.Technique =
         if (currentTechnique() == AccessTechnique.Technique.MENU) {
             AccessTechnique.getStoredTechnique() ?: AccessTechnique.Technique.ITEM_SCAN
         } else {
@@ -22,22 +22,22 @@ class ScanningManagerScanModeController(
         }
     override fun isTemporaryTechniqueActive(): Boolean =
         AccessTechnique.isTemporaryTechniqueActive()
-    override fun setTemporaryTechnique(technique: String) =
+    override fun setTemporaryTechnique(technique: AccessTechnique.Technique) =
         scanningManager.setTemporaryScanType(technique)
-    override fun restoreTemporaryTechnique(technique: String) =
+    override fun restoreTemporaryTechnique(technique: AccessTechnique.Technique) =
         scanningManager.restoreTemporaryScanType(technique)
 }
 
 class TemporaryScanModeSession internal constructor(
     private val controller: ScanModeController,
-    private val targetTechnique: String
+    private val targetTechnique: AccessTechnique.Technique
 ) {
     constructor(
         scanningManager: ScanningManager,
-        targetTechnique: String
+        targetTechnique: AccessTechnique.Technique
     ) : this(ScanningManagerScanModeController(scanningManager), targetTechnique)
 
-    private var previousTechnique: String? = null
+    private var previousTechnique: AccessTechnique.Technique? = null
     private var started = false
     private var overrideApplied = false
 
@@ -61,14 +61,6 @@ class TemporaryScanModeSession internal constructor(
         if (!overrideApplied) return
         overrideApplied = false
         if (!controller.isTemporaryTechniqueActive() || controller.currentTechnique() != targetTechnique) return
-        if (previous in supportedTechniques) controller.restoreTemporaryTechnique(previous)
-    }
-
-    private companion object {
-        val supportedTechniques = setOf(
-            AccessTechnique.Technique.POINT_SCAN,
-            AccessTechnique.Technique.RADAR,
-            AccessTechnique.Technique.ITEM_SCAN
-        )
+        if (previous in AccessTechnique.Technique.SCAN_TECHNIQUES) controller.restoreTemporaryTechnique(previous)
     }
 }

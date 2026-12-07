@@ -14,11 +14,10 @@ internal object SwitchHoldPolicy {
         enabled: Boolean
     ): List<SwitchAction> = if (enabled) switchEvent.holdActions else emptyList()
 
-    fun configuredActionIds(
+    fun configuredActions(
         switchEvents: Iterable<SwitchEvent>,
         holdEnabled: Boolean
-    ): Set<Int> = switchEvents.flatMap { switchEvent ->
-        listOf(switchEvent.pressAction.id) +
-            effectiveHoldActions(switchEvent, holdEnabled).map { it.id }
-    }.toSet()
+    ): List<SwitchAction> = switchEvents.flatMap { switchEvent ->
+        listOf(switchEvent.pressAction) + effectiveHoldActions(switchEvent, holdEnabled)
+    }
 }

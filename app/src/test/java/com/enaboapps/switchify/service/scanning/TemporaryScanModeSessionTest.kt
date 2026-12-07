@@ -65,8 +65,11 @@ class TemporaryScanModeSessionTest {
     }
 
     @Test
-    fun closeDoesNotRestoreUnknownPreviousTechnique() {
-        val controller = FakeScanModeController("unknown_technique")
+    fun closeDoesNotRestoreStoredMenuAsPreviousTechnique() {
+        val controller = FakeScanModeController(
+            initialTechnique = AccessTechnique.Technique.POINT_SCAN,
+            preferredTechnique = AccessTechnique.Technique.MENU
+        )
         val session = TemporaryScanModeSession(controller, AccessTechnique.Technique.ITEM_SCAN)
 
         session.start()
@@ -119,23 +122,23 @@ class TemporaryScanModeSessionTest {
 }
 
 internal class FakeScanModeController(
-    initialTechnique: String,
-    private var preferredTechnique: String = initialTechnique
+    initialTechnique: AccessTechnique.Technique,
+    private var preferredTechnique: AccessTechnique.Technique = initialTechnique
 ) : ScanModeController {
     private var technique = initialTechnique
     private var temporary = false
     var restoreCalls = 0
 
-    override fun currentTechnique(): String = technique
-    override fun preferredTechnique(): String = preferredTechnique
+    override fun currentTechnique(): AccessTechnique.Technique = technique
+    override fun preferredTechnique(): AccessTechnique.Technique = preferredTechnique
     override fun isTemporaryTechniqueActive(): Boolean = temporary
 
-    override fun setTemporaryTechnique(technique: String) {
+    override fun setTemporaryTechnique(technique: AccessTechnique.Technique) {
         this.technique = technique
         temporary = true
     }
 
-    override fun restoreTemporaryTechnique(technique: String) {
+    override fun restoreTemporaryTechnique(technique: AccessTechnique.Technique) {
         if (!temporary) return
         restoreCalls++
         this.technique = technique
@@ -143,7 +146,7 @@ internal class FakeScanModeController(
         temporary = false
     }
 
-    fun setPersistentTechnique(technique: String) {
+    fun setPersistentTechnique(technique: AccessTechnique.Technique) {
         this.technique = technique
         preferredTechnique = technique
         temporary = false

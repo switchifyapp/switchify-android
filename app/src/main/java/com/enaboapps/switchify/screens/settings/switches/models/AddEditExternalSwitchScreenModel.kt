@@ -93,13 +93,13 @@ class AddEditExternalSwitchScreenModel : ViewModel() {
                 customName = event?.name?.takeIf { it.isNotBlank() }
                 refreshName()
                 val initialPress = event?.pressAction ?: SwitchAction(SwitchActionType.SELECT)
-                val allowed = SupportedActionsPolicy.supportedActionIds(context)
+                val allowed = SupportedActionsPolicy.supportedActionTypes(context)
                 pressAction.value =
-                    if (allowed.contains(initialPress.id)) initialPress else SwitchAction(
+                    if (initialPress.type in allowed) initialPress else SwitchAction(
                         SwitchActionType.SELECT.id
                     )
                 longPressActions.value = (event?.holdActions ?: emptyList()).map { a ->
-                    if (allowed.contains(a.id)) a else SwitchAction(SwitchActionType.SELECT)
+                    if (a.type in allowed) a else SwitchAction(SwitchActionType.SELECT)
                 }
                 updateAllowLongPress(context)
                 shouldSave.value = true

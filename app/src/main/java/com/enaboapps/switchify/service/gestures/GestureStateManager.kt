@@ -4,6 +4,7 @@ import android.graphics.PointF
 import android.util.Log
 import com.enaboapps.switchify.service.gestures.data.GestureType
 import com.enaboapps.switchify.service.gestures.placement.FingerPlacement
+import com.enaboapps.switchify.service.techniques.AccessTechnique
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -41,7 +42,7 @@ object GestureStateManager {
     private var autoSelectJob: Job? = null
 
     // Selection context state
-    private val methodTypeInvokedForStartScanning = AtomicReference<String?>(null)
+    private val methodTypeInvokedForStartScanning = AtomicReference<AccessTechnique.Technique?>(null)
 
     // Visual feedback coordination state
     private val activeVisualFeedback = AtomicBoolean(false)
@@ -295,14 +296,14 @@ object GestureStateManager {
     /**
      * Sets the method type that invoked start scanning action.
      */
-    fun setMethodTypeForStartScanning(methodType: String?) {
+    fun setMethodTypeForStartScanning(methodType: AccessTechnique.Technique?) {
         methodTypeInvokedForStartScanning.set(methodType)
     }
 
     /**
      * Gets the method type that invoked start scanning action.
      */
-    fun getMethodTypeForStartScanning(): String? = methodTypeInvokedForStartScanning.get()
+    fun getMethodTypeForStartScanning(): AccessTechnique.Technique? = methodTypeInvokedForStartScanning.get()
 
     // === Visual Feedback State Management ===
 

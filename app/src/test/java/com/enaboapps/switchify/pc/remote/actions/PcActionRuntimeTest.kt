@@ -6,6 +6,7 @@ import com.enaboapps.switchify.pc.protocol.PcPointerProfile
 import com.enaboapps.switchify.pc.remote.FakeRemoteSender
 import com.enaboapps.switchify.pc.remote.InMemoryPcRemotePreferences
 import com.enaboapps.switchify.pc.remote.PcRemoteSession
+import com.enaboapps.switchify.pc.remote.PcRepeatKind
 import com.enaboapps.switchify.pc.remote.PcText
 import com.enaboapps.switchify.pc.remote.PcTypingMode
 import com.enaboapps.switchify.pc.remote.allRemoteCommands
@@ -111,7 +112,7 @@ class PcActionRuntimeTest {
         )
         PcActionRuntime.execute(action("key.ArrowDown"), setup.context)
         assertEquals("mouse.repeat.start", setup.sender.calls.last().type)
-        assertEquals("keyboard.key", setup.session.snapshot().repeat)
+        assertEquals(PcRepeatKind.KEY, setup.session.snapshot().repeat)
 
         PcActionRuntime.execute(action("key.ArrowDown"), setup.context)
         assertNull(setup.session.snapshot().repeat)

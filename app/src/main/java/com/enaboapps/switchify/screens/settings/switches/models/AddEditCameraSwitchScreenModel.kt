@@ -46,9 +46,9 @@ class AddEditCameraSwitchScreenModel : ViewModel() {
             event?.let {
                 customName = it.name.takeIf { stored -> stored.isNotBlank() }
                 selectedGesture.value = CameraSwitchFacialGesture(it.code)
-                val allowed = SupportedActionsPolicy.supportedActionIds(context)
+                val allowed = SupportedActionsPolicy.supportedActionTypes(context)
                 action.value =
-                    if (allowed.contains(it.pressAction.id)) it.pressAction else SwitchAction(
+                    if (it.pressAction.type in allowed) it.pressAction else SwitchAction(
                         SwitchActionType.SELECT.id
                     )
             }

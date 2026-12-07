@@ -6,7 +6,7 @@ import org.junit.Before
 import org.junit.Test
 
 class AccessTechniqueTest {
-    private lateinit var originalTechnique: String
+    private lateinit var originalTechnique: AccessTechnique.Technique
     private var originalTemporaryTechniqueActive = false
     private var originalObserver: AccessTechniqueObserver? = null
 
@@ -31,19 +31,19 @@ class AccessTechniqueTest {
     @Test
     fun unchangedPersistentTechniqueDoesNotNotifyObserverOnReload() {
         AccessTechnique.setCurrentTechnique(AccessTechnique.Technique.ITEM_SCAN)
-        val observedTechniques = mutableListOf<String>()
+        val observedTechniques = mutableListOf<AccessTechnique.Technique>()
         AccessTechnique.observer = observer(observedTechniques)
 
         AccessTechnique.reloadFromPreferences()
 
-        assertEquals(emptyList<String>(), observedTechniques)
+        assertEquals(emptyList<AccessTechnique.Technique>(), observedTechniques)
     }
 
     @Test
     fun temporaryTechniqueNotifiesObserverOnReload() {
         AccessTechnique.setCurrentTechnique(AccessTechnique.Technique.POINT_SCAN)
         AccessTechnique.setTemporaryTechnique(AccessTechnique.Technique.ITEM_SCAN)
-        val observedTechniques = mutableListOf<String>()
+        val observedTechniques = mutableListOf<AccessTechnique.Technique>()
         AccessTechnique.observer = observer(observedTechniques)
 
         AccessTechnique.reloadFromPreferences()
@@ -51,9 +51,9 @@ class AccessTechniqueTest {
         assertEquals(listOf(AccessTechnique.Technique.ITEM_SCAN), observedTechniques)
     }
 
-    private fun observer(observedTechniques: MutableList<String>) =
+    private fun observer(observedTechniques: MutableList<AccessTechnique.Technique>) =
         object : AccessTechniqueObserver {
-            override fun onAccessTechniqueChanged(accessTechnique: String) {
+            override fun onAccessTechniqueChanged(accessTechnique: AccessTechnique.Technique) {
                 observedTechniques.add(accessTechnique)
             }
         }

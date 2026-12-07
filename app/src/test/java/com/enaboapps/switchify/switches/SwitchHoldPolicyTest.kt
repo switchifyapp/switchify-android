@@ -30,8 +30,8 @@ class SwitchHoldPolicyTest {
 
     @Test
     fun configuredActionsExcludeDisabledHoldActions() {
-        val configured = SwitchHoldPolicy.configuredActionIds(listOf(event), false)
+        val configured = SwitchHoldPolicy.configuredActions(listOf(event), false)
 
-        assertEquals(setOf(SwitchActionType.SELECT.id), configured)
+        assertEquals(listOf(SwitchAction(SwitchActionType.SELECT)), configured)
     }
 }
