@@ -16,6 +16,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.CancellationException
 
 /**
  * Repository for managing stats data.
@@ -183,6 +184,8 @@ class StatsRepository(context: Context) {
                 preferences.edit { putBoolean(MILESTONE_1000_REACHED, true) }
                 android.util.Log.i("StatsRepository", "Milestone reached: 1000 switch presses")
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             android.util.Log.e("StatsRepository", "Error checking milestones", e)
             Logger.log(
@@ -229,6 +232,8 @@ class StatsRepository(context: Context) {
                 "StatsRepository",
                 "All stats data cleared successfully: $eventsDeleted events"
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             android.util.Log.e("StatsRepository", "Error clearing stats data", e)
             Logger.log(

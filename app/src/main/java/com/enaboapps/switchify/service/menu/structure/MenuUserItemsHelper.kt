@@ -4,6 +4,7 @@ import android.util.Log
 import com.enaboapps.switchify.service.core.SwitchifyAccessibilityService
 import com.enaboapps.switchify.service.menu.MenuItem
 import com.enaboapps.switchify.service.menu.database.MenuConfigurationRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
@@ -101,6 +102,8 @@ object MenuUserItemsHelper {
         } catch (e: TimeoutCancellationException) {
             Log.e(TAG, "Timeout loading user-added items for menu: $menuId", e)
             emptyList()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Failed to load user-added items for menu: $menuId", e)
             emptyList()

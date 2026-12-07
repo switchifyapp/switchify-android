@@ -168,6 +168,8 @@ class PcConnectionManager(
             invalidSavedDesktopIds -= desktopId
             loadNow()
             true
+        } catch (error: CancellationException) {
+            throw error
         } catch (_: Exception) {
             diagnostics.add(PcDiagnosticEvent.UnpairFailed, PcDiagnosticLevel.Warning)
             set(PcConnectionState.Failed(PcConnectionFailure.UnpairFailed, orderedSaved()))
@@ -268,6 +270,8 @@ class PcConnectionManager(
             val resolved = transport.resolveAndConnect(desktop.desktopId)
             if (!isCurrent(current)) return
             connectDesktop(resolved, current, announced = true, transportConnected = true)
+        } catch (error: CancellationException) {
+            throw error
         } catch (_: Exception) {
             if (!isCurrent(current)) return
             fail(PcConnectionFailure.CouldNotConnect, current)
@@ -294,6 +298,8 @@ class PcConnectionManager(
 
         val savedToken = try {
             storage.token(pc.desktopId)
+        } catch (error: CancellationException) {
+            throw error
         } catch (_: Exception) {
             if (isCurrent(current)) fail(PcConnectionFailure.SavedAccessLoadFailed, current)
             return
@@ -303,7 +309,10 @@ class PcConnectionManager(
             invalidSavedDesktopIds += pc.desktopId
             try {
                 storage.remove(pc.desktopId)
+            } catch (error: CancellationException) {
+                throw error
             } catch (_: Exception) {
+                // invalidSavedDesktopIds already hides this PC, so a failed removal only leaves a stale entry on disk.
             }
             if (isCurrent(current)) fail(PcConnectionFailure.SavedAccessUnavailable, current, auth = true)
             return
@@ -334,6 +343,8 @@ class PcConnectionManager(
             val resolved = transport.resolveAndConnect(pc.desktopId)
             if (!isCurrent(current)) return
             connectDesktop(resolved, current, announced = true, transportConnected = true, savedToken = savedToken)
+        } catch (error: CancellationException) {
+            throw error
         } catch (_: Exception) {
             if (!isCurrent(current)) return
             fail(PcConnectionFailure.NotFoundNearby, current)
@@ -396,6 +407,8 @@ class PcConnectionManager(
             } else {
                 pair(desktop, current)
             }
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: Exception) {
             if (!isCurrent(current)) return
             when (error) {
@@ -441,7 +454,10 @@ class PcConnectionManager(
         cleanups.toList().forEach { cleanup ->
             try {
                 cleanup()
-            } catch (_: Exception) {
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                reportUnexpectedError(error)
             }
         }
         teardownConnection()
@@ -592,7 +608,10 @@ class PcConnectionManager(
                 invalidSavedDesktopIds += desktop.desktopId
                 try {
                     storage.remove(desktop.desktopId)
+                } catch (error: CancellationException) {
+                    throw error
                 } catch (_: Exception) {
+                    // invalidSavedDesktopIds already hides this PC, so a failed removal only leaves a stale entry on disk.
                 }
                 throw PcInvalidSavedAccessException()
             }
@@ -683,6 +702,8 @@ class PcConnectionManager(
                 id,
                 PROFILE_TIMEOUT_MS
             )
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: Exception) {
             if (error is PcProtocolWriteException && isCurrent(current)) launchNow { unexpectedDisconnect(desktop, current) }
             null
@@ -743,6 +764,8 @@ class PcConnectionManager(
         teardownConnection()
         val savedToken = try {
             storage.token(desktop.desktopId)
+        } catch (error: CancellationException) {
+            throw error
         } catch (_: Exception) {
             null
         }
@@ -763,6 +786,8 @@ class PcConnectionManager(
                 if (!isCurrent(current)) return
                 authenticate(resolved, savedToken, current)
                 if (isCurrent(current) && _state.value is PcConnectionState.Connected) return
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 if (!isCurrent(current)) return
                 if (error is PcInvalidSavedAccessException) {
@@ -797,7 +822,10 @@ class PcConnectionManager(
         activeClient?.close()
         try {
             transport.disconnect()
+        } catch (error: CancellationException) {
+            throw error
         } catch (_: Exception) {
+            // Teardown often runs after the link has already dropped, so a failed disconnect leaves nothing to clean up.
         }
     }
 
@@ -829,6 +857,8 @@ class PcConnectionManager(
         val probe = scope.async(start = CoroutineStart.UNDISPATCHED) {
             val healthy = try {
                 transport.verifyConnection(desktop.desktopId)
+            } catch (error: CancellationException) {
+                throw error
             } catch (_: Exception) {
                 false
             }
@@ -855,7 +885,10 @@ class PcConnectionManager(
         val saved = storage.list().filter { it.desktopId !in invalidSavedDesktopIds }
         val defaultId = try {
             storage.defaultDesktopId()
+        } catch (error: CancellationException) {
+            throw error
         } catch (_: Exception) {
+            // Without a readable default the list keeps its stored order; nothing else depends on it.
             null
         }
         return if (defaultId != null) saved.sortedByDescending { it.desktopId == defaultId } else saved
@@ -865,6 +898,8 @@ class PcConnectionManager(
         if (!isCurrent(current)) return
         val availability = try {
             transport.availability()
+        } catch (error: CancellationException) {
+            throw error
         } catch (_: Exception) {
             PcBluetoothAvailability.PoweredOff
         }
@@ -916,6 +951,7 @@ class PcConnectionManager(
         try {
             onUnexpectedError(error)
         } catch (_: Exception) {
+            // A failing reporter must not break connection handling, and there is nowhere left to report it.
         }
     }
 
@@ -938,6 +974,7 @@ class PcConnectionManager(
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
+            // Recovery is best effort; the error that triggered it has already been reported.
         }
         if (isCurrent(current)) set(PcConnectionState.Failed(failure, saved))
     }
@@ -959,7 +996,8 @@ class PcConnectionManager(
             sessionEndListeners.forEach { listener ->
                 try {
                     listener.onSessionEnded(reason)
-                } catch (_: Exception) {
+                } catch (error: Exception) {
+                    reportUnexpectedError(error)
                 }
             }
         }

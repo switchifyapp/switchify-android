@@ -110,6 +110,7 @@ internal class AccessibilityActionCoordinator(
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
+            // A failed action counts as not performed, so the menu below refreshes without it.
             false
         }
         if (performed) {

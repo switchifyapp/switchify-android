@@ -11,6 +11,7 @@ import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import java.security.MessageDigest
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 
 /**
  * Modern Google Sign-In implementation using Credential Manager API
@@ -60,6 +61,8 @@ class GoogleSignInManager {
             GoogleSignInResult.Error("No Google credentials available. Please sign in manually.")
         } catch (e: GetCredentialException) {
             GoogleSignInResult.Error("Google Sign-In failed: ${e.message}")
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             GoogleSignInResult.Error("Unexpected error: ${e.message}")
         }

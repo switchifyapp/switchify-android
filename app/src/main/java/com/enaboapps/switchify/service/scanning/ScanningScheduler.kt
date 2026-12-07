@@ -2,6 +2,8 @@ package com.enaboapps.switchify.service.scanning
 
 import android.content.Context
 import android.os.SystemClock
+import com.enaboapps.switchify.utils.LogEvent
+import com.enaboapps.switchify.utils.Logger
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
@@ -55,11 +57,6 @@ class ScanningScheduler internal constructor(
     )
 
     /**
-     * The unique identifier of the scanner.
-     */
-    private val uniqueId = UUID.randomUUID().toString()
-
-    /**
      * The CoroutineScope in which the scanning tasks are launched.
      */
     /**
@@ -98,10 +95,7 @@ class ScanningScheduler internal constructor(
         initialDelay: Long = scanRateProvider(),
         period: Long = scanRateProvider()
     ) {
-        if (scanState.get() == ScanState.SCANNING) {
-            println("[$uniqueId] Already scanning")
-            return
-        }
+        if (scanState.get() == ScanState.SCANNING) return
 
         scanState.set(ScanState.SCANNING)
 
@@ -141,7 +135,6 @@ class ScanningScheduler internal constructor(
         scanningJob?.cancel()
         scanningJob = coroutineScope.launch {
             try {
-                println("[$uniqueId] Starting scanning job")
                 publishInterval(generation, delayMillis)
                 delay(delayMillis)
                 while (isActive) {
@@ -154,10 +147,9 @@ class ScanningScheduler internal constructor(
                             // ordinary step failure; ending the loop here would
                             // leave scanState at SCANNING with no job behind it.
                             if (!isActive) throw cancelled
-                            println("[$uniqueId] Scan step cancelled: ${cancelled.message}")
+                            reportFailure("scan_step_cancelled", cancelled)
                         } catch (e: Exception) {
-                            println("[$uniqueId] Error during scan: ${e.message}")
-                            e.printStackTrace()
+                            reportFailure("scan_step_exception", e)
                         } finally {
                             isExecuting.set(false)
                         }
@@ -211,7 +203,6 @@ class ScanningScheduler internal constructor(
      * Stops the scanning tasks.
      */
     fun stopScanning() {
-        println("[$uniqueId] Attempting to stop scanning... $scanState")
         try {
             if (scanState.get() == ScanState.SCANNING || scanState.get() == ScanState.PAUSED) {
                 scanState.set(ScanState.STOPPED)
@@ -219,8 +210,7 @@ class ScanningScheduler internal constructor(
                 scanningJob?.cancel()
             }
         } catch (e: Exception) {
-            println("[$uniqueId] Error while stopping scanning: ${e.message}")
-            e.printStackTrace()
+            reportFailure("stop_exception", e)
         }
     }
 
@@ -228,15 +218,13 @@ class ScanningScheduler internal constructor(
      * Pauses the scanning tasks.
      */
     fun pauseScanning() {
-        println("[$uniqueId] Attempting to pause scanning... $scanState")
         try {
             if (scanState.compareAndSet(ScanState.SCANNING, ScanState.PAUSED)) {
                 clearInterval()
                 scanningJob?.cancel()
             }
         } catch (e: Exception) {
-            println("[$uniqueId] Error while pausing scanning: ${e.message}")
-            e.printStackTrace()
+            reportFailure("pause_exception", e)
         }
     }
 
@@ -244,14 +232,12 @@ class ScanningScheduler internal constructor(
      * Resumes the scanning tasks.
      */
     fun resumeScanning() {
-        println("[$uniqueId] Attempting to resume scanning... $scanState")
         try {
             if (scanState.get() == ScanState.PAUSED) {
                 startScanning(initialDelay, period)
             }
         } catch (e: Exception) {
-            println("[$uniqueId] Error while resuming scanning: ${e.message}")
-            e.printStackTrace()
+            reportFailure("resume_exception", e)
         }
     }
 
@@ -259,14 +245,20 @@ class ScanningScheduler internal constructor(
      * Shuts down the CoroutineScope, cancelling all active coroutines.
      */
     fun shutdown() {
-        println("[$uniqueId] Shutting down scope")
         try {
             scanState.set(ScanState.STOPPED)
             clearInterval()
             coroutineScope.cancel() // Cancel all coroutines started by this scope
         } catch (e: Exception) {
-            println("[$uniqueId] Error while shutting down: ${e.message}")
-            e.printStackTrace()
+            reportFailure("shutdown_exception", e)
         }
+    }
+
+    private fun reportFailure(reason: String, error: Throwable) {
+        Logger.log(
+            LogEvent.ScanCycleFailed,
+            data = mapOf("result" to "failure", "reason" to reason),
+            throwable = error
+        )
     }
 }

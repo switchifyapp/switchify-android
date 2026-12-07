@@ -35,7 +35,10 @@ class PcReadResponsePoller(
         scope.launch {
             try {
                 cancelRead()
+            } catch (error: CancellationException) {
+                throw error
             } catch (_: Exception) {
+                // Polling has already stopped; a failed read cancel leaves nothing to clean up.
             }
         }
     }

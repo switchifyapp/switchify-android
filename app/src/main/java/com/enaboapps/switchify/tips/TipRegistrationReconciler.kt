@@ -52,8 +52,8 @@ class TipRegistrationReconciler(
                 client.unsubscribe()
             } catch (e: TipOperationPendingException) {
                 throw e
-            } catch (e: Exception) {
-                Unit
+            } catch (_: Exception) {
+                // Unsubscribing is best effort; deleting the token next stops delivery either way.
             }
             state.removalStep = REMOVAL_UNSUBSCRIBED
         }

@@ -41,6 +41,8 @@ private class FakeRemoteConnection : PcRemoteConnection {
     val sender = FakeRemoteSender()
     val cleanups = mutableListOf<suspend () -> Unit>()
     var connectCalls = 0
+    var switchCalls = 0
+    var failure: Exception? = null
 
     override val state = MutableStateFlow<PcConnectionState>(PcConnectionState.Idle(emptyList()))
 
@@ -56,11 +58,15 @@ private class FakeRemoteConnection : PcRemoteConnection {
 
     override suspend fun connectPreferred() {
         connectCalls += 1
+        failure?.let { throw it }
     }
 
     override suspend fun listSaved(): List<PcSavedPc> = emptyList()
 
-    override suspend fun switchSaved(pc: PcSavedPc) = Unit
+    override suspend fun switchSaved(pc: PcSavedPc) {
+        switchCalls += 1
+        failure?.let { throw it }
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -97,6 +103,33 @@ class PcRemoteViewModelTest {
         session.streamChunk("hello")
         session.mouse(PcCommands.move(10.0, 0.0), repeatable = true)
         advanceUntilIdle()
+    }
+
+    @Test
+    fun failedRetryIsContainedSoALaterRetryStillRuns() = viewModelTest { connection, viewModel, _ ->
+        connection.failure = IllegalStateException("fixture connect failed")
+        viewModel.retry()
+        advanceUntilIdle()
+
+        connection.failure = null
+        viewModel.retry()
+        advanceUntilIdle()
+
+        assertEquals(2, connection.connectCalls)
+    }
+
+    @Test
+    fun failedSwitchToIsContainedSoALaterSwitchStillRuns() = viewModelTest { connection, viewModel, _ ->
+        val saved = PcSavedPc("desktop-2", "Laptop", PcPlatform.Windows, "ble-2", 0L)
+        connection.failure = IllegalStateException("fixture switch failed")
+        viewModel.switchTo(saved)
+        advanceUntilIdle()
+
+        connection.failure = null
+        viewModel.switchTo(saved)
+        advanceUntilIdle()
+
+        assertEquals(2, connection.switchCalls)
     }
 
     @Test

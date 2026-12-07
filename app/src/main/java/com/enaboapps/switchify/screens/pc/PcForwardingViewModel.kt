@@ -3,6 +3,7 @@ package com.enaboapps.switchify.screens.pc
 import androidx.lifecycle.ViewModel
 import com.enaboapps.switchify.pc.connection.PcConnectionManager
 import com.enaboapps.switchify.pc.connection.PcConnectionState
+import com.enaboapps.switchify.pc.connection.reportPcUnexpectedError
 import com.enaboapps.switchify.pc.forwarding.PcForwardingConnection
 import com.enaboapps.switchify.pc.forwarding.PcForwardingPreferenceStore
 import com.enaboapps.switchify.pc.forwarding.PcForwardingSession
@@ -25,7 +26,7 @@ class PcForwardingViewModel(
     bridge: PcSwitchBridge,
     preferences: PcForwardingPreferenceStore
 ) : ViewModel() {
-    private val forwardingScope = CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, _ -> })
+    private val forwardingScope = CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, error -> reportPcUnexpectedError(error) })
 
     private val session = PcForwardingSession(
         connectionState = manager.state,

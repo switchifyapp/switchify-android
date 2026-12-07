@@ -3,6 +3,7 @@ package com.enaboapps.switchify.screens.pc.remote
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.enaboapps.switchify.pc.connection.PcConnectionState
+import com.enaboapps.switchify.pc.connection.reportPcUnexpectedError
 import com.enaboapps.switchify.pc.remote.PcLiveTypingModel
 import com.enaboapps.switchify.pc.remote.PcRemoteConnection
 import com.enaboapps.switchify.pc.remote.PcRemotePreferences
@@ -10,6 +11,7 @@ import com.enaboapps.switchify.pc.remote.PcRemoteSession
 import com.enaboapps.switchify.pc.remote.PcRepeatSwitchStop
 import com.enaboapps.switchify.pc.remote.PcRemoteSurface
 import com.enaboapps.switchify.pc.remote.PcTypingMode
+import com.enaboapps.switchify.pc.remote.reportPcLayoutsLoadFailure
 import com.enaboapps.switchify.pc.remote.actions.PcActionContext
 import com.enaboapps.switchify.pc.remote.actions.PcActionDefinition
 import com.enaboapps.switchify.pc.remote.actions.PcActionRuntime
@@ -89,9 +91,7 @@ class PcRemoteViewModel(
         _physicalSwitchStopAvailable.value = switchStop.isAvailable()
     }
 
-    fun retry() {
-        viewModelScope.launch { manager.connectPreferred() }
-    }
+    fun retry() = launchSafely(viewModelScope) { manager.connectPreferred() }
 
     fun selectSurface(surface: PcRemoteSurface) {
         if (!surface.usesLayouts) {
@@ -136,7 +136,8 @@ class PcRemoteViewModel(
                 layouts.load()
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                reportPcLayoutsLoadFailure(error)
             } finally {
                 openingLayoutEditor = false
             }
@@ -253,9 +254,7 @@ class PcRemoteViewModel(
         emptyList()
     }
 
-    fun switchTo(pc: PcSavedPc) {
-        viewModelScope.launch { manager.switchSaved(pc) }
-    }
+    fun switchTo(pc: PcSavedPc) = launchSafely(viewModelScope) { manager.switchSaved(pc) }
 
     private fun replaceSession(desktopId: String?) {
         if (desktopId != null && lastDesktopId != null && desktopId != lastDesktopId) _editingLayout.value = false
@@ -293,13 +292,16 @@ class PcRemoteViewModel(
         }
     }
 
-    private fun launchAction(block: suspend () -> Unit) {
-        sessionScope.launch(start = CoroutineStart.UNDISPATCHED) {
+    private fun launchAction(block: suspend () -> Unit) = launchSafely(sessionScope, CoroutineStart.UNDISPATCHED, block)
+
+    private fun launchSafely(scope: CoroutineScope, start: CoroutineStart = CoroutineStart.DEFAULT, block: suspend () -> Unit) {
+        scope.launch(start = start) {
             try {
                 block()
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                reportPcUnexpectedError(error)
             }
         }
     }

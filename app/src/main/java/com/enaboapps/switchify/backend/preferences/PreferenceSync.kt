@@ -9,6 +9,7 @@ import com.enaboapps.switchify.pc.storage.LegacyPcDataCleanup
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.status.SessionSource
 import io.github.jan.supabase.auth.status.SessionStatus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -96,6 +97,8 @@ class PreferenceSync private constructor() {
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error in auth state observer", e)
             }
@@ -153,6 +156,8 @@ class PreferenceSync private constructor() {
                     Log.i(TAG, "Step 3: Leaving remote preferences untouched until the next successful pull")
                 }
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Critical error during smart sync", e)
             Log.e(TAG, "Error type: ${e.javaClass.simpleName}, message: ${e.message}")
@@ -192,6 +197,8 @@ class PreferenceSync private constructor() {
                 Log.w(TAG, "No local preferences found to push")
                 Log.d(TAG, "Local preferences result: ${localPrefs?.size ?: "null"}")
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Critical error while pushing local preferences", e)
             Log.e(TAG, "Error type: ${e.javaClass.simpleName}, message: ${e.message}")
@@ -240,6 +247,8 @@ class PreferenceSync private constructor() {
                     Result.failure(e)
                 }
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Error uploading batched changes", e)
             Result.failure(e)

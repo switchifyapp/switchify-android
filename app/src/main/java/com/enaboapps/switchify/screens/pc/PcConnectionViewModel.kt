@@ -7,6 +7,7 @@ import com.enaboapps.switchify.pc.connection.PcConnectionState
 import com.enaboapps.switchify.pc.connection.PcList
 import com.enaboapps.switchify.pc.connection.PcListItem
 import com.enaboapps.switchify.pc.connection.PcPermissionRequester
+import com.enaboapps.switchify.pc.connection.reportPcUnexpectedError
 import com.enaboapps.switchify.pc.storage.PcSavedPc
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,7 +62,8 @@ class PcConnectionViewModel(
             refreshSaved()
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            reportPcUnexpectedError(error)
         }
     }
 

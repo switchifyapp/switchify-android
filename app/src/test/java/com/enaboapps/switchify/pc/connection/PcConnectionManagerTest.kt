@@ -188,6 +188,7 @@ internal class LoopbackTransport(private val scope: CoroutineScope) : PcTranspor
 
 internal class FaultyPcPairingStorage(private val delegate: PcPairingStorage) : PcPairingStorage by delegate {
     var failList = false
+    var removeFailure: Exception? = null
     var pairingDeviceIdRequests = 0
 
     override suspend fun deviceIdForPairing(): String {
@@ -198,6 +199,11 @@ internal class FaultyPcPairingStorage(private val delegate: PcPairingStorage) : 
     override suspend fun list(): List<PcSavedPc> {
         if (failList) throw IllegalStateException("fixture list failed")
         return delegate.list()
+    }
+
+    override suspend fun remove(desktopId: String) {
+        removeFailure?.let { throw it }
+        delegate.remove(desktopId)
     }
 }
 
@@ -1013,5 +1019,45 @@ class PcConnectionManagerTest {
         assertTrue(h.manager.state.value is PcConnectionState.Connected)
         assertEquals(1, h.transport.resolveCount)
         assertEquals(disconnects, h.transport.disconnectCount)
+    }
+
+    @Test
+    fun failingCleanupIsReportedAndDisconnectStillCompletes() = managerTest { h ->
+        connect(h)
+        runCurrent()
+        h.manager.registerCleanup { throw IllegalStateException("fixture cleanup failed") }
+
+        h.manager.disconnect()
+        runCurrent()
+
+        assertTrue(h.manager.state.value is PcConnectionState.Idle)
+        assertEquals(listOf(IllegalStateException::class.java), h.unexpectedErrors.map { it.javaClass })
+    }
+
+    @Test
+    fun failingSessionEndListenerIsReportedWithoutBlockingOtherListeners() = managerTest { h ->
+        connect(h)
+        runCurrent()
+        val ended = mutableListOf<PcSessionEndReason>()
+        h.manager.addSessionEndListener { throw IllegalStateException("fixture listener failed") }
+        h.manager.addSessionEndListener { ended += it }
+
+        h.manager.disconnect()
+        runCurrent()
+
+        assertEquals(listOf(PcSessionEndReason.Disconnected), ended)
+        assertEquals(listOf(IllegalStateException::class.java), h.unexpectedErrors.map { it.javaClass })
+    }
+
+    @Test
+    fun cancellationWhileUnpairingIsNotReportedAsAnUnpairFailure() = managerTest { h ->
+        h.savePc()
+        h.faultyStorage.removeFailure = CancellationException("fixture cancelled")
+
+        val outcome = runCatching { h.manager.unpair("desktop-1") }
+
+        assertTrue(outcome.exceptionOrNull() is CancellationException)
+        assertFalse(h.manager.state.value is PcConnectionState.Failed)
+        assertFalse("unpair_failed" in h.codes)
     }
 }

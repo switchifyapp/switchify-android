@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.enaboapps.switchify.pc.connection.PcConnectionState
 import com.enaboapps.switchify.pc.connection.PcRemoteNameStore
 import com.enaboapps.switchify.pc.connection.PcRemoteNameSync
+import com.enaboapps.switchify.pc.connection.reportPcUnexpectedError
 import com.enaboapps.switchify.pc.control.PcControlConnection
 import com.enaboapps.switchify.pc.forwarding.PcForwardingPreferenceStore
 import com.enaboapps.switchify.pc.remote.PcRemotePreferences
@@ -81,7 +82,8 @@ class PcControlSettingsViewModel(
                 connection.setDefaultDesktopId(desktopId)
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                reportPcUnexpectedError(error)
             }
             refreshSaved()
         }
@@ -130,7 +132,8 @@ class PcControlSettingsViewModel(
             _defaultDesktopId.value = connection.defaultDesktopId()
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            reportPcUnexpectedError(error)
         }
     }
 }

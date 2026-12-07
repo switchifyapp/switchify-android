@@ -7,6 +7,8 @@ import android.widget.RelativeLayout
 import com.enaboapps.switchify.service.window.SwitchifyAccessibilityWindow
 import com.enaboapps.switchify.service.window.overlay.OverlayTarget
 import com.enaboapps.switchify.service.window.overlay.OverlayTargets
+import com.enaboapps.switchify.utils.LogEvent
+import com.enaboapps.switchify.utils.Logger
 
 /**
  * AccessTechniqueUIBase is the base class for all access technique UI classes.
@@ -66,7 +68,7 @@ open class AccessTechniqueUIBase {
                 childViews.add(view)
             } catch (e: Exception) {
                 childViews.remove(view)
-                e.printStackTrace()
+                reportOverlayFailure("add_view", e)
             }
         }
     }
@@ -90,7 +92,7 @@ open class AccessTechniqueUIBase {
             childViews.add(view)
         } catch (e: Exception) {
             childViews.remove(view)
-            e.printStackTrace()
+            reportOverlayFailure("add_view", e)
         }
     }
 
@@ -113,7 +115,7 @@ open class AccessTechniqueUIBase {
                 params.height = height
                 view.layoutParams = params
             } catch (e: Exception) {
-                e.printStackTrace()
+                reportOverlayFailure("update_view", e)
             }
         }
     }
@@ -128,7 +130,7 @@ open class AccessTechniqueUIBase {
             try {
                 removeViewSafely(view)
             } catch (e: Exception) {
-                e.printStackTrace()
+                reportOverlayFailure("remove_view", e)
             }
         }
     }
@@ -157,9 +159,13 @@ open class AccessTechniqueUIBase {
                 childViews.clear()
             } catch (e: Exception) {
                 childViews.clear()
-                e.printStackTrace()
+                reportOverlayFailure("remove_all_views", e)
             }
         }
+    }
+
+    protected fun reportOverlayFailure(operation: String, error: Exception) {
+        Logger.log(LogEvent.TechniqueOverlayFailed, data = mapOf("operation" to operation), throwable = error)
     }
 
     /**

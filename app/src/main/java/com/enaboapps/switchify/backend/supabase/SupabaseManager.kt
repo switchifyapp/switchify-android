@@ -5,6 +5,7 @@ import com.enaboapps.switchify.backend.supabase.models.PreferenceTypeConverter
 import com.enaboapps.switchify.backend.supabase.models.TypedUserPreferences
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
@@ -58,6 +59,8 @@ class SupabaseManager {
 
             Log.i(TAG, "Typed user preferences saved successfully")
             Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Error saving typed user preferences", e)
             Result.failure(e)
@@ -91,6 +94,8 @@ class SupabaseManager {
 
             Log.i(TAG, "Typed user preferences retrieved successfully")
             Result.success(preferences)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Error retrieving typed user preferences", e)
             Result.failure(e)
@@ -119,6 +124,8 @@ class SupabaseManager {
 
             // Save the merged preferences
             return@withContext saveUserPreferences(mergedPrefs)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Error updating user preferences", e)
             Result.failure(e)
@@ -159,6 +166,8 @@ class SupabaseManager {
 
             Log.i(TAG, "User preferences deleted successfully")
             Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Error deleting user preferences", e)
             Result.failure(e)

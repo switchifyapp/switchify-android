@@ -8,6 +8,7 @@ import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import java.net.URL
@@ -22,7 +23,7 @@ object Logger {
     private const val TIMBERLOGS_URL = "https://timberlogs-ingest.enaboapps.workers.dev/v1/logs"
     private const val SOURCE = "switchify-android"
 
-    private val scope = CoroutineScope(Dispatchers.IO)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val gson = Gson()
     private const val HTTP_TIMEOUT_MS = 15_000
     private fun defaultSender() = TimberlogsSender { json ->
