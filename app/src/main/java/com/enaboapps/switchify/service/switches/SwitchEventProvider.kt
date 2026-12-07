@@ -99,21 +99,21 @@ class SwitchEventProvider(private val context: Context) {
             if (!applied) return@withLock
             checkCameraSwitchAvailability()
             switchesVersion.update { it + 1 }
-            val cameraSwitchCount = switchEvents.count { it.type == SWITCH_EVENT_TYPE_CAMERA }
-            Log.d(TAG, "Loaded ${switchEvents.size} switches")
+            val cameraSwitchCount = loadedEvents.count { it.type == SWITCH_EVENT_TYPE_CAMERA }
+            Log.d(TAG, "Loaded ${loadedEvents.size} switches")
             Logger.log(
-                if (switchEvents.isEmpty()) LogEvent.SwitchConfigEmpty else LogEvent.SwitchConfigLoaded,
+                if (loadedEvents.isEmpty()) LogEvent.SwitchConfigEmpty else LogEvent.SwitchConfigLoaded,
                 data = mapOf(
-                    "result" to if (switchEvents.isEmpty()) "empty" else "success",
-                    "total_switches" to switchEvents.size,
+                    "result" to if (loadedEvents.isEmpty()) "empty" else "success",
+                    "total_switches" to loadedEvents.size,
                     "camera_switches" to cameraSwitchCount,
-                    "external_switches" to (switchEvents.size - cameraSwitchCount)
+                    "external_switches" to (loadedEvents.size - cameraSwitchCount)
                 )
             )
-            switchEvents.forEach { event ->
+            loadedEvents.forEach { event ->
                 event.log()
             }
-            if (switchEvents.isEmpty()) {
+            if (loadedEvents.isEmpty()) {
                 ServiceMessageHUD.instance.showMessage(
                     R.string.hud_no_switches_found,
                     ServiceMessageHUD.MessageType.DISAPPEARING,

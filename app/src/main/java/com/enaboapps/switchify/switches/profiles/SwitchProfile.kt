@@ -28,11 +28,11 @@ internal sealed interface SwitchProfileMutationResult {
     data object StorageFailure : SwitchProfileMutationResult
 }
 
-internal data class SwitchProfileValidationResult(
-    val isValid: Boolean,
-    val missingActionIds: Set<Int> = emptySet(),
-    val unsupportedActionIds: Set<Int> = emptySet()
-)
+internal enum class SwitchEventEditResult {
+    SAVED,
+    REJECTED,
+    STORAGE_FAILURE
+}
 
 internal enum class SwitchProfileConfirmationMode {
     INPUT_ACTION,

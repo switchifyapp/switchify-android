@@ -1,24 +1,20 @@
 package com.enaboapps.switchify.service.switches
 
 import android.content.Context
-import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.service.camera.CameraPermissionManager
 import com.enaboapps.switchify.service.core.ServiceBridge
 import com.enaboapps.switchify.service.core.ServiceCore
 import com.enaboapps.switchify.service.window.MessageSeverity
 import com.enaboapps.switchify.service.window.ServiceMessageHUD
-import com.enaboapps.switchify.switches.RequiredActionsPolicy
 import com.enaboapps.switchify.switches.SWITCH_EVENT_TYPE_CAMERA
-import com.enaboapps.switchify.switches.SupportedActionsPolicy
 import com.enaboapps.switchify.switches.SwitchAction
+import com.enaboapps.switchify.switches.SwitchConfigValidator
 import com.enaboapps.switchify.switches.SwitchEventStore
 import com.enaboapps.switchify.switches.profiles.SwitchProfile
 import com.enaboapps.switchify.switches.profiles.SwitchProfileActivationState
 import com.enaboapps.switchify.switches.profiles.SwitchProfileConfirmationMode
 import com.enaboapps.switchify.switches.profiles.SwitchProfileRepository
-import com.enaboapps.switchify.switches.profiles.SwitchProfileValidator
-import com.enaboapps.switchify.switches.SwitchHoldPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -389,13 +385,7 @@ internal class SwitchProfileActivationCoordinator(
         }
     }
 
-    private fun validate(profile: SwitchProfile) =
-        SwitchProfileValidator.validate(
-            profile.switches,
-            RequiredActionsPolicy.requiredActionIds(context),
-            SupportedActionsPolicy.supportedActionIds(context) + SwitchAction.ACTION_NONE,
-            SwitchHoldPolicy.isEnabled(PreferenceManager(context))
-        )
+    private fun validate(profile: SwitchProfile) = SwitchConfigValidator.validate(context, profile.switches)
 
     private fun showVerificationPrompt(verifying: SwitchProfileActivationState.Verifying) {
         val remainingSeconds = ((verifying.expiresAtMillis - now()).coerceAtLeast(0L) + 999L) / 1000L

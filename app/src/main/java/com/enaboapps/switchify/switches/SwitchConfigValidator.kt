@@ -1,108 +1,52 @@
 package com.enaboapps.switchify.switches
 
 import android.content.Context
-import android.util.Log
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.service.scanning.ScanMode
-import com.enaboapps.switchify.service.scanning.ScanSettings
 
-/**
- * Utility class to validate switch configuration based on scan mode requirements
- */
-class SwitchConfigValidator(private val context: Context) {
+internal data class SwitchConfigValidationResult(
+    val missingActionIds: Set<Int>,
+    val unsupportedActionIds: Set<Int>
+) {
+    val isValid: Boolean
+        get() = missingActionIds.isEmpty() && unsupportedActionIds.isEmpty()
+}
 
-    private val scanSettings = ScanSettings(context)
-    private val switchEventStore = SwitchEventStore.getInstance()
-    private val preferenceManager = PreferenceManager(context)
-
-    /**
-     * Check if the current switch configuration is valid for the selected scan mode
-     * @return true if configuration is valid, false otherwise
-     */
-    fun isConfigurationValid(): Boolean {
-        // Defensive check: ensure switch store is initialized
-        if (!switchEventStore.isInitialized()) {
-            Log.w(
-                "SwitchConfigValidator",
-                "Switch store not initialized when checking configuration validity. " +
-                        "This may cause incorrect validation results. Use SwitchEventStore.initializeAsync() first."
-            )
-        }
-
-        // Get all configured switch actions
-        val configuredActions = getConfiguredActions()
-        val allowed = SupportedActionsPolicy.supportedActionIds(context) + SwitchAction.ACTION_NONE
-        if (!(configuredActions subtract allowed).isEmpty()) {
-            return false
-        }
-
-        return when {
-            scanSettings.isAutoScanMode() -> isValidForAutoScan(configuredActions)
-            scanSettings.isManualScanMode() -> isValidForManualScan(configuredActions)
-            else -> false
-        }
-    }
-
-    /**
-     * Check if configuration is valid for auto scan mode
-     * Auto scan requires SELECT action
-     */
-    private fun isValidForAutoScan(configuredActions: Set<Int>): Boolean {
-        return configuredActions.contains(SwitchAction.ACTION_SELECT)
-    }
-
-    /**
-     * Check if configuration is valid for manual scan mode
-     * Manual scan requires NEXT, PREVIOUS, and SELECT actions
-     */
-    private fun isValidForManualScan(configuredActions: Set<Int>): Boolean {
-        return configuredActions.containsAll(
-            setOf(
-                SwitchAction.ACTION_SELECT,
-                SwitchAction.ACTION_MOVE_TO_NEXT_ITEM,
-                SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM
-            )
-        )
-    }
-
-    /**
-     * Get all switch actions that are currently configured
-     * @return Set of action IDs that are configured
-     */
-    private fun getConfiguredActions(): Set<Int> {
-        return SwitchHoldPolicy.configuredActionIds(
-            switchEventStore.getSwitchEvents(),
+internal object SwitchConfigValidator {
+    fun validate(context: Context, events: Iterable<SwitchEvent>): SwitchConfigValidationResult {
+        val preferenceManager = PreferenceManager(context)
+        return validate(
+            events,
+            preferenceManager.getStringValue(PreferenceManager.PREFERENCE_KEY_SCAN_MODE),
             SwitchHoldPolicy.isEnabled(preferenceManager)
         )
     }
 
     /**
-     * Get missing actions for the current scan mode
-     * @return Set of missing action IDs
+     * Resolves [storedScanMode] through [ScanMode.fromId], so an unknown or unset mode is
+     * validated as auto scan, the mode the scanning service runs in that case.
      */
-    fun getMissingActions(): Set<Int> {
-        // Defensive check: ensure switch store is initialized
-        if (!switchEventStore.isInitialized()) {
-            Log.w(
-                "SwitchConfigValidator",
-                "Switch store not initialized when getting missing actions. " +
-                        "This may cause incorrect results. Use SwitchEventStore.initializeAsync() first."
-            )
-        }
-
-        val configuredActions = getConfiguredActions()
-        val requiredActions = RequiredActionsPolicy.requiredActionIds(context)
-
-        return requiredActions - configuredActions
+    fun validate(
+        events: Iterable<SwitchEvent>,
+        storedScanMode: String,
+        holdEnabled: Boolean
+    ): SwitchConfigValidationResult {
+        val scanMode = ScanMode.fromId(storedScanMode).id
+        val configured = SwitchHoldPolicy.configuredActionIds(events, holdEnabled)
+        val supported = SupportedActionsPolicy.supportedActionIdsForMode(scanMode) + SwitchAction.ACTION_NONE
+        return SwitchConfigValidationResult(
+            missingActionIds = requiredActionIds(scanMode) - configured,
+            unsupportedActionIds = configured - supported
+        )
     }
 
-    /**
-     * Get current scan mode name for display
-     */
-    fun getCurrentScanModeName(): String {
-        return when {
-            scanSettings.isManualScanMode() -> ScanMode.fromId(ScanMode.Modes.MODE_MANUAL).getModeName()
-            else -> ScanMode.fromId(ScanMode.Modes.MODE_AUTO).getModeName()
-        }
+    private fun requiredActionIds(scanMode: String): Set<Int> = when (scanMode) {
+        ScanMode.Modes.MODE_MANUAL -> setOf(
+            SwitchAction.ACTION_SELECT,
+            SwitchAction.ACTION_MOVE_TO_NEXT_ITEM,
+            SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM
+        )
+
+        else -> setOf(SwitchAction.ACTION_SELECT)
     }
 }

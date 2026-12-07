@@ -45,7 +45,7 @@ internal class SwitchProfileRepository internal constructor(
         _document.value.profiles.firstOrNull { it.id == profileId }
 
     fun events(profileId: String = _document.value.activeProfileId): List<SwitchEvent> =
-        profile(profileId)?.switches.orEmpty().map { it.copy(pressAction = it.pressAction.normalized(), holdActions = it.holdActions.map { action -> action.normalized() }) }
+        profile(profileId)?.switches.orEmpty().map { it.normalized() }
 
     suspend fun createEmpty(name: String): SwitchProfileMutationResult =
         create(name, emptyList())
@@ -87,16 +87,31 @@ internal class SwitchProfileRepository internal constructor(
         if (!ensureInitializedLocked()) return@withLock false
         val current = profile(profileId) ?: return@withLock false
         if (events.map { it.code }.distinct().size != events.size) return@withLock false
-        val updatedProfile = current.copy(
-            switches = events.map { it.copy(pressAction = it.pressAction.normalized(), holdActions = it.holdActions.map { action -> action.normalized() }) }
-        )
-        persist(
-            _document.value.copy(
-                profiles = _document.value.profiles.map {
-                    if (it.id == profileId) updatedProfile else it
-                }
-            )
-        )
+        persistSwitchesLocked(current, events)
+    }
+
+    suspend fun addEvent(profileId: String, event: SwitchEvent): SwitchEventEditResult =
+        editEvents(profileId) { events ->
+            if (events.any { it.code == event.code }) null else events + event
+        }
+
+    suspend fun removeEvent(profileId: String, code: String): SwitchEventEditResult =
+        editEvents(profileId) { events ->
+            events.filterNot { it.code == code }.takeIf { it.size < events.size }
+        }
+
+    private suspend fun editEvents(
+        profileId: String,
+        transform: (List<SwitchEvent>) -> List<SwitchEvent>?
+    ): SwitchEventEditResult = mutex.withLock {
+        if (!ensureInitializedLocked()) return@withLock SwitchEventEditResult.STORAGE_FAILURE
+        val current = profile(profileId) ?: return@withLock SwitchEventEditResult.REJECTED
+        val updated = transform(current.switches) ?: return@withLock SwitchEventEditResult.REJECTED
+        if (persistSwitchesLocked(current, updated)) {
+            SwitchEventEditResult.SAVED
+        } else {
+            SwitchEventEditResult.STORAGE_FAILURE
+        }
     }
 
     suspend fun updateEvent(
@@ -109,12 +124,7 @@ internal class SwitchProfileRepository internal constructor(
         val event = current.switches.firstOrNull { it.code == code } ?: return@withLock false
         val updatedEvent = transform(event)
         if (updatedEvent.code != code) return@withLock false
-        val updatedProfile = current.copy(
-            switches = current.switches.map { if (it.code == code) updatedEvent else it }
-        )
-        persist(_document.value.copy(
-            profiles = _document.value.profiles.map { if (it.id == profileId) updatedProfile else it }
-        ))
+        persistSwitchesLocked(current, current.switches.map { if (it.code == code) updatedEvent else it })
     }
 
     suspend fun commitActiveProfile(profileId: String): Boolean = mutex.withLock {
@@ -148,7 +158,7 @@ internal class SwitchProfileRepository internal constructor(
         val created = SwitchProfile(
             id = idFactory(),
             name = name.trim(),
-            switches = switches.map { it.copy(pressAction = it.pressAction.normalized(), holdActions = it.holdActions.map { action -> action.normalized() }) }
+            switches = switches.map { it.normalized() }
         )
         val updated = _document.value.copy(profiles = _document.value.profiles + created)
         if (!persist(updated)) return@withLock SwitchProfileMutationResult.StorageFailure
@@ -226,7 +236,7 @@ internal class SwitchProfileRepository internal constructor(
         if (legacyResult.isFailure) return
         val legacyEvents = legacyResult.getOrNull() ?: return
         val migratedProfile = current.profiles.single().copy(
-            switches = legacyEvents.map { it.copy(pressAction = it.pressAction.normalized(), holdActions = it.holdActions.map { action -> action.normalized() }) }
+            switches = legacyEvents.map { it.normalized() }
         )
         val migrated = current.copy(profiles = listOf(migratedProfile))
         if (persistence.writeProfiles(migrated).isFailure) return
@@ -248,11 +258,20 @@ internal class SwitchProfileRepository internal constructor(
         return true
     }
 
+    private suspend fun persistSwitchesLocked(
+        profile: SwitchProfile,
+        switches: List<SwitchEvent>
+    ): Boolean = persist(
+        _document.value.copy(
+            profiles = _document.value.profiles.map {
+                if (it.id == profile.id) profile.copy(switches = switches) else it
+            }
+        )
+    )
+
     private fun normalize(document: SwitchProfileDocument): SwitchProfileDocument = document.copy(
         profiles = document.profiles.map { profile ->
-            profile.copy(switches = profile.switches.map { event ->
-                event.copy(pressAction = event.pressAction.normalized(), holdActions = event.holdActions.map { it.normalized() })
-            })
+            profile.copy(switches = profile.switches.map { it.normalized() })
         }
     )
 
@@ -274,7 +293,7 @@ internal class SwitchProfileRepository internal constructor(
         val defaultProfile = SwitchProfile(
             id = idFactory(),
             name = "Default",
-            switches = events.map { it.copy(pressAction = it.pressAction.normalized(), holdActions = it.holdActions.map { action -> action.normalized() }) }
+            switches = events.map { it.normalized() }
         )
         return SwitchProfileDocument(
             activeProfileId = defaultProfile.id,

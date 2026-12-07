@@ -77,7 +77,6 @@ fun HomeScreen(navController: NavController, serviceUtils: ServiceUtils = Servic
         hasCameraPermission = cameraPermissionManager.hasPermission()
     }
     val switchEventStore = remember { SwitchEventStore.getInstance() }
-    val switchConfigValidator = remember { SwitchConfigValidator(context) }
     val switchProfileRepository = remember { SwitchProfileRepository.getInstance(context) }
     val switchProfileDocument by switchProfileRepository.document.collectAsState()
     var isSwitchConfigValid by remember { mutableStateOf(true) }
@@ -108,7 +107,7 @@ fun HomeScreen(navController: NavController, serviceUtils: ServiceUtils = Servic
         IAPHandler.initIfNeeded(context)
 
         switchEventStore.initializeAsync(context)
-        isSwitchConfigValid = switchConfigValidator.isConfigurationValid()
+        isSwitchConfigValid = SwitchConfigValidator.validate(context, switchEventStore.getSwitchEvents()).isValid
         hasCameraSwitch = switchEventStore.getSwitchEvents().any {
             it.type == SWITCH_EVENT_TYPE_CAMERA
         }
