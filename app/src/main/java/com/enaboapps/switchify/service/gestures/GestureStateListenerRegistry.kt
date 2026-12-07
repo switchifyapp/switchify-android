@@ -1,5 +1,7 @@
 package com.enaboapps.switchify.service.gestures
 
+import com.enaboapps.switchify.utils.LogEvent
+import com.enaboapps.switchify.utils.Logger
 import java.util.concurrent.ConcurrentHashMap
 
 internal class GestureStateListenerRegistry {
@@ -23,7 +25,8 @@ internal class GestureStateListenerRegistry {
         listeners.values.forEach { listener ->
             try {
                 listener.onStateChanged(event, data)
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                Logger.log(LogEvent.GestureListenerNotifyFailed, data = mapOf("event" to event), throwable = error)
             }
         }
     }

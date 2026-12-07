@@ -270,6 +270,7 @@ class PcBleTransport(
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
+                // A desktop whose status cannot be read is skipped; scanning continues with the next one.
             } finally {
                 if (scanOperation == operation) {
                     scanDevices.remove(advertisement.peripheralId)
@@ -556,6 +557,7 @@ class PcBleTransport(
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
+            // High priority only speeds up the link; the connection works without it.
         }
     }
 
@@ -564,6 +566,7 @@ class PcBleTransport(
             try {
                 connection.disconnect()
             } catch (_: Exception) {
+                // Teardown is best effort; the connection is dropped whether or not disconnect succeeds.
             }
         }
     }
@@ -579,6 +582,7 @@ class PcBleTransport(
         try {
             stageObserver?.onConnectionStage(stage, outcome)
         } catch (_: Exception) {
+            // A failing stage observer only affects diagnostics and must not break the connection.
         }
     }
 

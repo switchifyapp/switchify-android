@@ -7,6 +7,7 @@ import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.providers.builtin.OTP
 import io.github.jan.supabase.auth.user.UserInfo
 import io.github.jan.supabase.postgrest.postgrest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.enaboapps.switchify.backend.supabase.SupabaseClient as SupabaseClientProvider
@@ -33,6 +34,8 @@ class AuthRepository private constructor() {
                 }
             }
             Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -46,6 +49,8 @@ class AuthRepository private constructor() {
                 token = token
             )
             Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -55,6 +60,8 @@ class AuthRepository private constructor() {
         return try {
             supabaseClient.auth.signOut()
             Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -99,6 +106,8 @@ class AuthRepository private constructor() {
                 this.nonce = rawNonce
             }
             Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -117,6 +126,8 @@ class AuthRepository private constructor() {
             supabaseClient.auth.signOut()
 
             Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

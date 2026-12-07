@@ -14,6 +14,7 @@ import com.enaboapps.switchify.service.stats.models.SwitchPressStats
 import com.enaboapps.switchify.service.stats.models.TimeRange
 import com.enaboapps.switchify.switches.JoystickDirection
 import com.enaboapps.switchify.utils.StatsFormatter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,6 +68,8 @@ class StatsScreenModel(application: Application) : AndroidViewModel(application)
                 )
 
                 Log.d(TAG, "Stats loaded for $timeRange: ${switchStats.totalPresses} presses, ${menuStats.totalMenuOpens} menu opens")
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error loading stats", e)
                 _uiState.value = _uiState.value.copy(
@@ -189,6 +192,8 @@ class StatsScreenModel(application: Application) : AndroidViewModel(application)
                     statsRepository.clearAllStats()
                 }
                 onSuccess()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Error clearing stats", e)
                 onError(getApplication<Application>().getString(R.string.stats_clear_data_error))

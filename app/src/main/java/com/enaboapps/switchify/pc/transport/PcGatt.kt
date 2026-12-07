@@ -156,6 +156,7 @@ class PcNotificationSubscriber(
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
+            // Disabling notifications is best effort during teardown; the link is closing anyway.
         }
     }
 

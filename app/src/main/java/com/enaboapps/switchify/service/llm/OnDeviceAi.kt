@@ -5,8 +5,11 @@ import android.graphics.Bitmap
 import androidx.core.graphics.scale
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 
 /**
  * Runs an [AiTask] on the best available on-device backend: AICore (Gemini
@@ -16,6 +19,7 @@ import kotlinx.coroutines.withContext
  */
 object OnDeviceAi {
     private const val MAX_IMAGE_DIMENSION = 1024
+    private const val INFERENCE_TIMEOUT_MS = 120_000L
 
     // Ordered by preference; the first backend that is READY runs the task.
     private val backends: List<AiBackend> = listOf(AiCoreBackend, LiteRtLmBackend)
@@ -45,9 +49,10 @@ object OnDeviceAi {
 
         try {
             val scaled = image?.let { downscale(it) }
-            val raw = backend.generate(context, task.prompt, scaled)
+            val raw = withTimeout(INFERENCE_TIMEOUT_MS) { backend.generate(context, task.prompt, scaled) }
             AiResult.Success(task.parse(raw))
         } catch (e: Exception) {
+            if (e is CancellationException && e !is TimeoutCancellationException) throw e
             Logger.log(
                 LogEvent.OnDeviceAiFailed,
                 data = mapOf(

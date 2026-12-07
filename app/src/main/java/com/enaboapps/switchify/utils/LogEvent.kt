@@ -54,6 +54,7 @@ sealed class LogEvent(
     object GestureDispatchStarted : LogEvent("gesture_dispatch_started", dataset = "input", tags = listOf("gesture", "dispatch"))
     object GestureDispatchCompleted : LogEvent("gesture_dispatch_completed", dataset = "input", tags = listOf("gesture", "dispatch"))
     object GestureDispatchCancelled : LogEvent("gesture_dispatch_cancelled", level = "warn", dataset = "input", tags = listOf("gesture", "dispatch"))
+    object GestureListenerNotifyFailed : LogEvent("gesture_listener_notify_failed", level = "error", dataset = "input", tags = listOf("gesture", "listener", "failure"))
     object GestureDispatchFailed : LogEvent("gesture_dispatch_failed", level = "error", dataset = "input", tags = listOf("gesture", "dispatch", "failure"))
 
     object CameraStateEvaluated : LogEvent("camera_state_evaluated", dataset = "camera", tags = listOf("lifecycle"))
@@ -106,6 +107,7 @@ sealed class LogEvent(
     object ScanModeChanged : LogEvent("scan_mode_changed", dataset = "service", tags = listOf("scan", "mode"))
     object ScanCycleFailed : LogEvent("scan_cycle_failed", level = "error", dataset = "service", tags = listOf("scan", "failure"))
     object ScanTargetMissing : LogEvent("scan_target_missing", level = "warn", dataset = "service", tags = listOf("scan", "target"))
+    object TechniqueOverlayFailed : LogEvent("technique_overlay_failed", level = "warn", dataset = "service", tags = listOf("technique", "overlay", "failure"))
 
     object GoogleSignInSupabaseError : LogEvent("google_sign_in_supabase_error", level = "error", dataset = "auth", tags = listOf("google_sign_in", "failure"))
     object GoogleSignInClientError : LogEvent("google_sign_in_client_error", level = "error", dataset = "auth", tags = listOf("google_sign_in", "failure"))

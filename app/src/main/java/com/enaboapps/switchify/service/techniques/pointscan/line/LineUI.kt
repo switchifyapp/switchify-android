@@ -118,7 +118,7 @@ class LineUI(private val context: Context) : AccessTechniqueUIBase() {
                     super.removeView(line)
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                reportOverlayFailure("remove_view", e)
             } finally {
                 xScanLine = null
             }
@@ -132,7 +132,7 @@ class LineUI(private val context: Context) : AccessTechniqueUIBase() {
                     super.removeView(line)
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                reportOverlayFailure("remove_view", e)
             } finally {
                 yScanLine = null
             }

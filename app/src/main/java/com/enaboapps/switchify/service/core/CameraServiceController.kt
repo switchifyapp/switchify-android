@@ -107,6 +107,7 @@ class CameraServiceController(
                             service?.cleanup()
                         }
                     } catch (t: Throwable) {
+                        // launchTeardown is NonCancellable, so the only cancellation here is the cleanup timeout, which must not skip the unbind.
                         Log.w(TAG, "Cleanup failed or timed out; proceeding with unbind/stop", t)
                     }
 

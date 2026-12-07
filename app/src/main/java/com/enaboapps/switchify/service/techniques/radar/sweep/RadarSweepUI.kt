@@ -122,7 +122,7 @@ class RadarSweepUI(private val context: Context) : AccessTechniqueUIBase() {
                     super.removeView(container)
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                reportOverlayFailure("remove_view", e)
             } finally {
                 radarLineContainer = null
                 radarLine = null
@@ -137,7 +137,7 @@ class RadarSweepUI(private val context: Context) : AccessTechniqueUIBase() {
                     super.removeView(circle)
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                reportOverlayFailure("remove_view", e)
             } finally {
                 radarCircle = null
             }

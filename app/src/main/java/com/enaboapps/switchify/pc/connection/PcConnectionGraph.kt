@@ -52,9 +52,7 @@ class PcConnectionGraph private constructor(context: Context) {
                 SupabaseManager.getInstance().createPairingIntent(desktopId, deviceId, nonce)
             }
         ),
-        onUnexpectedError = { error ->
-            Logger.log(LogEvent.PcConnectionUnexpectedError, throwable = PcSanitizedError.from(error))
-        }
+        onUnexpectedError = ::reportPcUnexpectedError
     )
 
     private val widgetScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -88,6 +86,10 @@ class PcConnectionGraph private constructor(context: Context) {
 
 object PcBluetoothScanRequirements {
     fun requiresLocationServices(sdkInt: Int): Boolean = sdkInt < Build.VERSION_CODES.S
+}
+
+fun reportPcUnexpectedError(error: Throwable) {
+    Logger.log(LogEvent.PcConnectionUnexpectedError, throwable = PcSanitizedError.from(error))
 }
 
 class PcSanitizedError private constructor(type: String) : Exception(type) {

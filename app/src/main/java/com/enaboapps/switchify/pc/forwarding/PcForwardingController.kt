@@ -429,6 +429,7 @@ class PcForwardingController(
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
+                // Queued operations report their own failures through state; one failing must not stop the queue.
             } finally {
                 pending -= 1
                 done.complete(Unit)

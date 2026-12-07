@@ -38,7 +38,7 @@ class PcRemoteGraph private constructor(context: Context) {
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            Logger.log(LogEvent.PcLayoutsLoadFailed, throwable = PcSanitizedError.from(error))
+            reportPcLayoutsLoadFailure(error)
         }
     }
 
@@ -51,4 +51,8 @@ class PcRemoteGraph private constructor(context: Context) {
                 instance ?: PcRemoteGraph(context.applicationContext).also { instance = it }
             }
     }
+}
+
+fun reportPcLayoutsLoadFailure(error: Throwable) {
+    Logger.log(LogEvent.PcLayoutsLoadFailed, throwable = PcSanitizedError.from(error))
 }

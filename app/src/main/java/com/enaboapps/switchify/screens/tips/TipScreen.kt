@@ -53,6 +53,7 @@ fun TipScreen(navController: NavController, tipKey: String) {
                 ActionButton(
                     textResId = R.string.tip_learn_more,
                     onClick = {
+                        // With no app to open the link there is nothing else to offer, so the tap is ignored.
                         runCatching {
                             context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
                         }

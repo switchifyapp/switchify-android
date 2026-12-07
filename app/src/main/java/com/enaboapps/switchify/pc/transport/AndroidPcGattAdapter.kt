@@ -87,6 +87,7 @@ class AndroidPcGattAdapter(
         try {
             bluetoothAdapter?.bluetoothLeScanner?.stopScan(callback)
         } catch (_: Exception) {
+            // The scanner may already be stopped, for example after Bluetooth was turned off.
         }
     }
 
@@ -270,10 +271,12 @@ private class AndroidPcGattConnection(
         try {
             gatt.disconnect()
         } catch (_: Exception) {
+            // Close still runs below, which releases the link even if disconnect fails.
         }
         try {
             gatt.close()
         } catch (_: Exception) {
+            // The handle is being released anyway; a failed close leaves nothing more to do.
         }
     }
 

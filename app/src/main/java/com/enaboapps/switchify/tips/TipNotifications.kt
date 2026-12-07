@@ -103,6 +103,7 @@ object TipNotifications {
 
     private fun forgetTips(context: Context) {
         TipPreferences(context).forgetTips()
+        // Clearing posted tips is best effort; the stored tips are already forgotten.
         runCatching {
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.activeNotifications

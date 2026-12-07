@@ -29,8 +29,8 @@ class TrackedOperations<T : Any>(
             run(name, timeoutSeconds, lateCompletion) { operation }
         } catch (e: TipOperationPendingException) {
             throw e
-        } catch (e: Exception) {
-            Unit
+        } catch (_: Exception) {
+            // A failed operation has already been released by run, so there is nothing left to settle.
         }
     }
 

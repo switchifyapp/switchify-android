@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.enaboapps.switchify.pc.connection.PcConnectionState
 import com.enaboapps.switchify.pc.connection.PcPermissionRequester
+import com.enaboapps.switchify.pc.connection.reportPcUnexpectedError
 import com.enaboapps.switchify.pc.control.PcAutoConnectPolicy
 import com.enaboapps.switchify.pc.control.PcControlConnection
 import com.enaboapps.switchify.pc.control.PcControlOpening
@@ -173,7 +174,8 @@ class PcControlViewModel(
                 block()
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                reportPcUnexpectedError(error)
             }
         }
     }
@@ -186,7 +188,8 @@ class PcControlViewModel(
                 connection.disconnect()
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                reportPcUnexpectedError(error)
             }
         }
     }
