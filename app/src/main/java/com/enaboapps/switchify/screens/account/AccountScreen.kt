@@ -21,15 +21,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.auth.repository.AuthRepository
@@ -40,42 +42,28 @@ import com.enaboapps.switchify.components.ActionButtonType
 import com.enaboapps.switchify.components.AdaptiveStack
 import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.Panel
-import kotlinx.coroutines.launch
 
 @Composable
 fun AccountScreen(navController: NavController) {
     val authRepository = AuthRepository.instance
     val currentUser = authRepository.getCurrentUser()
     val userEmail = currentUser?.email ?: "Not Logged In"
-    val scope = rememberCoroutineScope()
     val showDeleteAccountDialog = remember { mutableStateOf(false) }
     val showSignOutDialog = remember { mutableStateOf(false) }
     val showDeletePrefsDialog = remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val preferenceManager = remember { PreferenceManager(context) }
+    val viewModel: AccountViewModel = viewModel {
+        val preferenceManager = PreferenceManager(context.applicationContext)
+        AccountViewModel(
+            signOutUser = authRepository::signOut,
+            deleteUser = authRepository::deleteUser,
+            clearLocalSettings = preferenceManager::clearWhitelistedPreferences
+        )
+    }
+    val outcome by viewModel.outcome.collectAsStateWithLifecycle()
 
     val proStatus = remember { mutableStateOf("") }
     val isLoading = remember { mutableStateOf(true) }
-    val signOutFailedMessage = stringResource(R.string.account_sign_out_failed)
-
-    val signOut: (clearPreferences: Boolean) -> Unit = { clearPreferences ->
-        scope.launch {
-            authRepository.signOut().fold(
-                onSuccess = {
-                    if (clearPreferences) {
-                        preferenceManager.clearWhitelistedPreferences()
-                    }
-                    navController.popBackStack(
-                        navController.graph.startDestinationId,
-                        false
-                    )
-                },
-                onFailure = {
-                    Toast.makeText(context, signOutFailedMessage, Toast.LENGTH_SHORT).show()
-                }
-            )
-        }
-    }
 
     LaunchedEffect(Unit) {
         IAPHandler.initIfNeeded(context) {
@@ -86,19 +74,15 @@ fun AccountScreen(navController: NavController) {
         }
     }
 
-    val deleteAccount = {
-        scope.launch {
-            val result = authRepository.deleteUser()
-            result.fold(
-                onSuccess = {
-                    Toast.makeText(context, "Account deleted", Toast.LENGTH_SHORT).show()
-                    navController.popBackStack(navController.graph.startDestinationId, false)
-                },
-                onFailure = {
-                    Toast.makeText(context, "Error deleting account", Toast.LENGTH_SHORT).show()
-                }
-            )
+    LaunchedEffect(outcome) {
+        val finishedOutcome = outcome ?: return@LaunchedEffect
+        finishedOutcome.messageResId?.let { messageResId ->
+            Toast.makeText(context, messageResId, Toast.LENGTH_SHORT).show()
         }
+        if (finishedOutcome.leavesAccountScreen) {
+            navController.popBackStack(navController.graph.startDestinationId, false)
+        }
+        viewModel.outcomeHandled()
     }
 
     BaseView(
@@ -163,7 +147,7 @@ fun AccountScreen(navController: NavController) {
                     TextButton(
                         onClick = {
                             showSignOutDialog.value = false
-                            signOut(true)
+                            viewModel.signOut(LocalSettingsChoice.CLEAR)
                         }
                     ) {
                         Text(stringResource(R.string.button_clear_and_sign_out))
@@ -173,7 +157,7 @@ fun AccountScreen(navController: NavController) {
                     TextButton(
                         onClick = {
                             showSignOutDialog.value = false
-                            signOut(false)
+                            viewModel.signOut(LocalSettingsChoice.KEEP)
                         }
                     ) {
                         Text(stringResource(R.string.button_keep_and_sign_out))
@@ -192,10 +176,7 @@ fun AccountScreen(navController: NavController) {
                     TextButton(
                         onClick = {
                             showDeletePrefsDialog.value = false
-                            scope.launch {
-                                preferenceManager.clearWhitelistedPreferences()
-                                deleteAccount()
-                            }
+                            viewModel.deleteAccount(LocalSettingsChoice.CLEAR)
                         }
                     ) {
                         Text(stringResource(R.string.button_clear_and_delete))
@@ -205,7 +186,7 @@ fun AccountScreen(navController: NavController) {
                     TextButton(
                         onClick = {
                             showDeletePrefsDialog.value = false
-                            deleteAccount()
+                            viewModel.deleteAccount(LocalSettingsChoice.KEEP)
                         }
                     ) {
                         Text(stringResource(R.string.button_keep_and_delete))

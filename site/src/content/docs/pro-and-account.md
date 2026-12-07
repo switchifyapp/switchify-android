@@ -40,6 +40,6 @@ An account is optional. It syncs your preferences, so a second device or a reins
 
 ## Delete your account
 
-On the **Account** screen, choose **Delete Account**. Switchify asks whether to clear the local preferences as well. This cannot be undone.
+On the **Account** screen, choose **Delete Account**. Switchify asks whether to clear the local preferences as well. They are cleared only once the account is deleted, so if the delete fails your settings stay on this device. Deleting cannot be undone.
 
 You can also request deletion at [www.theswitchify.app/account/delete](https://www.theswitchify.app/account/delete).
