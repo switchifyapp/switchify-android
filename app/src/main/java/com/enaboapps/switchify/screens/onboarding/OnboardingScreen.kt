@@ -35,6 +35,7 @@ import com.enaboapps.switchify.R
 import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.NavBarAction
 import com.enaboapps.switchify.nav.NavigationRoute
+import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.screens.onboarding.steps.AccessibilityExplanationStep
 import com.enaboapps.switchify.screens.onboarding.steps.PracticeStep
 import com.enaboapps.switchify.screens.onboarding.steps.ProBenefitsStep
@@ -138,17 +139,20 @@ fun OnboardingScreen(navController: NavController) {
                 label = "onboardingStep"
             ) { currentStep ->
                 when (currentStep) {
-                    OnboardingStep.WELCOME -> WelcomeStep(
-                        isNewUser = uiState.isNewUser,
-                        onNewUserChoice = { isNew ->
-                            viewModel.setNewUser(isNew)
-                            if (isNew) {
-                                viewModel.nextStep()
-                            } else {
-                                navController.navigate(NavigationRoute.Authentication.name)
+                    OnboardingStep.WELCOME -> ScrollableOnboardingStep { modifier ->
+                        WelcomeStep(
+                            modifier = modifier,
+                            isNewUser = uiState.isNewUser,
+                            onNewUserChoice = { isNew ->
+                                viewModel.setNewUser(isNew)
+                                if (isNew) {
+                                    viewModel.nextStep()
+                                } else {
+                                    navController.navigateIfResumed(NavigationRoute.Authentication.name)
+                                }
                             }
-                        }
-                    )
+                        )
+                    }
 
                     OnboardingStep.TELEMETRY_CONSENT -> ScrollableOnboardingStep { modifier ->
                         TelemetryConsentStep(
@@ -160,12 +164,15 @@ fun OnboardingScreen(navController: NavController) {
                         )
                     }
 
-                    OnboardingStep.USER_TYPE -> UserTypeStep(
-                        onUserTypeSelected = { userType ->
-                            viewModel.setUserType(userType)
-                            viewModel.nextStep()
-                        }
-                    )
+                    OnboardingStep.USER_TYPE -> ScrollableOnboardingStep { modifier ->
+                        UserTypeStep(
+                            modifier = modifier,
+                            onUserTypeSelected = { userType ->
+                                viewModel.setUserType(userType)
+                                viewModel.nextStep()
+                            }
+                        )
+                    }
 
                     OnboardingStep.SCAN_MODE_EXPLANATION -> ScanModeExplanationStep(
                         navController = navController,
@@ -194,27 +201,30 @@ fun OnboardingScreen(navController: NavController) {
                         ProBenefitsStep(
                             modifier = modifier,
                             onLearnMore = {
-                                navController.navigate(NavigationRoute.Paywall.name)
+                                navController.navigateIfResumed(NavigationRoute.Paywall.name)
                             },
                             onContinue = { viewModel.nextStep() }
                         )
                     }
 
-                    OnboardingStep.PRACTICE -> PracticeStep(
-                        onComplete = {
-                            viewModel.completeOnboarding()
-                            // Safely pop back stack - returns false if navigation fails
-                            if (!navController.popBackStack()) {
-                                // If popBackStack fails, navigate to Home explicitly
-                                navController.navigate(NavigationRoute.Home.name) {
-                                    popUpTo(navController.graph.startDestinationId) {
-                                        inclusive = false
+                    OnboardingStep.PRACTICE -> ScrollableOnboardingStep { modifier ->
+                        PracticeStep(
+                            modifier = modifier,
+                            onComplete = {
+                                viewModel.completeOnboarding()
+                                // Safely pop back stack - returns false if navigation fails
+                                if (!navController.popBackStack()) {
+                                    // If popBackStack fails, navigate to Home explicitly
+                                    navController.navigate(NavigationRoute.Home.name) {
+                                        popUpTo(navController.graph.startDestinationId) {
+                                            inclusive = false
+                                        }
+                                        launchSingleTop = true
                                     }
-                                    launchSingleTop = true
                                 }
                             }
-                        }
-                    )
+                        )
+                    }
                 }
             }
         }

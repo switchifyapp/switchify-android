@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
+import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.components.ActionButton
 import com.enaboapps.switchify.components.Panel
@@ -142,7 +143,7 @@ fun SwitchSetupStep(
                     ActionButton(
                         textResId = R.string.onboarding_configure_switches,
                         onClick = {
-                            navController.navigate(NavigationRoute.Switches.name)
+                            navController.navigateIfResumed(NavigationRoute.Switches.name)
                         }
                     )
                 }

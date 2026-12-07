@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.components.BaseView
@@ -62,7 +63,7 @@ fun ExternalSwitchesScreen(navController: NavController, profileId: String? = nu
             targetProfileId?.let { resolvedProfileId ->
                 FloatingActionButton(
                     onClick = {
-                        navController.navigate(
+                        navController.navigateIfResumed(
                             SwitchProfileRoutes.addExternalSwitch(resolvedProfileId)
                         )
                     }
@@ -164,7 +165,7 @@ private fun SwitchEventItem(
         isEnabled = true,
         hasConfigurationIssues = false,
         onClick = {
-            navController.navigate(
+            navController.navigateIfResumed(
                 SwitchProfileRoutes.editExternalSwitch(profileId, switchEvent.code)
             )
         }

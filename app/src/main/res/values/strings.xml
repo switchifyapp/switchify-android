@@ -322,8 +322,6 @@
     <string name="gesture_patterns_description">Manage your custom gesture patterns. You can edit their names, reorder them, or delete them.</string>
     <string name="gesture_patterns_title">Gesture Patterns</string>
     <string name="gesture_patterns_empty">No gesture patterns found. Create patterns in the Gesture Patterns menu of the accessibility service.</string>
-    <string name="edit_pattern">Edit pattern</string>
-    <string name="delete_pattern">Delete pattern</string>
     <string name="delete_pattern_confirmation">Delete Pattern</string>
     <string name="delete_pattern_confirmation_message">Are you sure you want to delete the pattern "%1$s"? This action cannot be undone.</string>
     <string name="delete">Delete</string>
@@ -936,6 +934,10 @@
     <string name="stats_camera_breakdown">Camera Gesture Breakdown</string>
     <string name="stats_top_menus">Top Menus</string>
     <string name="stats_activity_over_time">Activity Over Time</string>
+    <plurals name="stats_activity_chart_description">
+        <item quantity="one">Bar chart of %1$d day. %2$s actions in total. Busiest day %3$s with %4$s actions.</item>
+        <item quantity="other">Bar chart of %1$d days. %2$s actions in total. Busiest day %3$s with %4$s actions.</item>
+    </plurals>
 
     <!-- Stats privacy controls -->
     <string name="stats_clear_data">Clear All Stats</string>
@@ -1465,6 +1467,12 @@
     <string name="content_desc_decrease">Decrease</string>
     <string name="content_desc_configuration_issues">Configuration issues</string>
     <string name="content_desc_disabled">Disabled</string>
+    <string name="content_desc_edit_item">Edit %1$s</string>
+    <string name="content_desc_delete_item">Delete %1$s</string>
+    <string name="state_done">Done</string>
+    <string name="state_not_done">Not done</string>
+    <string name="state_detected">Detected</string>
+    <string name="state_not_detected">Not detected</string>
     <string name="update_failed_with_code">Update failed: %1$d</string>
     <string name="update_failed_to_start">Update failed to start</string>
     <string name="update_start_failed">Failed to start update: %1$s</string>

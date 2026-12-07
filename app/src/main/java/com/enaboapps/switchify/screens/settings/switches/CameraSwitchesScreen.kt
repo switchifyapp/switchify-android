@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.CameraPermissionHandler
@@ -66,7 +67,7 @@ fun CameraSwitchesScreen(navController: NavController, profileId: String? = null
             if (cameraPermissionState.status.isGranted && targetProfileId != null) {
                 FloatingActionButton(
                     onClick = {
-                        navController.navigate(
+                        navController.navigateIfResumed(
                             SwitchProfileRoutes.addCameraSwitch(targetProfileId)
                         )
                     }
@@ -161,7 +162,7 @@ private fun SwitchEventItem(
         isEnabled = true,
         hasConfigurationIssues = false,
         onClick = {
-            navController.navigate(
+            navController.navigateIfResumed(
                 SwitchProfileRoutes.editCameraSwitch(profileId, switchEvent.code)
             )
         }

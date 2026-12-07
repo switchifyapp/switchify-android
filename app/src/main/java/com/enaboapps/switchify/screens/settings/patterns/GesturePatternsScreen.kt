@@ -260,7 +260,7 @@ private fun PatternItem(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         reorderControls()
-                        PatternActions(onEdit = onEdit, onDelete = onDelete)
+                        PatternActions(patternName = pattern.name, onEdit = onEdit, onDelete = onDelete)
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
@@ -285,7 +285,7 @@ private fun PatternItem(
                         modifier = Modifier.weight(1f),
                         maxLines = 1
                     )
-                    PatternActions(onEdit = onEdit, onDelete = onDelete)
+                    PatternActions(patternName = pattern.name, onEdit = onEdit, onDelete = onDelete)
                 }
             }
         }
@@ -294,6 +294,7 @@ private fun PatternItem(
 
 @Composable
 private fun PatternActions(
+    patternName: String,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -304,14 +305,14 @@ private fun PatternActions(
         IconButton(onClick = onEdit) {
             Icon(
                 imageVector = Icons.Default.Edit,
-                contentDescription = stringResource(R.string.edit_pattern)
+                contentDescription = stringResource(R.string.content_desc_edit_item, patternName)
             )
         }
 
         IconButton(onClick = onDelete) {
             Icon(
                 imageVector = Icons.Default.Delete,
-                contentDescription = stringResource(R.string.delete_pattern)
+                contentDescription = stringResource(R.string.content_desc_delete_item, patternName)
             )
         }
     }

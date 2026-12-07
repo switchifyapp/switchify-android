@@ -27,9 +27,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.activities.ui.theme.EyebrowTextStyle
 import com.enaboapps.switchify.components.DefaultChevron
@@ -97,7 +100,7 @@ fun SwitchActionField(
         onClick = {
             waitingForResult = true
             savedStateHandle.set("action_request_id", requestId)
-            navController.navigate(
+            navController.navigateIfResumed(
                 SwitchProfileRoutes.actionSelection(profileId, switchAction.id)
             )
         }
@@ -125,7 +128,7 @@ fun SwitchActionField(
                                 IconButton(onClick = onDelete) {
                                     Icon(
                                         imageVector = Icons.Default.Delete,
-                                        contentDescription = stringResource(R.string.button_delete),
+                                        contentDescription = stringResource(R.string.content_desc_delete_item, title),
                                         tint = MaterialTheme.colorScheme.error
                                     )
                                 }
@@ -161,7 +164,11 @@ fun SwitchActionField(
                     )
 
                     if (onDelete != null) {
-                        TextButton(onClick = onDelete) {
+                        val deleteDescription = stringResource(R.string.content_desc_delete_item, title)
+                        TextButton(
+                            onClick = onDelete,
+                            modifier = Modifier.semantics { contentDescription = deleteDescription }
+                        ) {
                             Text(text = stringResource(R.string.button_delete))
                         }
                     }

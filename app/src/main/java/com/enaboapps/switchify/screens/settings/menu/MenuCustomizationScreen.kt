@@ -503,6 +503,7 @@ fun MenuItemRow(
                         reorderControls()
                         if (showTrailingActions) {
                             MenuItemTrailingAction(
+                                itemLabel = itemLabel,
                                 isVisible = isVisible,
                                 onVisibilityToggle = onVisibilityToggle,
                                 onDelete = onDelete
@@ -532,6 +533,7 @@ fun MenuItemRow(
                     )
                     if (showTrailingActions) {
                         MenuItemTrailingAction(
+                            itemLabel = itemLabel,
                             isVisible = isVisible,
                             onVisibilityToggle = onVisibilityToggle,
                             onDelete = onDelete
@@ -564,6 +566,7 @@ private fun MenuItemLabel(
 
 @Composable
 private fun MenuItemTrailingAction(
+    itemLabel: String,
     isVisible: Boolean,
     onVisibilityToggle: () -> Unit,
     onDelete: (() -> Unit)?
@@ -572,7 +575,7 @@ private fun MenuItemTrailingAction(
         IconButton(onClick = onDelete) {
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = stringResource(R.string.button_delete),
+                contentDescription = stringResource(R.string.content_desc_delete_item, itemLabel),
                 tint = MaterialTheme.colorScheme.error
             )
         }

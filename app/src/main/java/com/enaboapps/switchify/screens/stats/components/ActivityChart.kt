@@ -12,9 +12,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.enaboapps.switchify.R
+import com.enaboapps.switchify.service.stats.models.ActivitySummary
 import com.enaboapps.switchify.service.stats.models.DailyActivity
+import com.enaboapps.switchify.service.stats.models.summarize
+import com.enaboapps.switchify.utils.StatsFormatter
 import kotlin.math.max
 
 /**
@@ -36,20 +43,23 @@ fun ActivityChart(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            if (data.isEmpty()) {
+            val summary = data.summarize()
+            if (summary == null) {
                 Text(
-                    text = "No data available",
+                    text = stringResource(R.string.stats_no_data_available),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 16.dp)
                 )
             } else {
+                val chartDescription = activityChartDescription(summary)
                 SimpleBarChart(
                     data = data,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(200.dp)
                         .padding(top = 16.dp)
+                        .semantics { contentDescription = chartDescription }
                 )
             }
         }
@@ -57,18 +67,28 @@ fun ActivityChart(
 }
 
 @Composable
+private fun activityChartDescription(summary: ActivitySummary): String =
+    pluralStringResource(
+        R.plurals.stats_activity_chart_description,
+        summary.dayCount,
+        summary.dayCount,
+        StatsFormatter.formatNumber(summary.totalActions),
+        summary.busiestDay.date,
+        StatsFormatter.formatNumber(summary.busiestDay.totalActions)
+    )
+
+@Composable
 private fun SimpleBarChart(
     data: List<DailyActivity>,
     modifier: Modifier = Modifier
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
-    val secondaryColor = MaterialTheme.colorScheme.secondary
 
     Canvas(modifier = modifier) {
         if (data.isEmpty()) return@Canvas
 
         val maxValue = max(
-            data.maxOfOrNull { it.switchPresses + it.menuOpens } ?: 1,
+            data.maxOfOrNull { it.totalActions } ?: 1,
             1
         ).toFloat()
 
@@ -76,10 +96,8 @@ private fun SimpleBarChart(
         val spacing = barWidth / 2
 
         data.forEachIndexed { index, activity ->
-            val totalActivity = activity.switchPresses + activity.menuOpens
-            val barHeight = (totalActivity / maxValue) * size.height
+            val barHeight = (activity.totalActions / maxValue) * size.height
 
-            // Draw bar
             val x = index * (barWidth * 2) + spacing
             val y = size.height - barHeight
 

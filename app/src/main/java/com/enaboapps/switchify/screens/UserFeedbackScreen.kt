@@ -21,6 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -84,19 +87,26 @@ fun UserFeedbackScreen(navController: NavController) {
                         modifier = Modifier.padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(
-                            text = stringResource(R.string.feedback_success_title),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(R.string.feedback_success_message),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            textAlign = TextAlign.Center
-                        )
+                        Column(
+                            modifier = Modifier.semantics(mergeDescendants = true) {
+                                liveRegion = LiveRegionMode.Polite
+                            },
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = stringResource(R.string.feedback_success_title),
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(R.string.feedback_success_message),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                         Spacer(modifier = Modifier.height(16.dp))
                         ActionButton(
                             textResId = R.string.button_done,
@@ -126,7 +136,6 @@ fun UserFeedbackScreen(navController: NavController) {
                         placeholder = { Text(stringResource(R.string.feedback_text_placeholder)) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(120.dp)
                             .padding(horizontal = 16.dp),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Text,
@@ -135,7 +144,8 @@ fun UserFeedbackScreen(navController: NavController) {
                         keyboardActions = KeyboardActions(
                             onNext = { focusManager.clearFocus() }
                         ),
-                        maxLines = 5,
+                        minLines = 4,
+                        maxLines = 8,
                         singleLine = false,
                         isError = errorMessage != null
                     )
@@ -161,7 +171,7 @@ fun UserFeedbackScreen(navController: NavController) {
                     )
                 }
 
-                if (errorMessage != null) {
+                errorMessage?.let { message ->
                     Panel(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -169,10 +179,12 @@ fun UserFeedbackScreen(navController: NavController) {
                         containerColor = MaterialTheme.colorScheme.errorContainer
                     ) {
                         Text(
-                            text = errorMessage!!,
+                            text = message,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.padding(16.dp)
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .semantics { liveRegion = LiveRegionMode.Polite }
                         )
                     }
                 }

@@ -115,17 +115,17 @@ private fun FavouriteAppItem(
         AppNameRow(
             name = app.appName,
             leadingContent = reorderControls,
-            trailingContent = { RemoveFavouriteAppButton(onRemove) }
+            trailingContent = { RemoveFavouriteAppButton(appName = app.appName, onRemove = onRemove) }
         )
     }
 }
 
 @Composable
-private fun RemoveFavouriteAppButton(onRemove: () -> Unit) {
+private fun RemoveFavouriteAppButton(appName: String, onRemove: () -> Unit) {
     IconButton(onClick = onRemove) {
         Icon(
             imageVector = Icons.Default.Delete,
-            contentDescription = stringResource(R.string.button_delete),
+            contentDescription = stringResource(R.string.content_desc_delete_item, appName),
             tint = MaterialTheme.colorScheme.error
         )
     }

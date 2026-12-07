@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
+import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.BuildConfig
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.backend.engagement.ProReminderManager
@@ -157,14 +158,14 @@ fun HomeScreen(navController: NavController, serviceUtils: ServiceUtils = Servic
                         isConfigValid = isSwitchConfigValid,
                         shape = RectangleShape,
                         onEnableService = {
-                            navController.navigate(NavigationRoute.EnableAccessibilityService.name)
+                            navController.navigateIfResumed(NavigationRoute.EnableAccessibilityService.name)
                         },
                         onOpenProfiles = {
-                            navController.navigate(NavigationRoute.SwitchProfiles.name)
+                            navController.navigateIfResumed(NavigationRoute.SwitchProfiles.name)
                         }
                     )
                     HomeToggleRow(
-                        onSettingsClick = { navController.navigate(NavigationRoute.Settings.name) }
+                        onSettingsClick = { navController.navigateIfResumed(NavigationRoute.Settings.name) }
                     )
                     AnimatedVisibility(
                         visible = !isSwitchConfigValid,
@@ -177,7 +178,7 @@ fun HomeScreen(navController: NavController, serviceUtils: ServiceUtils = Servic
                             descriptionResId = R.string.switch_config_banner_description,
                             leadingIcon = Icons.Rounded.Warning,
                             shape = RectangleShape,
-                            onClick = { navController.navigate(NavigationRoute.Switches.name) }
+                            onClick = { navController.navigateIfResumed(NavigationRoute.Switches.name) }
                         )
                     }
 
@@ -189,7 +190,7 @@ fun HomeScreen(navController: NavController, serviceUtils: ServiceUtils = Servic
                         ProUpgradeCard(
                             isReminder = showProReminder,
                             shape = RectangleShape,
-                            onLearnMore = { navController.navigate(NavigationRoute.Paywall.name) },
+                            onLearnMore = { navController.navigateIfResumed(NavigationRoute.Paywall.name) },
                             onDismiss = {
                                 proReminderManager.onDismiss()
                                 showProReminder = false
@@ -205,14 +206,14 @@ fun HomeScreen(navController: NavController, serviceUtils: ServiceUtils = Servic
                         titleResId = R.string.home_pc_control_title,
                         summaryResId = R.string.home_pc_control_summary,
                         leadingIcon = Icons.Rounded.Computer,
-                        onClick = { navController.navigate(NavigationRoute.PcControl.name) { launchSingleTop = true } }
+                        onClick = { navController.navigateIfResumed(NavigationRoute.PcControl.name) { launchSingleTop = true } }
                     )
 
                     PanelListRow(
                         titleResId = R.string.home_feedback_title,
                         summaryResId = R.string.home_feedback_summary,
                         leadingIcon = Icons.Rounded.Feedback,
-                        onClick = { navController.navigate(NavigationRoute.UserFeedback.name) }
+                        onClick = { navController.navigateIfResumed(NavigationRoute.UserFeedback.name) }
                     )
 
                     AnimatedVisibility(
@@ -224,7 +225,7 @@ fun HomeScreen(navController: NavController, serviceUtils: ServiceUtils = Servic
                             titleResId = R.string.home_camera_permission_title,
                             summaryResId = R.string.home_camera_permission_summary,
                             leadingIcon = Icons.Rounded.CameraAlt,
-                            onClick = { navController.navigate(NavigationRoute.CameraSettings.name) }
+                            onClick = { navController.navigateIfResumed(NavigationRoute.CameraSettings.name) }
                         )
                     }
 
@@ -233,7 +234,7 @@ fun HomeScreen(navController: NavController, serviceUtils: ServiceUtils = Servic
                             titleResId = R.string.screen_title_debug,
                             summaryResId = R.string.screen_summary_debug,
                             leadingIcon = Icons.Rounded.BugReport,
-                            onClick = { navController.navigate(NavigationRoute.Debug.name) }
+                            onClick = { navController.navigateIfResumed(NavigationRoute.Debug.name) }
                         )
                     }
                 }

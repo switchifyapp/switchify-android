@@ -133,7 +133,7 @@ fun SwitchProfilesScreen(navController: NavController) {
                                     R.string.switch_profile_service_required,
                                     Toast.LENGTH_LONG
                                 ).show()
-                                navController.navigate(NavigationRoute.EnableAccessibilityService.name)
+                                navController.navigateIfResumed(NavigationRoute.EnableAccessibilityService.name)
                             }
                         },
                         onDuplicate = { dialog = ProfileDialog.Duplicate(profile) },

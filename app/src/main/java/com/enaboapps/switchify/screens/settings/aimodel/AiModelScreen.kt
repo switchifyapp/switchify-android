@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -63,7 +64,7 @@ fun AiModelScreen(navController: NavController) {
                 StatusText(R.string.ai_model_pro_required)
                 ActionButton(
                     textResId = R.string.ai_model_get_pro,
-                    onClick = { navController.navigate(NavigationRoute.Paywall.name) }
+                    onClick = { navController.navigateIfResumed(NavigationRoute.Paywall.name) }
                 )
             }
 
@@ -79,7 +80,7 @@ fun AiModelScreen(navController: NavController) {
             )
             ActionButton(
                 textResId = R.string.gemma_terms_link,
-                onClick = { navController.navigate(NavigationRoute.GemmaTerms.name) },
+                onClick = { navController.navigateIfResumed(NavigationRoute.GemmaTerms.name) },
                 type = ActionButtonType.SECONDARY
             )
         }
@@ -155,7 +156,7 @@ private fun ModelStateContent(state: ModelDownloadUiState, viewModel: ModelDownl
 
             !viewModel.isTermsAccepted() -> ActionButton(
                 textResId = R.string.gemma_terms_review,
-                onClick = { navController.navigate(NavigationRoute.GemmaTerms.name) }
+                onClick = { navController.navigateIfResumed(NavigationRoute.GemmaTerms.name) }
             )
 
             else -> ActionButton(
