@@ -1,8 +1,5 @@
 package com.enaboapps.switchify.screens.pc
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -42,7 +39,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -55,6 +51,8 @@ import com.enaboapps.switchify.components.Panel
 import com.enaboapps.switchify.components.PanelListRow
 import com.enaboapps.switchify.components.PreferenceValueSelector
 import com.enaboapps.switchify.components.SwitchifyTextField
+import com.enaboapps.switchify.utils.ExternalLinks
+import com.enaboapps.switchify.utils.openUrl
 import com.enaboapps.switchify.nav.NavigationRoute
 import com.enaboapps.switchify.pc.connection.PcConnectionState
 import com.enaboapps.switchify.pc.connection.PcRemoteName
@@ -89,7 +87,6 @@ fun PcControlSettingsScreen(navController: NavController, tabBar: @Composable ()
     val remoteName by viewModel.remoteName.collectAsStateWithLifecycle()
     val remoteNameSaving by viewModel.remoteNameSaving.collectAsStateWithLifecycle()
     val remoteNameStatus by viewModel.remoteNameStatus.collectAsStateWithLifecycle()
-    val linkErrorMessage = stringResource(R.string.error_no_app_to_open_link)
 
     LaunchedEffect(viewModel) { viewModel.refresh() }
 
@@ -169,13 +166,7 @@ fun PcControlSettingsScreen(navController: NavController, tabBar: @Composable ()
                     titleResId = R.string.button_privacy_policy,
                     summaryResId = R.string.pc_settings_privacy_summary,
                     leadingIcon = Icons.Rounded.PrivacyTip,
-                    onClick = {
-                        try {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URL.toUri()))
-                        } catch (_: ActivityNotFoundException) {
-                            Toast.makeText(context, linkErrorMessage, Toast.LENGTH_LONG).show()
-                        }
-                    },
+                    onClick = { context.openUrl(ExternalLinks.PRIVACY_POLICY_URL) },
                     trailing = {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.OpenInNew,
@@ -369,7 +360,6 @@ private fun RemoteNameEditor(
 }
 
 private const val MAX_INPUT_CHARACTERS = 80
-private const val PRIVACY_POLICY_URL = "https://www.theswitchify.app/privacy"
 
 private fun remoteNameErrorText(error: PcRemoteNameError): Int = when (error) {
     PcRemoteNameError.Empty -> R.string.pc_settings_remote_name_error_empty

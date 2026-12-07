@@ -1,8 +1,5 @@
 package com.enaboapps.switchify.screens.onboarding.steps
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -21,11 +18,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.components.ActionButton
 import com.enaboapps.switchify.components.ActionButtonType
 import com.enaboapps.switchify.theme.Dimens
+import com.enaboapps.switchify.utils.ExternalLinks
+import com.enaboapps.switchify.utils.openUrl
 
 /**
  * Onboarding step that asks the user whether they want to share diagnostic data
@@ -39,8 +37,6 @@ fun TelemetryConsentStep(
     onChoice: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
-    val privacyPolicyUrl = "https://www.theswitchify.app/privacy"
-    val errorMessage = stringResource(R.string.error_no_app_to_open_link)
 
     Column(
         modifier = modifier.padding(Dimens.spaceL),
@@ -82,13 +78,7 @@ fun TelemetryConsentStep(
         Spacer(modifier = Modifier.height(Dimens.spaceL))
 
         TextButton(
-            onClick = {
-                try {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, privacyPolicyUrl.toUri()))
-                } catch (e: ActivityNotFoundException) {
-                    Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
-                }
-            },
+            onClick = { context.openUrl(ExternalLinks.PRIVACY_POLICY_URL) },
             modifier = Modifier.heightIn(min = 48.dp)
         ) {
             Text(text = stringResource(R.string.button_privacy_policy))

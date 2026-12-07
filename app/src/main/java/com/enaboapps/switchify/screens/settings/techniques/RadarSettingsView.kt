@@ -15,11 +15,18 @@ import com.enaboapps.switchify.components.Picker
 import com.enaboapps.switchify.components.PreferenceSwitch
 import com.enaboapps.switchify.components.PreferenceValueSelector
 import com.enaboapps.switchify.components.Section
+import com.enaboapps.switchify.components.rememberPreferenceState
 import com.enaboapps.switchify.screens.settings.shared.BlockCountSection
 import com.enaboapps.switchify.screens.settings.shared.BlockRadarSpeedStepper
 import com.enaboapps.switchify.screens.settings.shared.RadarSpeedStepper
 import com.enaboapps.switchify.service.techniques.blocks.BlockTechniqueMode
 import com.enaboapps.switchify.service.techniques.radar.RadarSettings
+
+private val radarStartingPositions = listOf(
+    RadarSettings.StartingPosition.TOP,
+    RadarSettings.StartingPosition.BOTTOM,
+    RadarSettings.StartingPosition.CENTER
+)
 
 @Composable
 fun RadarSettingsView() {
@@ -28,18 +35,21 @@ fun RadarSettingsView() {
 
     val radarModes = BlockTechniqueMode.entries
     var currentMode by remember { mutableStateOf(RadarSettings.getMode()) }
+    val slowDownThenSelect = rememberPreferenceState(
+        RadarSettings::isSlowDownThenSelectEnabled,
+        RadarSettings::setSlowDownThenSelectEnabled
+    )
+    val startingPosition = rememberPreferenceState(
+        RadarSettings::getStartingPosition,
+        RadarSettings::setStartingPosition
+    )
 
-    val radarPositionTop = stringResource(R.string.radar_position_top)
-    val radarPositionBottom = stringResource(R.string.radar_position_bottom)
-    val radarPositionCenter = stringResource(R.string.radar_position_center)
-    val positionLabel = { index: Int ->
-        when (index) {
-            0 -> radarPositionTop
-            1 -> radarPositionBottom
-            2 -> radarPositionCenter
-            else -> ""
-        }
-    }
+    val startingPositionLabels = listOf(
+        stringResource(R.string.radar_position_top),
+        stringResource(R.string.radar_position_bottom),
+        stringResource(R.string.radar_position_center)
+    )
+    val positionLabel = { index: Int -> startingPositionLabels.getOrElse(index) { "" } }
 
     Section(titleResId = R.string.section_title_radar_mode) {
         Picker(
@@ -82,32 +92,21 @@ fun RadarSettingsView() {
         PreferenceSwitch(
             titleResId = R.string.preference_title_radar_slow_down_then_select,
             summaryResId = R.string.preference_summary_radar_slow_down_then_select,
-            checked = RadarSettings.isSlowDownThenSelectEnabled(),
-            onCheckedChange = {
-                RadarSettings.setSlowDownThenSelectEnabled(it)
-            }
+            checked = slowDownThenSelect.value,
+            onCheckedChange = slowDownThenSelect::update
         )
 
         PreferenceValueSelector(
-            value = when (RadarSettings.getStartingPosition()) {
-                RadarSettings.StartingPosition.TOP -> 0
-                RadarSettings.StartingPosition.BOTTOM -> 1
-                RadarSettings.StartingPosition.CENTER -> 2
-                else -> 0
-            },
+            value = radarStartingPositions.indexOf(startingPosition.value).coerceAtLeast(0),
             titleResId = R.string.preference_title_radar_starting_position,
             summaryResId = R.string.preference_summary_radar_starting_position,
-            values = intArrayOf(0, 1, 2),
+            values = radarStartingPositions.indices.toList().toIntArray(),
             buttonLabelFormatter = positionLabel,
             displayFormatter = positionLabel,
             onValueChanged = { index ->
-                val position = when (index) {
-                    0 -> RadarSettings.StartingPosition.TOP
-                    1 -> RadarSettings.StartingPosition.BOTTOM
-                    2 -> RadarSettings.StartingPosition.CENTER
-                    else -> RadarSettings.StartingPosition.TOP
-                }
-                RadarSettings.setStartingPosition(position)
+                startingPosition.update(
+                    radarStartingPositions.getOrElse(index) { RadarSettings.StartingPosition.TOP }
+                )
             }
         )
     }

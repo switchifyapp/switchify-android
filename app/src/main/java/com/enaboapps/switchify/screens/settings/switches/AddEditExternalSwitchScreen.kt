@@ -143,43 +143,27 @@ fun AddEditExternalSwitchScreen(
                 )
             },
             bottomBar = {
-                val context = LocalContext.current
-                val scope = rememberCoroutineScope()
-                androidx.compose.foundation.layout.Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ActionButton(
-                        textResId = R.string.button_save,
-                        enabled = shouldSave == true,
-                        onClick = {
-                            if (isValid != true) {
-                                Toast.makeText(
-                                    context,
-                                    R.string.toast_switch_save_error,
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            } else addEditExternalSwitchScreenModel.save(context) { success ->
-                                scope.launch {
-                                    onSwitchSaveResult(success, context, navController)
-                                }
+                SwitchEditBottomBar(
+                    saveEnabled = shouldSave == true,
+                    onSave = {
+                        if (isValid != true) {
+                            Toast.makeText(
+                                context,
+                                R.string.toast_switch_save_error,
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else addEditExternalSwitchScreenModel.save(context) { success ->
+                            scope.launch {
+                                onSwitchSaveResult(success, context, navController)
                             }
-                        },
-                        modifier = Modifier.weight(1f),
-                        applyPadding = false
-                    )
-                    if (editing) {
-                        ActionButton(
-                            textResId = R.string.button_delete,
-                            type = ActionButtonType.DESTRUCTIVE,
-                            onClick = { showDeleteConfirmation.value = true },
-                            modifier = Modifier.weight(1f),
-                            applyPadding = false
-                        )
+                        }
+                    },
+                    onDelete = if (editing) {
+                        { showDeleteConfirmation.value = true }
+                    } else {
+                        null
                     }
-                }
+                )
             }
         ) {
             Column(
@@ -203,30 +187,16 @@ fun AddEditExternalSwitchScreen(
             }
 
             if (showDeleteConfirmation.value) {
-                SwitchifyAlertDialog(
-                    onDismissRequest = { showDeleteConfirmation.value = false },
-                    title = { Text(stringResource(R.string.dialog_title_delete)) },
-                    text = { Text(stringResource(R.string.dialog_message_delete)) },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                showDeleteConfirmation.value = false
-                                addEditExternalSwitchScreenModel.delete(context) { success ->
-                                    scope.launch {
-                                        onSwitchDeleteResult(success, context, navController)
-                                    }
-                                }
+                DeleteSwitchDialog(
+                    onConfirm = {
+                        showDeleteConfirmation.value = false
+                        addEditExternalSwitchScreenModel.delete(context) { success ->
+                            scope.launch {
+                                onSwitchDeleteResult(success, context, navController)
                             }
-                        ) {
-                            Text(stringResource(R.string.button_delete))
                         }
                     },
-                    dismissButton = {
-                        TextButton(
-                            onClick = { showDeleteConfirmation.value = false }) {
-                            Text(stringResource(R.string.button_cancel))
-                        }
-                    }
+                    onDismiss = { showDeleteConfirmation.value = false }
                 )
             }
         }

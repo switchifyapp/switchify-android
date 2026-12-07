@@ -37,8 +37,6 @@ import com.enaboapps.switchify.nav.NavigationRoute
 import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.screens.settings.search.SettingsSearchHighlight
 import com.enaboapps.switchify.screens.settings.search.SettingsSearchResults
-import com.enaboapps.switchify.screens.settings.models.MenuSettingsModel
-import com.enaboapps.switchify.screens.settings.models.SelectionSettingsModel
 import com.enaboapps.switchify.screens.settings.models.AboutSettingsModel
 import com.enaboapps.switchify.screens.settings.sections.AboutSection
 import com.enaboapps.switchify.screens.settings.sections.BehaviourSection
@@ -54,9 +52,6 @@ fun SettingsScreen(navController: NavController) {
     val context = LocalContext.current
     val aboutSettingsModel: AboutSettingsModel =
         viewModel { AboutSettingsModel(context) }
-    val selectionSettingsModel: SelectionSettingsModel =
-        viewModel { SelectionSettingsModel(context) }
-    val menuSettingsModel: MenuSettingsModel = viewModel { MenuSettingsModel(context) }
     val preferenceManager = remember { PreferenceManager(context) }
 
     // Load the saved tab index, default to 0 if not found
@@ -130,9 +125,9 @@ fun SettingsScreen(navController: NavController) {
 
                     AnimatedTabContent(targetState = selectedTabIndex) { tabIndex ->
                         when (tabIndex) {
-                            0 -> GeneralSettingsTab(menuSettingsModel, navController)
+                            0 -> GeneralSettingsTab(navController)
                             1 -> ScanningSettingsTab(navController)
-                            2 -> SelectionSettingsTab(selectionSettingsModel)
+                            2 -> SelectionSettingsTab()
                             3 -> AboutSection(aboutSettingsModel, navController)
                         }
                     }
@@ -148,11 +143,10 @@ fun SettingsScreen(navController: NavController) {
  * The account link displays an "Account" entry and navigates to the Account route when a user is signed in;
  * otherwise it displays a "Sign in" entry and navigates to the Authentication route.
  *
- * @param menuSettingsModel Provides state and actions for the menu settings section.
  * @param navController NavController used to navigate from links within this tab.
  */
 @Composable
-fun GeneralSettingsTab(menuSettingsModel: MenuSettingsModel, navController: NavController) {
+fun GeneralSettingsTab(navController: NavController) {
     val authRepository = AuthRepository.instance
     val isSignedIn = authRepository.isUserSignedIn()
 
@@ -184,7 +178,7 @@ fun GeneralSettingsTab(menuSettingsModel: MenuSettingsModel, navController: NavC
         }
         BehaviourSection(navController)
         GesturesSettingsSection(navController)
-        MenuSection(menuSettingsModel, navController)
+        MenuSection(navController)
     }
 }
 
@@ -222,9 +216,9 @@ fun ScanningSettingsTab(navController: NavController) {
 }
 
 @Composable
-fun SelectionSettingsTab(selectionSettingsModel: SelectionSettingsModel) {
+fun SelectionSettingsTab() {
     ScrollableView {
-        SelectionSection(selectionSettingsModel)
+        SelectionSection()
     }
 }
 

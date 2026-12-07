@@ -27,7 +27,7 @@ class AboutSettingsModel(context: Context) : ViewModel() {
     fun setTipNotificationsEnabled(value: Boolean) {
         viewModelScope.launch {
             TipNotifications.setEnabled(appContext, value)
-            _tipNotificationsEnabled.postValue(value)
+            _tipNotificationsEnabled.value = value
         }
     }
 
@@ -35,7 +35,7 @@ class AboutSettingsModel(context: Context) : ViewModel() {
         viewModelScope.launch {
             preferenceManager.setTelemetryEnabled(value)
             SentryReporter.setEnabled(value)
-            _telemetryEnabled.postValue(value)
+            _telemetryEnabled.value = value
         }
     }
 }

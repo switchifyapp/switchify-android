@@ -1,10 +1,6 @@
 package com.enaboapps.switchify.components
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.toggleableState
@@ -19,29 +15,23 @@ fun PreferenceSwitch(
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit
 ) {
-    var isChecked by remember(checked) { mutableStateOf(checked) }
-
     PreferenceComponentBase(
         titleResId = titleResId,
         summaryResId = summaryResId,
         explanationResId = explanationResId,
         onClick = if (enabled) {
-            {
-                val next = !isChecked
-                isChecked = next
-                onCheckedChange(next)
-            }
+            { onCheckedChange(!checked) }
         } else {
             null
         },
         role = Role.Switch,
         rowSemantics = {
             role = Role.Switch
-            toggleableState = ToggleableState(isChecked)
+            toggleableState = ToggleableState(checked)
         },
         trailing = {
             SwitchifyToggle(
-                checked = isChecked,
+                checked = checked,
                 enabled = enabled,
             )
         }

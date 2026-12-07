@@ -1,8 +1,6 @@
 package com.enaboapps.switchify.screens.settings.sections
 
 import android.Manifest
-import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -26,11 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -38,7 +32,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.navigation.NavController
 import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.R
@@ -51,6 +44,8 @@ import com.enaboapps.switchify.nav.NavigationRoute
 import com.enaboapps.switchify.screens.settings.models.AboutSettingsModel
 import com.enaboapps.switchify.theme.Dimens
 import com.enaboapps.switchify.tips.TipNotifications
+import com.enaboapps.switchify.utils.ExternalLinks
+import com.enaboapps.switchify.utils.openUrl
 
 @Composable
 fun AboutSection(
@@ -61,24 +56,9 @@ fun AboutSection(
     val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
     val telemetryEnabled by settingsScreenModel.telemetryEnabled.observeAsState(false)
 
-    val websiteUrl = "https://www.theswitchify.app"
-    val userGuideUrl = "https://android.theswitchify.app"
-    val privacyPolicyUrl = "https://www.theswitchify.app/privacy"
-    val errorMessage = stringResource(R.string.error_no_app_to_open_link)
-
-    val openUrl: (String) -> Unit = { url ->
-        try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
-        }
-    }
-
     val tipNotificationsEnabled by settingsScreenModel.tipNotificationsEnabled.observeAsState(false)
-    var tipNotificationsDeniedCount by remember { mutableIntStateOf(0) }
     val notificationsBlockedMessage = stringResource(R.string.tips_notifications_blocked)
     val onNotificationsBlocked = {
-        tipNotificationsDeniedCount++
         Toast.makeText(context, notificationsBlockedMessage, Toast.LENGTH_LONG).show()
     }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -139,19 +119,19 @@ fun AboutSection(
             PanelListRow(
                 titleResId = R.string.button_website,
                 leadingIcon = Icons.Rounded.Language,
-                onClick = { openUrl(websiteUrl) },
+                onClick = { context.openUrl(ExternalLinks.WEBSITE_URL) },
                 trailing = { ExternalLinkIcon() }
             )
             PanelListRow(
                 titleResId = R.string.button_user_guide,
                 leadingIcon = Icons.Rounded.MenuBook,
-                onClick = { openUrl(userGuideUrl) },
+                onClick = { context.openUrl(ExternalLinks.USER_GUIDE_URL) },
                 trailing = { ExternalLinkIcon() }
             )
             PanelListRow(
                 titleResId = R.string.button_privacy_policy,
                 leadingIcon = Icons.Rounded.PrivacyTip,
-                onClick = { openUrl(privacyPolicyUrl) },
+                onClick = { context.openUrl(ExternalLinks.PRIVACY_POLICY_URL) },
                 trailing = { ExternalLinkIcon() }
             )
             navController?.let {
@@ -165,15 +145,13 @@ fun AboutSection(
 
         if (TipNotifications.isAvailable(context)) {
             Section(titleResId = R.string.settings_section_notifications) {
-                key(tipNotificationsDeniedCount) {
-                    PreferenceSwitch(
-                        titleResId = R.string.settings_title_tip_notifications,
-                        summaryResId = R.string.settings_summary_tip_notifications,
-                        explanationResId = R.string.settings_explanation_tip_notifications,
-                        checked = tipNotificationsEnabled,
-                        onCheckedChange = onTipNotificationsChange
-                    )
-                }
+                PreferenceSwitch(
+                    titleResId = R.string.settings_title_tip_notifications,
+                    summaryResId = R.string.settings_summary_tip_notifications,
+                    explanationResId = R.string.settings_explanation_tip_notifications,
+                    checked = tipNotificationsEnabled,
+                    onCheckedChange = onTipNotificationsChange
+                )
             }
         }
 

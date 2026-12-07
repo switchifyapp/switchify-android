@@ -10,22 +10,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -52,7 +47,6 @@ fun PreferenceValueSelector(
         "Either min/max or values array must be provided"
     }
 
-    var currentValue by remember(value) { mutableIntStateOf(value) }
     var showDialog by remember { mutableStateOf(false) }
 
     PreferenceComponentBase(
@@ -64,19 +58,14 @@ fun PreferenceValueSelector(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = displayFormatter(currentValue),
+                    text = displayFormatter(value),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.widthIn(max = 128.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    modifier = Modifier.size(20.dp)
-                )
+                DefaultChevron()
             }
         }
     )
@@ -100,7 +89,7 @@ fun PreferenceValueSelector(
                             horizontalArrangement = Arrangement.SpaceEvenly
                         ) {
                             rowValues.forEach { i ->
-                                val selected = currentValue == i
+                                val selected = value == i
                                 val containerColor by animateColorAsState(
                                     targetValue = if (selected) {
                                         MaterialTheme.colorScheme.primaryContainer
@@ -113,7 +102,6 @@ fun PreferenceValueSelector(
                                 FilledTonalButton(
                                     shape = MaterialTheme.shapes.small,
                                     onClick = {
-                                        currentValue = i
                                         onValueChanged(i)
                                         showDialog = false
                                     },

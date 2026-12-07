@@ -11,13 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.enaboapps.switchify.R
@@ -52,7 +47,9 @@ import com.enaboapps.switchify.components.ReorderMode
 import com.enaboapps.switchify.components.ReorderableList
 import com.enaboapps.switchify.components.ScrollableView
 import com.enaboapps.switchify.components.Section
+import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import com.enaboapps.switchify.components.SwitchifyTextField
+import com.enaboapps.switchify.components.rememberBooleanPreference
 import com.enaboapps.switchify.nav.NavigationRoute
 import com.enaboapps.switchify.screens.settings.search.SettingsSearchHighlight
 import com.enaboapps.switchify.service.gestures.patterns.model.GesturePattern
@@ -108,8 +105,6 @@ private fun PatternListTab(viewModel: GesturePatternsViewModel) {
     val selectedPattern by viewModel.selectedPattern.collectAsState()
     val newPatternName by viewModel.newPatternName.collectAsState()
 
-    // State for delete confirmation dialog
-    var showDeleteConfirmation by remember { mutableStateOf(false) }
     var patternToDelete by remember { mutableStateOf<GesturePattern?>(null) }
 
     val patternDeletedMessage = stringResource(R.string.pattern_deleted_message)
@@ -124,24 +119,19 @@ private fun PatternListTab(viewModel: GesturePatternsViewModel) {
         )
     }
 
-    // Delete Confirmation Dialog
-    if (showDeleteConfirmation && patternToDelete != null) {
+    patternToDelete?.let { pattern ->
         DeleteConfirmationDialog(
-            patternName = patternToDelete!!.name,
+            patternName = pattern.name,
             onConfirm = {
-                viewModel.deletePattern(patternToDelete!!)
+                viewModel.deletePattern(pattern)
                 Toast.makeText(
                     context,
                     patternDeletedMessage,
                     Toast.LENGTH_SHORT
                 ).show()
-                showDeleteConfirmation = false
                 patternToDelete = null
             },
-            onDismiss = {
-                showDeleteConfirmation = false
-                patternToDelete = null
-            }
+            onDismiss = { patternToDelete = null }
         )
     }
 
@@ -170,10 +160,7 @@ private fun PatternListTab(viewModel: GesturePatternsViewModel) {
                     PatternItem(
                         pattern = pattern,
                         onEdit = { viewModel.showEditDialog(pattern) },
-                        onDelete = {
-                            patternToDelete = pattern
-                            showDeleteConfirmation = true
-                        },
+                        onDelete = { patternToDelete = pattern },
                         isDragging = isDragging,
                         reorderControls = reorderControls
                     )
@@ -185,43 +172,24 @@ private fun PatternListTab(viewModel: GesturePatternsViewModel) {
 
 @Composable
 private fun PatternSettingsTab() {
-    val context = LocalContext.current
-    val preferenceManager = PreferenceManager(context)
-
-    val manualProgression = remember {
-        preferenceManager.getBooleanValue(
-            PreferenceManager.Keys.PREFERENCE_KEY_GESTURE_PATTERN_MANUAL_PROGRESSION
-        )
-    }
-    val stopPatternOnSwitch = remember {
-        preferenceManager.getBooleanValue(
-            PreferenceManager.Keys.PREFERENCE_KEY_STOP_PATTERN_ON_SWITCH
-        )
-    }
+    val manualProgression =
+        rememberBooleanPreference(PreferenceManager.Keys.PREFERENCE_KEY_GESTURE_PATTERN_MANUAL_PROGRESSION)
+    val stopPatternOnSwitch =
+        rememberBooleanPreference(PreferenceManager.Keys.PREFERENCE_KEY_STOP_PATTERN_ON_SWITCH)
 
     ScrollableView {
         Section(titleResId = R.string.section_title_gesture_pattern_settings) {
             PreferenceSwitch(
                 titleResId = R.string.preference_title_manual_pattern_progression,
                 summaryResId = R.string.preference_summary_manual_pattern_progression,
-                checked = manualProgression,
-                onCheckedChange = {
-                    preferenceManager.setBooleanValue(
-                        PreferenceManager.Keys.PREFERENCE_KEY_GESTURE_PATTERN_MANUAL_PROGRESSION,
-                        it
-                    )
-                }
+                checked = manualProgression.value,
+                onCheckedChange = manualProgression::update
             )
             PreferenceSwitch(
                 titleResId = R.string.preference_title_stop_pattern_on_switch,
                 summaryResId = R.string.preference_summary_stop_pattern_on_switch,
-                checked = stopPatternOnSwitch,
-                onCheckedChange = {
-                    preferenceManager.setBooleanValue(
-                        PreferenceManager.Keys.PREFERENCE_KEY_STOP_PATTERN_ON_SWITCH,
-                        it
-                    )
-                }
+                checked = stopPatternOnSwitch.value,
+                onCheckedChange = stopPatternOnSwitch::update
             )
         }
     }
@@ -325,50 +293,28 @@ private fun EditPatternNameDialog(
     onDismiss: () -> Unit,
     onSave: () -> Unit
 ) {
-    Dialog(onDismissRequest = onDismiss) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.edit_pattern_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
-
-                SwitchifyTextField(
-                    value = currentName,
-                    onValueChange = onNameChange,
-                    label = { Text(stringResource(R.string.pattern_name)) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 16.dp)
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onDismiss) {
-                        Text(stringResource(R.string.cancel))
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Button(onClick = onSave, shape = MaterialTheme.shapes.small) {
-                        Text(stringResource(R.string.save))
-                    }
-                }
+    SwitchifyAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.edit_pattern_name)) },
+        text = {
+            SwitchifyTextField(
+                value = currentName,
+                onValueChange = onNameChange,
+                label = { Text(stringResource(R.string.pattern_name)) },
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onSave) {
+                Text(stringResource(R.string.button_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.button_cancel))
             }
         }
-    }
+    )
 }
 
 @Composable
@@ -377,48 +323,19 @@ private fun DeleteConfirmationDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    Dialog(onDismissRequest = onDismiss) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.delete_pattern_confirmation),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
-
-                Text(
-                    text = stringResource(
-                        R.string.delete_pattern_confirmation_message,
-                        patternName
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onDismiss) {
-                        Text(stringResource(R.string.cancel))
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Button(onClick = onConfirm, shape = MaterialTheme.shapes.small) {
-                        Text(stringResource(R.string.delete))
-                    }
-                }
+    SwitchifyAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.delete_pattern_confirmation)) },
+        text = { Text(stringResource(R.string.delete_pattern_confirmation_message, patternName)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.button_delete))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.button_cancel))
             }
         }
-    }
+    )
 }

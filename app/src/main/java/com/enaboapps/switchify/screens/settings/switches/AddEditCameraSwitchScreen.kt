@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import com.enaboapps.switchify.components.GroupPanel
-import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,13 +19,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import com.enaboapps.switchify.R
-import com.enaboapps.switchify.components.ActionButton
-import com.enaboapps.switchify.components.ActionButtonType
 import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.LoadingIndicator
 import com.enaboapps.switchify.components.Picker
@@ -76,39 +71,24 @@ fun AddEditCameraSwitchScreen(
             )
         },
         bottomBar = {
-            val context = LocalContext.current
             val scope = rememberCoroutineScope()
-            androidx.compose.foundation.layout.Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
-            ) {
-                ActionButton(
-                    textResId = R.string.button_save,
-                    onClick = {
-                        val blockReason = viewModel.saveBlockReason()
-                        if (blockReason != null) {
-                            Toast.makeText(context, blockReason, Toast.LENGTH_SHORT).show()
-                        } else viewModel.save(context) { success ->
-                            scope.launch {
-                                onSwitchSaveResult(success, context, navController)
-                            }
+            SwitchEditBottomBar(
+                onSave = {
+                    val blockReason = viewModel.saveBlockReason()
+                    if (blockReason != null) {
+                        Toast.makeText(context, blockReason, Toast.LENGTH_SHORT).show()
+                    } else viewModel.save(context) { success ->
+                        scope.launch {
+                            onSwitchSaveResult(success, context, navController)
                         }
-                    },
-                    modifier = Modifier.weight(1f),
-                    applyPadding = false
-                )
-                if (code != null) {
-                    ActionButton(
-                        textResId = R.string.button_delete,
-                        onClick = { viewModel.showDeleteConfirmation.value = true },
-                        type = ActionButtonType.DESTRUCTIVE,
-                        modifier = Modifier.weight(1f),
-                        applyPadding = false
-                    )
+                    }
+                },
+                onDelete = if (code != null) {
+                    { viewModel.showDeleteConfirmation.value = true }
+                } else {
+                    null
                 }
-            }
+            )
         }
     ) {
         var refresh by remember { mutableIntStateOf(0) }
@@ -193,31 +173,16 @@ private fun MainContent(
 
     // Delete confirmation dialog
     if (viewModel.showDeleteConfirmation.value) {
-        SwitchifyAlertDialog(
-            onDismissRequest = { viewModel.showDeleteConfirmation.value = false },
-            title = { Text(stringResource(R.string.dialog_title_delete)) },
-            text = { Text(stringResource(R.string.dialog_message_delete)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.showDeleteConfirmation.value = false
-                        viewModel.delete(context) { success ->
-                            scope.launch {
-                                onSwitchDeleteResult(success, context, navController)
-                            }
-                        }
+        DeleteSwitchDialog(
+            onConfirm = {
+                viewModel.showDeleteConfirmation.value = false
+                viewModel.delete(context) { success ->
+                    scope.launch {
+                        onSwitchDeleteResult(success, context, navController)
                     }
-                ) {
-                    Text(stringResource(R.string.button_delete))
                 }
             },
-            dismissButton = {
-                TextButton(
-                    onClick = { viewModel.showDeleteConfirmation.value = false }
-                ) {
-                    Text(stringResource(R.string.button_cancel))
-                }
-            }
+            onDismiss = { viewModel.showDeleteConfirmation.value = false }
         )
     }
 }
