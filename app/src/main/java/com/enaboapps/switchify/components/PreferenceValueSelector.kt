@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.enaboapps.switchify.R
 
@@ -69,8 +68,6 @@ fun PreferenceValueSelector(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.widthIn(max = 128.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
@@ -85,10 +82,10 @@ fun PreferenceValueSelector(
     )
 
     if (showDialog) {
-        val valuesToDisplay = if (values != null) {
-            values.toList()
-        } else {
-            (min!!..max!!).toList()
+        val valuesToDisplay = values?.toList() ?: run {
+            val lowest = checkNotNull(min) { "min is required when values is null" }
+            val highest = checkNotNull(max) { "max is required when values is null" }
+            (lowest..highest).toList()
         }
 
         SwitchifyAlertDialog(

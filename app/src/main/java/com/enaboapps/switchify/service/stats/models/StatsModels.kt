@@ -36,7 +36,28 @@ data class DailyActivity(
     val date: String,  // YYYY-MM-DD
     val switchPresses: Int,
     val menuOpens: Int
+) {
+    val totalActions: Int
+        get() = switchPresses + menuOpens
+}
+
+/**
+ * Totals across a run of [DailyActivity], used to describe the activity chart to screen readers.
+ */
+data class ActivitySummary(
+    val dayCount: Int,
+    val totalActions: Int,
+    val busiestDay: DailyActivity
 )
+
+fun List<DailyActivity>.summarize(): ActivitySummary? {
+    val busiestDay = maxByOrNull { it.totalActions } ?: return null
+    return ActivitySummary(
+        dayCount = size,
+        totalActions = sumOf { it.totalActions },
+        busiestDay = busiestDay
+    )
+}
 
 /**
  * Breakdown item with formatted display values.

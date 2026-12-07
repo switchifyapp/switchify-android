@@ -46,6 +46,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.components.ActionButton
 import com.enaboapps.switchify.components.ActionButtonType
@@ -162,7 +163,7 @@ fun PcControlSettingsScreen(navController: NavController, tabBar: @Composable ()
                     titleResId = R.string.screen_title_pc_diagnostics,
                     summaryResId = R.string.pc_diagnostics_summary,
                     leadingIcon = Icons.Rounded.History,
-                    onClick = { navController.navigate(NavigationRoute.PcDiagnostics.name) }
+                    onClick = { navController.navigateIfResumed(NavigationRoute.PcDiagnostics.name) }
                 )
                 PanelListRow(
                     titleResId = R.string.button_privacy_policy,

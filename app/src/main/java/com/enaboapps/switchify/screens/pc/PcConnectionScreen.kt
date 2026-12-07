@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LinkOff
+import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -196,7 +197,7 @@ fun PcConnectionScreen(navController: NavController, tabBar: @Composable () -> U
                     titleResId = R.string.screen_title_pc_diagnostics,
                     summaryResId = R.string.pc_diagnostics_summary,
                     leadingIcon = Icons.Rounded.History,
-                    onClick = { navController.navigate(NavigationRoute.PcDiagnostics.name) }
+                    onClick = { navController.navigateIfResumed(NavigationRoute.PcDiagnostics.name) }
                 )
             }
         }

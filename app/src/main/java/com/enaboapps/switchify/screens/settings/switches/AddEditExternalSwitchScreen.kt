@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Edit
+import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -436,7 +437,7 @@ fun SwitchActionSection(
             onClick = {
                 if (switchCode != null) {
                     val route = SwitchProfileRoutes.longPressActions(profileId, switchCode)
-                    navController.navigate(route)
+                    navController.navigateIfResumed(route)
                 }
             },
             enabled = switchCode != null

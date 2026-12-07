@@ -19,7 +19,7 @@ Install [Switchify from Google Play](https://play.google.com/store/apps/details?
 
 The first time Switchify opens it walks you through setup. You can go back a step at any time, and it remembers where you were if you leave.
 
-On a small screen or with large text, scroll down on the diagnostics and Pro steps to reach the choices.
+On a small screen or with large text, scroll down on the Welcome, diagnostics, *What best describes you*, Pro and Practice steps to reach the choices.
 
 1. **Welcome.** Choose *I'm new* or *I have an account* to sign in and restore your settings.
 2. **Share diagnostic data.** Off unless you choose *Share diagnostic data*. See [Privacy](/privacy/).
@@ -28,7 +28,7 @@ On a small screen or with large text, scroll down on the diagnostics and Pro ste
 5. **Set up your switches.** Add an external keyboard key, a Bluetooth switch, or a camera switch. You can skip this for now.
 6. **Enable the accessibility service.** See below.
 7. **Pro.** An optional step describing Pro. Choose *Maybe Later* to continue.
-8. **Practice.** Four boxes to activate with your switch. Needs the accessibility service to be on.
+8. **Practice.** Four boxes to activate with your switch. Needs the accessibility service to be on. TalkBack reads each box as done or not done.
 
 <div class="screenshots">
 <figure><img src="/screenshots/onboarding-welcome.webp" alt="The Set Up Switchify screen saying Welcome to Switchify, with an Are you new here? row and a Continue button" loading="lazy"><figcaption>Step 1: Welcome.</figcaption></figure>

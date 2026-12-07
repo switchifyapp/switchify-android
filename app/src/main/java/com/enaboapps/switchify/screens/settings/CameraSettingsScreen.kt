@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.material3.Text
@@ -33,6 +36,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -201,7 +208,8 @@ private fun ExpressionFeedback(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                     fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
         }
@@ -266,25 +274,48 @@ private fun GestureQuickCheckGrid(
                         label = "gestureTileColor"
                     )
 
+                    val contentColor = if (active) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    val detectionState = stringResource(
+                        if (active) R.string.state_detected else R.string.state_not_detected
+                    )
+
                     Panel(
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 64.dp),
+                            .heightIn(min = 64.dp)
+                            .semantics(mergeDescendants = true) {
+                                stateDescription = detectionState
+                                liveRegion = LiveRegionMode.Polite
+                            },
                         shape = MaterialTheme.shapes.medium,
                         containerColor = tileColor
                     ) {
-                        Box(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(12.dp),
-                            contentAlignment = Alignment.Center
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
                                 text = name,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = contentColor,
                                 textAlign = TextAlign.Center
                             )
+                            if (active) {
+                                Icon(
+                                    imageVector = Icons.Default.CheckCircle,
+                                    contentDescription = null,
+                                    tint = contentColor,
+                                    modifier = Modifier
+                                        .padding(top = 4.dp)
+                                        .size(20.dp)
+                                )
+                            }
                         }
                     }
                 }

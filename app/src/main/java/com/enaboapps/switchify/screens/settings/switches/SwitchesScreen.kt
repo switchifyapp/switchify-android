@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
+import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.NavRouteLink
@@ -43,7 +44,7 @@ fun SwitchesScreen(navController: NavController) {
                         document.profiles.firstOrNull { it.id == document.activeProfileId }?.name
                             ?: "Default"
                     ),
-                    onClick = { navController.navigate(NavigationRoute.SwitchProfiles.name) }
+                    onClick = { navController.navigateIfResumed(NavigationRoute.SwitchProfiles.name) }
                 )
             }
             profileContext.targetProfileId?.let { targetProfileId ->

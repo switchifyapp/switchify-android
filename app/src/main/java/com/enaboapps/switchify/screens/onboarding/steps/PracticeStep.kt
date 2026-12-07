@@ -63,6 +63,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -78,11 +81,12 @@ data class PracticeBox(
     val id: Int,
     val icon: ImageVector,
     val label: String,
-    var isActivated: Boolean = false
+    val isActivated: Boolean = false
 )
 
 @Composable
 fun PracticeStep(
+    modifier: Modifier,
     onComplete: () -> Unit
 ) {
     val context = LocalContext.current
@@ -140,9 +144,7 @@ fun PracticeStep(
         modifier = Modifier.fillMaxSize()
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
+            modifier = modifier.padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
@@ -179,63 +181,28 @@ fun PracticeStep(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Practice boxes grid
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    PracticeBoxItem(
-                        box = boxes[0],
-                        modifier = Modifier.weight(1f),
-                        onActivate = {
-                            if (!boxes[0].isActivated) {
-                                boxes[0] = boxes[0].copy(isActivated = true)
-                                activatedCount++
-                            }
+                boxes.indices.chunked(2).forEach { rowIndices ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        rowIndices.forEach { index ->
+                            PracticeBoxItem(
+                                box = boxes[index],
+                                modifier = Modifier.weight(1f),
+                                onActivate = {
+                                    if (!boxes[index].isActivated) {
+                                        boxes[index] = boxes[index].copy(isActivated = true)
+                                        activatedCount++
+                                    }
+                                }
+                            )
                         }
-                    )
-                    PracticeBoxItem(
-                        box = boxes[1],
-                        modifier = Modifier.weight(1f),
-                        onActivate = {
-                            if (!boxes[1].isActivated) {
-                                boxes[1] = boxes[1].copy(isActivated = true)
-                                activatedCount++
-                            }
-                        }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    PracticeBoxItem(
-                        box = boxes[2],
-                        modifier = Modifier.weight(1f),
-                        onActivate = {
-                            if (!boxes[2].isActivated) {
-                                boxes[2] = boxes[2].copy(isActivated = true)
-                                activatedCount++
-                            }
-                        }
-                    )
-                    PracticeBoxItem(
-                        box = boxes[3],
-                        modifier = Modifier.weight(1f),
-                        onActivate = {
-                            if (!boxes[3].isActivated) {
-                                boxes[3] = boxes[3].copy(isActivated = true)
-                                activatedCount++
-                            }
-                        }
-                    )
+                    }
                 }
             }
 
@@ -325,11 +292,14 @@ private fun PracticeBoxItem(
         MaterialTheme.colorScheme.onSurfaceVariant
     }
 
+    val completionState = stringResource(if (box.isActivated) R.string.state_done else R.string.state_not_done)
+
     Card(
         modifier = modifier
             .wrapContentHeight()
             .scale(scale)
-            .clickable(enabled = !box.isActivated) { onActivate() },
+            .clickable(enabled = !box.isActivated, role = Role.Button) { onActivate() }
+            .semantics { stateDescription = completionState },
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor)

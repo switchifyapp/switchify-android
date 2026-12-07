@@ -24,6 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -194,13 +197,19 @@ private fun EmailInputSection(
         )
     }
 
+    AuthErrorMessage(errorMessage)
+}
+
+@Composable
+private fun AuthErrorMessage(errorMessage: String?) {
     if (errorMessage != null) {
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = errorMessage,
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
         )
     }
 }
@@ -208,6 +217,7 @@ private fun EmailInputSection(
 @Composable
 private fun LoadingSection() {
     Column(
+        modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         CircularProgressIndicator()
@@ -304,13 +314,5 @@ private fun OtpVerificationSection(
         Text(text = stringResource(R.string.button_change_email))
     }
 
-    if (errorMessage != null) {
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = errorMessage,
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center
-        )
-    }
+    AuthErrorMessage(errorMessage)
 }

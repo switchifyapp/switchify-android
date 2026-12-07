@@ -2,7 +2,6 @@ package com.enaboapps.switchify.screens.onboarding.steps
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -25,13 +24,13 @@ import com.enaboapps.switchify.theme.Dimens
 
 @Composable
 fun UserTypeStep(
+    modifier: Modifier,
     onUserTypeSelected: (UserType) -> Unit
 ) {
     var selectedType by remember { mutableStateOf<UserType?>(null) }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
+        modifier = modifier
             .padding(Dimens.spaceL),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

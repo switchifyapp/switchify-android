@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.navigation.NavController
+import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.components.InfoCard
 import com.enaboapps.switchify.components.PanelListRow
@@ -157,7 +158,7 @@ fun AboutSection(
                 PanelListRow(
                     titleResId = R.string.action_feedback,
                     leadingIcon = Icons.Rounded.Feedback,
-                    onClick = { it.navigate(NavigationRoute.UserFeedback.name) }
+                    onClick = { it.navigateIfResumed(NavigationRoute.UserFeedback.name) }
                 )
             }
         }
