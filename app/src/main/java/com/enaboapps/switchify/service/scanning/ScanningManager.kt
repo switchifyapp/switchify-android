@@ -133,11 +133,11 @@ class ScanningManager(
         }
     }
 
-    internal fun setTemporaryScanType(type: String) {
+    internal fun setTemporaryScanType(type: AccessTechnique.Technique) {
         setType(type, TechniqueChange.TEMPORARY)
     }
 
-    internal fun restoreTemporaryScanType(type: String) {
+    internal fun restoreTemporaryScanType(type: AccessTechnique.Technique) {
         setType(type, TechniqueChange.RESTORE)
     }
 
@@ -197,7 +197,7 @@ class ScanningManager(
      *
      * @param type The AccessTechnique.Technique to set. Must be a valid type.
      */
-    private fun setType(type: String, change: TechniqueChange) {
+    private fun setType(type: AccessTechnique.Technique, change: TechniqueChange) {
         val previousType = AccessTechnique.getCurrentTechnique()
         startAcceptingActionsTimeout()
         if (change == TechniqueChange.PERSISTENT) emptyNodesFallback.drop()
@@ -217,8 +217,8 @@ class ScanningManager(
                 LogEvent.ScanModeChanged,
                 data = mapOf(
                     "result" to "success",
-                    "from" to previousType,
-                    "to" to type
+                    "from" to previousType.storedValue,
+                    "to" to type.storedValue
                 )
             )
         }
@@ -249,7 +249,7 @@ class ScanningManager(
                     data = mapOf(
                         "result" to "missing",
                         "reason" to "selection_target_unavailable",
-                        "technique" to AccessTechnique.getCurrentTechnique(),
+                        "technique" to AccessTechnique.getCurrentTechnique().storedValue,
                         "sample_interval_ms" to TARGET_MISSING_LOG_INTERVAL_MS
                     ),
                     throwable = e
@@ -320,7 +320,7 @@ class ScanningManager(
                     "result" to "failure",
                     "reason" to "perform_action_exception",
                     "action_id" to action.id,
-                    "technique" to AccessTechnique.getCurrentTechnique()
+                    "technique" to AccessTechnique.getCurrentTechnique().storedValue
                 ),
                 throwable = e
             )

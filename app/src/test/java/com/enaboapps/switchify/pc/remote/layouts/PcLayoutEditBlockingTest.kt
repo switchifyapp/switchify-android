@@ -3,6 +3,7 @@ package com.enaboapps.switchify.pc.remote.layouts
 import com.enaboapps.switchify.pc.protocol.PcModifierKey
 import com.enaboapps.switchify.pc.remote.PcRemoteSessionState
 import com.enaboapps.switchify.pc.remote.PcRemoteSurface
+import com.enaboapps.switchify.pc.remote.PcRepeatKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -19,8 +20,8 @@ class PcLayoutEditBlockingTest {
     @Test
     fun blocksWhileRepeatingDraggingOrHoldingModifiers() {
         listOf(
-            idle.copy(repeat = "mouse.move"),
-            idle.copy(repeat = "keyboard.key"),
+            idle.copy(repeat = PcRepeatKind.MOVE),
+            idle.copy(repeat = PcRepeatKind.KEY),
             idle.copy(dragging = true),
             idle.copy(modifiers = listOf(PcModifierKey.Shift))
         ).forEach { state ->

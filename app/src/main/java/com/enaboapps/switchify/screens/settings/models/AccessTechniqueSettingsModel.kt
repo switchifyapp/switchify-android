@@ -13,8 +13,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 data class AccessTechniqueSettingsUiState(
-    val currentTechnique: String = AccessTechnique.Technique.ITEM_SCAN,
-    val availableTechniques: List<String> = emptyList()
+    val currentTechnique: AccessTechnique.Technique? = AccessTechnique.Technique.ITEM_SCAN,
+    val availableTechniques: List<AccessTechnique.Technique> = emptyList()
 )
 
 class AccessTechniqueSettingsModel(context: Context) : ViewModel() {
@@ -51,20 +51,15 @@ class AccessTechniqueSettingsModel(context: Context) : ViewModel() {
         }
     }
 
-    fun selectTechnique(value: String) {
+    fun selectTechnique(value: AccessTechnique.Technique) {
         preferenceManager.setStringValue(
             PreferenceManager.Keys.PREFERENCE_KEY_ACCESS_TECHNIQUE,
-            value
+            value.storedValue
         )
         _uiState.value = _uiState.value.copy(currentTechnique = value)
     }
 
-    private fun computeAvailable(): List<String> {
-        return listOf(
-            AccessTechnique.Technique.ITEM_SCAN,
-            AccessTechnique.Technique.POINT_SCAN,
-            AccessTechnique.Technique.RADAR
-        )
-    }
+    private fun computeAvailable(): List<AccessTechnique.Technique> =
+        AccessTechnique.Technique.SCAN_TECHNIQUES
 }
 

@@ -7,7 +7,7 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicLong
 
 internal fun interface AppScanTechniquePolicy {
-    fun techniqueFor(packageName: String): String?
+    fun techniqueFor(packageName: String): AccessTechnique.Technique?
 }
 
 internal class AppScanTechniqueOverrideCoordinator(
@@ -18,8 +18,8 @@ internal class AppScanTechniqueOverrideCoordinator(
 ) {
     private val requestedGeneration = AtomicLong()
     private var foregroundPackage: String? = null
-    private var previousTechnique: String? = null
-    private var visitTechnique: String? = null
+    private var previousTechnique: AccessTechnique.Technique? = null
+    private var visitTechnique: AccessTechnique.Technique? = null
     private var manualOverride = false
     private var changingForeground = false
 
@@ -44,7 +44,7 @@ internal class AppScanTechniqueOverrideCoordinator(
         }
     }
 
-    fun selectForCurrentVisit(technique: String): Boolean {
+    fun selectForCurrentVisit(technique: AccessTechnique.Technique): Boolean {
         val packageName = foregroundPackage ?: return false
         if (policy.techniqueFor(packageName) == null) return false
         if (previousTechnique == null) previousTechnique = controller.preferredTechnique()
@@ -78,7 +78,7 @@ internal class AppScanTechniqueOverrideCoordinator(
         changingForeground = false
     }
 
-    private fun applyTechnique(technique: String) {
+    private fun applyTechnique(technique: AccessTechnique.Technique) {
         if (controller.currentTechnique() != technique || !controller.isTemporaryTechniqueActive()) {
             controller.setTemporaryTechnique(technique)
         }

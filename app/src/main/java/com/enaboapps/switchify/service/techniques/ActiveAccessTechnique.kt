@@ -30,7 +30,7 @@ class ActiveAccessTechnique(private val context: Context) : AccessTechniqueObser
     private val keyboardNodesPolicy = KeyboardNodesPolicy()
 
     // Track the technique that was active before switching to MENU
-    private var underlyingTechnique: String? = null
+    private var underlyingTechnique: AccessTechnique.Technique? = null
 
     private var screenWatcher: ScreenWatcher? = null
 
@@ -67,11 +67,6 @@ class ActiveAccessTechnique(private val context: Context) : AccessTechniqueObser
                     val topMenu = menuHierarchy?.getTopMenu()
                     topMenu?.scanTree ?: getPointScanManager()
                 }
-
-                else -> {
-                    // Default fallback to point scan for unknown techniques
-                    getPointScanManager()
-                }
             }
         }
 
@@ -89,7 +84,7 @@ class ActiveAccessTechnique(private val context: Context) : AccessTechniqueObser
         }
     }
 
-    override fun onAccessTechniqueChanged(accessTechnique: String) {
+    override fun onAccessTechniqueChanged(accessTechnique: AccessTechnique.Technique) {
         // Track the underlying technique when switching to MENU
         if (accessTechnique == AccessTechnique.Technique.MENU && underlyingTechnique == null) {
             // Store the technique from preferences as the underlying technique
@@ -107,7 +102,7 @@ class ActiveAccessTechnique(private val context: Context) : AccessTechniqueObser
         } catch (e: Exception) {
             android.util.Log.w(
                 "ActiveAccessTechnique",
-                "Failed to initialize technique: $accessTechnique",
+                "Failed to initialize technique: ${accessTechnique.storedValue}",
                 e
             )
         }
@@ -182,7 +177,7 @@ class ActiveAccessTechnique(private val context: Context) : AccessTechniqueObser
         keyboardScanner?.scanTree?.stopScanningAndReset()
     }
 
-    fun cleanup(currentTechnique: String) {
+    fun cleanup(currentTechnique: AccessTechnique.Technique) {
         NodeScannerUI.instance.hideAll()
 
         if (KeyboardManager.isKeyboardVisible()) {
@@ -220,8 +215,6 @@ class ActiveAccessTechnique(private val context: Context) : AccessTechniqueObser
                 systemNodeScanner?.cleanup()
                 systemNodeScanner = null
             }
-
-
         }
 
         if (!KeyboardManager.isKeyboardVisible()) {

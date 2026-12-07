@@ -5,6 +5,9 @@ import android.content.ContextWrapper
 import android.content.SharedPreferences
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.enaboapps.switchify.backend.preferences.PreferenceManager
+import com.enaboapps.switchify.service.techniques.AccessTechnique.Technique
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,13 +27,15 @@ class AppScanRulesTest {
         try {
             val settings = AppScanTechniqueSettings(context)
             assertTrue(settings.rules().isEmpty())
-            settings.setRule("com.android.chrome", "radar")
-            settings.setRule("com.android.settings", "item_scan")
+            settings.setRule("com.android.chrome", Technique.RADAR)
+            settings.setRule("com.android.settings", Technique.ITEM_SCAN)
             val restored = AppScanTechniqueSettings(context)
-            assertEquals("radar", restored.techniqueFor("com.android.chrome"))
+            assertEquals(Technique.RADAR, restored.techniqueFor("com.android.chrome"))
             restored.setRule("com.android.chrome", null)
             assertNull(settings.techniqueFor("com.android.chrome"))
-            assertEquals("item_scan", settings.techniqueFor("com.android.settings"))
+            assertEquals(Technique.ITEM_SCAN, settings.techniqueFor("com.android.settings"))
+            val stored = JSONObject(prefs.getString(PreferenceManager.PREFERENCE_KEY_APP_SCAN_TECHNIQUES, null).orEmpty())
+            assertEquals("item_scan", stored.getString("com.android.settings"))
         } finally {
             base.deleteSharedPreferences(name)
         }

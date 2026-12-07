@@ -38,7 +38,7 @@ fun SwitchConfigInvalidBanner(
 ) {
     val context = LocalContext.current
     val missingActions = remember {
-        SwitchConfigValidator.validate(context, SwitchEventStore.getInstance().getSwitchEvents()).missingActionIds
+        SwitchConfigValidator.validate(context, SwitchEventStore.getInstance().getSwitchEvents()).missingActions
     }
 
     Card(
@@ -86,8 +86,8 @@ fun SwitchConfigInvalidBanner(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 val description = if (missingActions.isNotEmpty()) {
-                    val actionNames = missingActions.joinToString(", ") { actionId ->
-                        SwitchAction(actionId).getActionName()
+                    val actionNames = missingActions.joinToString(", ") { actionType ->
+                        SwitchAction(actionType).getActionName()
                     }
                     stringResource(R.string.switch_config_banner_missing_actions, actionNames)
                 } else {

@@ -21,7 +21,7 @@ class KeyboardNodesPolicy {
      * open we route through the menu's own scan tree instead so menu items
      * can be selected even when an IME is up.
      */
-    fun shouldRouteToKeyboardScanner(state: KeyboardState, currentTechnique: String): Boolean {
+    fun shouldRouteToKeyboardScanner(state: KeyboardState, currentTechnique: AccessTechnique.Technique): Boolean {
         return state.isVisible &&
                 !state.isEscaped &&
                 currentTechnique != AccessTechnique.Technique.MENU

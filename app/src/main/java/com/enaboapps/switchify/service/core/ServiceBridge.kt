@@ -1,6 +1,8 @@
 package com.enaboapps.switchify.service.core
 
 import android.util.Log
+import com.enaboapps.switchify.service.techniques.AccessTechnique
+import com.enaboapps.switchify.switches.SwitchActionType
 import com.enaboapps.switchify.switches.profiles.SwitchProfileActivationFailure
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
@@ -105,7 +107,7 @@ object ServiceBridge {
          * Request service to handle access technique change and re-evaluate camera state.
          * @param technique The new access technique
          */
-        data class AccessTechniqueChanged(val technique: String) : ServiceCommand()
+        data class AccessTechniqueChanged(val technique: AccessTechnique.Technique) : ServiceCommand()
 
         data class BeginSwitchProfileActivation(val profileId: String) : ServiceCommand()
 
@@ -134,7 +136,7 @@ object ServiceBridge {
          * Service has updated technique compatibility.
          * @param newTechnique The technique that was set after enforcement
          */
-        data class TechniqueEnforced(val newTechnique: String) : ServiceEvent()
+        data class TechniqueEnforced(val newTechnique: AccessTechnique.Technique) : ServiceEvent()
 
         /**
          * Service configuration has been updated.
@@ -159,8 +161,8 @@ object ServiceBridge {
         data class SwitchProfileActivationFailed(
             val profileId: String,
             val reason: SwitchProfileActivationFailure,
-            val missingActionIds: Set<Int> = emptySet(),
-            val unsupportedActionIds: Set<Int> = emptySet()
+            val missingActions: Set<SwitchActionType> = emptySet(),
+            val unsupportedActions: Set<SwitchActionType> = emptySet()
         ) : ServiceEvent()
 
         data class SwitchProfileActivated(

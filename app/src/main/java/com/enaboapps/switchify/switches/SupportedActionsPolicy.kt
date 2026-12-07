@@ -5,64 +5,64 @@ import com.enaboapps.switchify.service.scanning.ScanMode
 import com.enaboapps.switchify.service.scanning.ScanSettings
 
 object SupportedActionsPolicy {
-    fun supportedActionIds(context: Context): Set<Int> {
+    fun supportedActionTypes(context: Context): Set<SwitchActionType> {
         val settings = ScanSettings(context)
         val mode = if (settings.isManualScanMode()) {
             ScanMode.Modes.MODE_MANUAL
         } else {
             ScanMode.Modes.MODE_AUTO
         }
-        return supportedActionIdsForMode(mode)
+        return supportedActionTypesForMode(mode)
     }
 
-    internal fun supportedActionIdsForMode(mode: String): Set<Int> {
+    internal fun supportedActionTypesForMode(mode: String): Set<SwitchActionType> {
         val sys = setOf(
-            SwitchActionType.LAUNCH_APP.id,
-            SwitchActionType.OPEN_PC_MOUSE.id,
-            SwitchActionType.OPEN_PC_FORWARDING.id,
-            SwitchActionType.START_PC_FORWARDING.id,
-            SwitchActionType.SYS_HOME.id,
-            SwitchActionType.SYS_BACK.id,
-            SwitchActionType.SYS_RECENTS.id,
-            SwitchActionType.SYS_QUICK_SETTINGS.id,
-            SwitchActionType.SYS_NOTIFICATIONS.id,
-            SwitchActionType.SYS_LOCK_SCREEN.id,
-            SwitchActionType.SYS_HEADSET_HOOK.id,
+            SwitchActionType.LAUNCH_APP,
+            SwitchActionType.OPEN_PC_MOUSE,
+            SwitchActionType.OPEN_PC_FORWARDING,
+            SwitchActionType.START_PC_FORWARDING,
+            SwitchActionType.SYS_HOME,
+            SwitchActionType.SYS_BACK,
+            SwitchActionType.SYS_RECENTS,
+            SwitchActionType.SYS_QUICK_SETTINGS,
+            SwitchActionType.SYS_NOTIFICATIONS,
+            SwitchActionType.SYS_LOCK_SCREEN,
+            SwitchActionType.SYS_HEADSET_HOOK,
         )
 
         return when (mode) {
             ScanMode.Modes.MODE_AUTO -> {
                 setOf(
-                    SwitchActionType.SELECT.id,
-                    SwitchActionType.STOP_SCANNING.id,
-                    SwitchActionType.CHANGE_SCANNING_DIRECTION.id,
-                    SwitchActionType.TOGGLE_GESTURE_LOCK.id,
-                    SwitchActionType.TOGGLE_GESTURE_LOCK_REARM.id,
-                    SwitchActionType.TOGGLE_GESTURE_REPEAT.id,
-                    SwitchActionType.PAUSE.id
+                    SwitchActionType.SELECT,
+                    SwitchActionType.STOP_SCANNING,
+                    SwitchActionType.CHANGE_SCANNING_DIRECTION,
+                    SwitchActionType.TOGGLE_GESTURE_LOCK,
+                    SwitchActionType.TOGGLE_GESTURE_LOCK_REARM,
+                    SwitchActionType.TOGGLE_GESTURE_REPEAT,
+                    SwitchActionType.PAUSE
                 ) + sys
             }
 
             ScanMode.Modes.MODE_MANUAL -> {
                 setOf(
-                    SwitchActionType.SELECT.id,
-                    SwitchActionType.MOVE_TO_NEXT_ITEM.id,
-                    SwitchActionType.MOVE_TO_PREVIOUS_ITEM.id,
-                    SwitchActionType.STOP_SCANNING.id,
-                    SwitchActionType.TOGGLE_GESTURE_LOCK.id,
-                    SwitchActionType.TOGGLE_GESTURE_LOCK_REARM.id,
-                    SwitchActionType.TOGGLE_GESTURE_REPEAT.id,
-                    SwitchActionType.PAUSE.id
+                    SwitchActionType.SELECT,
+                    SwitchActionType.MOVE_TO_NEXT_ITEM,
+                    SwitchActionType.MOVE_TO_PREVIOUS_ITEM,
+                    SwitchActionType.STOP_SCANNING,
+                    SwitchActionType.TOGGLE_GESTURE_LOCK,
+                    SwitchActionType.TOGGLE_GESTURE_LOCK_REARM,
+                    SwitchActionType.TOGGLE_GESTURE_REPEAT,
+                    SwitchActionType.PAUSE
                 ) + sys
             }
 
-            else -> supportedActionIdsForMode(ScanMode.Modes.MODE_AUTO)
+            else -> supportedActionTypesForMode(ScanMode.Modes.MODE_AUTO)
         }
     }
 
     fun supportedActions(context: Context): List<SwitchAction> {
-        val allowed = supportedActionIds(context)
-        return SwitchAction.actions.filter { allowed.contains(it.id) }
+        val allowed = supportedActionTypes(context)
+        return SwitchAction.actions.filter { it.type in allowed }
     }
 
     fun selectableActions(context: Context): List<SwitchAction> = supportedActions(context)

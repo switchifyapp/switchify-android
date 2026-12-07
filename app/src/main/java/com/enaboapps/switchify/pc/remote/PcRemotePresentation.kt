@@ -5,7 +5,6 @@ import com.enaboapps.switchify.R
 import com.enaboapps.switchify.pc.connection.PcConnectionFailure
 import com.enaboapps.switchify.pc.connection.PcConnectionState
 import com.enaboapps.switchify.pc.connection.PcProfileStatus
-import com.enaboapps.switchify.pc.protocol.PcCommandTypes
 
 enum class PcDisconnectedChooseAction(@StringRes val labelRes: Int) {
     FindPc(R.string.pc_remote_find_pc),
@@ -88,12 +87,10 @@ object PcRemotePresentation {
     }
 
     @StringRes
-    fun repeatStopLabel(repeat: String?): Int =
-        if (repeat == PcCommandTypes.KEYBOARD_KEY) {
-            R.string.pc_repeat_stop_repeating
-        } else {
-            R.string.pc_repeat_stop_movement
-        }
+    fun repeatStopLabel(repeat: PcRepeatKind?): Int = when (repeat) {
+        PcRepeatKind.KEY -> R.string.pc_repeat_stop_repeating
+        PcRepeatKind.MOVE, PcRepeatKind.SCROLL, null -> R.string.pc_repeat_stop_movement
+    }
 
     @StringRes
     fun failureMessage(failure: PcConnectionFailure): Int = when (failure) {

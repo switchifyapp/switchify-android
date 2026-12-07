@@ -30,6 +30,7 @@ import com.enaboapps.switchify.pc.protocol.PcCommandTypes
 import com.enaboapps.switchify.pc.remote.PcRemotePresentation
 import com.enaboapps.switchify.pc.remote.PcRemoteSession
 import com.enaboapps.switchify.pc.remote.PcRemoteSessionState
+import com.enaboapps.switchify.pc.remote.PcRepeatKind
 import androidx.compose.ui.unit.dp
 import com.enaboapps.switchify.theme.Dimens
 
@@ -41,10 +42,10 @@ fun PcRepeatStatus(
     onStop: () -> Unit
 ) {
     val repeat = state.repeat
-    val announcement = when {
-        repeat == null -> ""
-        state.repeatingKey -> stringResource(R.string.pc_repeat_key_announcement)
-        else -> stringResource(R.string.pc_repeat_movement_announcement)
+    val announcement = when (repeat) {
+        null -> ""
+        PcRepeatKind.KEY -> stringResource(R.string.pc_repeat_key_announcement)
+        PcRepeatKind.MOVE, PcRepeatKind.SCROLL -> stringResource(R.string.pc_repeat_movement_announcement)
     }
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
         Box(

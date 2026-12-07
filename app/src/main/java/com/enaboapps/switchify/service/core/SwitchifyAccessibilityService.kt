@@ -524,7 +524,7 @@ class SwitchifyAccessibilityService : AccessibilityService(), LifecycleOwner,
 
                 is ServiceBridge.ServiceCommand.AccessTechniqueChanged -> {
                     // Handle access technique changes and camera state evaluation
-                    logd("Access technique changed to: ${command.technique}")
+                    logd("Access technique changed to: ${command.technique.storedValue}")
                     cameraManager.evaluateAndUpdateCameraState()
                 }
 
