@@ -1,10 +1,10 @@
 package com.enaboapps.switchify.backend.review
 
-import android.app.Activity
 import android.content.Context
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
+import com.enaboapps.switchify.utils.findActivity
 import com.google.android.play.core.review.ReviewManager
 
 object ReviewPrompter {
@@ -33,13 +33,14 @@ object ReviewPrompter {
         cooldownMs: Long = DEFAULT_COOLDOWN_MS
     ) {
         if (!shouldPrompt(context, cooldownMs)) return
+        val activity = context.findActivity() ?: return
         Logger.log(LogEvent.ReviewRequested)
         val request = reviewManager.requestReviewFlow()
         request.addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 val reviewInfo = task.result
                 Logger.log(LogEvent.ReviewLaunched)
-                reviewManager.launchReviewFlow(context as Activity, reviewInfo)
+                reviewManager.launchReviewFlow(activity, reviewInfo)
                     .addOnCompleteListener {
                         Logger.log(LogEvent.ReviewCompleted)
                     }

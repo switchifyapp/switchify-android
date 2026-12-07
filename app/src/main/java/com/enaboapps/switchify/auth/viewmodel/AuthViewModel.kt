@@ -1,5 +1,6 @@
 package com.enaboapps.switchify.auth.viewmodel
 
+import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -20,7 +21,7 @@ import kotlinx.coroutines.launch
 class AuthViewModel : ViewModel() {
 
     private val authRepository = AuthRepository.instance
-    private var googleSignInManager: GoogleSignInManager? = null
+    private val googleSignInManager = GoogleSignInManager()
 
     private val _uiState = MutableStateFlow<AuthUiState>(AuthUiState.EmailInput)
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
@@ -33,15 +34,6 @@ class AuthViewModel : ViewModel() {
 
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
-
-    /**
-     * Initialize Google Sign-In manager when Context is available
-     */
-    fun initializeGoogleSignIn(context: Context) {
-        if (googleSignInManager == null) {
-            googleSignInManager = GoogleSignInManager(context)
-        }
-    }
 
     fun updateEmail(newEmail: String) {
         _email.value = newEmail
@@ -146,11 +138,6 @@ class AuthViewModel : ViewModel() {
     }
 
     /**
-     * Get Google Sign-In manager instance
-     */
-    fun getGoogleSignInManager(): GoogleSignInManager? = googleSignInManager
-
-    /**
      * Handle settings sync after successful authentication
      */
     fun handleSettingsSync(context: Context) {
@@ -163,19 +150,13 @@ class AuthViewModel : ViewModel() {
     /**
      * Start Google Sign-In flow using Credential Manager
      */
-    fun signInWithGoogle() {
-        val manager = googleSignInManager
-        if (manager == null) {
-            _errorMessage.value = "Google Sign-In not available"
-            return
-        }
-
+    fun signInWithGoogle(activity: Activity) {
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading
             _errorMessage.value = null
 
             // For unified flow, always try for new users (shows all Google accounts)
-            val result = manager.signInForNewUser()
+            val result = googleSignInManager.signInForNewUser(activity)
 
             handleGoogleSignInResult(result)
         }

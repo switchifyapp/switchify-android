@@ -52,6 +52,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import com.enaboapps.switchify.theme.Dimens
 import com.enaboapps.switchify.R
@@ -72,6 +73,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun AddEditExternalSwitchScreen(
     navController: NavController,
+    backStackEntry: NavBackStackEntry,
     code: String? = null,
     profileId: String? = null
 ) {
@@ -191,6 +193,7 @@ fun AddEditExternalSwitchScreen(
                 Spacer(modifier = Modifier.padding(8.dp))
                 SwitchActionSection(
                     navController,
+                    backStackEntry,
                     addEditExternalSwitchScreenModel,
                     code,
                     targetProfileId
@@ -400,6 +403,7 @@ private fun SwitchRenameDialog(
 @Composable
 fun SwitchActionSection(
     navController: NavController,
+    backStackEntry: NavBackStackEntry,
     viewModel: AddEditExternalSwitchScreenModel,
     switchCode: String?,
     profileId: String
@@ -412,6 +416,7 @@ fun SwitchActionSection(
 
     SwitchActionField(
         navController = navController,
+        backStackEntry = backStackEntry,
         titleResId = R.string.section_title_press_action,
         switchAction = pressAction.value!!,
         profileId = profileId,
