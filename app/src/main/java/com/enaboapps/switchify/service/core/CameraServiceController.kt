@@ -10,8 +10,8 @@ import androidx.lifecycle.LifecycleOwner
 import com.enaboapps.switchify.service.camera.CameraForegroundService
 import com.enaboapps.switchify.service.camera.CameraPermissionManager
 import com.enaboapps.switchify.service.utils.DeviceLockObserver
+import com.enaboapps.switchify.service.utils.launchTeardown
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -21,7 +21,8 @@ class CameraServiceController(
     private val context: Context,
     private val lifecycleOwner: LifecycleOwner,
     private val deviceLockObserver: DeviceLockObserver,
-    private val serviceScope: CoroutineScope = CoroutineScope(Dispatchers.Main),
+    // Must use the main dispatcher: starting the camera binds CameraX to the lifecycle owner.
+    private val serviceScope: CoroutineScope,
     private val onServiceConnected: (CameraForegroundService) -> Unit = {},
     private val onServiceDisconnected: () -> Unit = {}
 ) {
@@ -96,7 +97,7 @@ class CameraServiceController(
     }
 
     fun unbindIfBound() {
-        serviceScope.launch {
+        serviceScope.launchTeardown {
             bindingMutex.withLock {
                 if (isBound || isBinding) {
                     service?.stopCamera()

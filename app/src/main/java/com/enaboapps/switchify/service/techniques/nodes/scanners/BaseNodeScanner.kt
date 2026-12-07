@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -61,6 +62,7 @@ abstract class BaseNodeScanner(
         }
     private val coroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var revertToCursorJob: Job? = null
+    private var isShowingEscapePrompt = false
 
     private var source: String? = null
 
@@ -112,7 +114,9 @@ abstract class BaseNodeScanner(
         scanTree.reloadSpeed()
     }
     open fun cleanup() {
-        revertToCursorJob?.cancel()
+        stopTimeoutToRevertToCursor()
+        coroutineScope.coroutineContext.cancelChildren()
+        if (isShowingEscapePrompt) hideEscapePrompt()
         source = null
         _scanTree?.cleanup()
         _scanTree = null
@@ -162,20 +166,26 @@ abstract class BaseNodeScanner(
                 forceSurface = target.displayId != OverlayTargets.DEFAULT_DISPLAY_ID
             )
         } ?: OverlayTargets.defaultDisplay()
+        isShowingEscapePrompt = true
         KeyboardEscapePrompt.instance.show(context, displayTarget)
     }
 
     override fun onScanTreeCycleBreakSkipped() {
         Log.d(TAG, "Cycle break skipped")
-        KeyboardEscapePrompt.instance.hide()
+        hideEscapePrompt()
     }
 
     override fun onScanTreeCycleBreakSelected() {
         Log.d(TAG, "Cycle break selected")
-        KeyboardEscapePrompt.instance.hide()
+        hideEscapePrompt()
 
         // Notify listener instead of directly handling keyboard logic
         cycleBreakListener?.onCycleBreak()
+    }
+
+    private fun hideEscapePrompt() {
+        isShowingEscapePrompt = false
+        KeyboardEscapePrompt.instance.hide()
     }
 
     override fun onSingleCycleCompleted(cycleNumber: Int) {

@@ -166,11 +166,12 @@ class ServiceTrialManager(
 
     /**
      * Stops the trial and cleans up timers.
-     * Called when the accessibility service disconnects.
+     * Called from the service teardown, which runs on both unbind and destroy.
      */
     fun stopTrial() {
-        isTrialActive = false
         cancelTimers()
+        if (!isTrialActive) return
+        isTrialActive = false
         Log.d(TAG, "Trial stopped")
         Logger.log(
             LogEvent.TrialStopped,

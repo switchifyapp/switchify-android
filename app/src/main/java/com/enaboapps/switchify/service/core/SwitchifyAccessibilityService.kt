@@ -32,6 +32,7 @@ import com.enaboapps.switchify.service.stats.StatsCollector
 import com.enaboapps.switchify.service.switches.SwitchEventProvider
 import com.enaboapps.switchify.service.switches.external.JoystickSwitchRouter
 import com.enaboapps.switchify.service.techniques.AccessTechnique
+import com.enaboapps.switchify.service.techniques.nodes.NodeSpeaker
 import com.enaboapps.switchify.service.trial.ServiceTrialManager
 import com.enaboapps.switchify.service.trial.ServiceTrialOverlay
 import com.enaboapps.switchify.service.utils.DeviceLockObserver
@@ -198,10 +199,7 @@ class SwitchifyAccessibilityService : AccessibilityService(), LifecycleOwner,
                     if (::trialManager.isInitialized) {
                         trialManager.stopTrialForPro()
                     }
-                    if (::trialOverlay.isInitialized) {
-                        trialOverlay.hideOverlay()
-                        trialOverlay.stopUpdates()
-                    }
+                    stopTrialOverlay()
                 }
             }
         }
@@ -388,17 +386,6 @@ class SwitchifyAccessibilityService : AccessibilityService(), LifecycleOwner,
     }
 
     override fun onDestroy() {
-        // Hide and stop trial overlay updates
-        if (::trialOverlay.isInitialized) {
-            trialOverlay.hideOverlay()
-            trialOverlay.stopUpdates()
-        }
-
-        // Stop the trial when service is destroyed
-        if (::trialManager.isInitialized) {
-            trialManager.stopTrial()
-        }
-
         releaseServiceResources()
         SwitchifyLifecycleOwner.getInstance().handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         SwitchifyLifecycleOwner.cleanup()
@@ -407,7 +394,18 @@ class SwitchifyAccessibilityService : AccessibilityService(), LifecycleOwner,
         super.onDestroy()
     }
 
+    private fun stopTrialOverlay() {
+        if (::trialOverlay.isInitialized) {
+            trialOverlay.hideOverlay()
+            trialOverlay.stopUpdates()
+        }
+    }
+
     private fun releaseServiceResources() {
+        stopTrialOverlay()
+        if (::trialManager.isInitialized) {
+            trialManager.stopTrial()
+        }
         SwitchifyRemoteBridgeCoordinator.clearActive()
         if (::cameraManager.isInitialized) {
             cameraManager.cleanup()
@@ -424,11 +422,14 @@ class SwitchifyAccessibilityService : AccessibilityService(), LifecycleOwner,
         }
         joystickSwitchRouter?.stop()
         joystickSwitchRouter = null
+        GestureManager.instance.release()
+        SelectionHandler.release()
         ServiceCore.cleanup()
         clearAccessibilityNodeSnapshots()
+        NodeSpeaker.shutdown()
         SwitchifyAccessibilityWindow.instance.onServiceDestroy()
         AutoScrollManager.getInstance().clearServiceState()
-        GestureRepeatManager.instance.clearServiceState()
+        GestureRepeatManager.instance.release()
         GestureLockManager.instance.clearServiceState()
         GlobalActionManager.cleanup()
         AudioActionManager.cleanup()

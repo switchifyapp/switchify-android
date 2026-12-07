@@ -59,7 +59,7 @@ class MenuManager {
      */
     private val menuStateObservers = mutableListOf<MenuStateObserver>()
 
-    private lateinit var gestureTargetIndicator: GestureTargetIndicatorController
+    private var gestureTargetIndicator: GestureTargetIndicatorController? = null
 
     /**
      * The scanning manager
@@ -181,6 +181,7 @@ class MenuManager {
         menuHierarchy = null
         scanningManager = null
         accessibilityService = null
+        gestureTargetIndicator = null
     }
 
     /**
@@ -336,7 +337,7 @@ class MenuManager {
     private fun openMenu(menu: MenuView) {
         menuHierarchy?.let { hierarchy ->
             val point = GesturePoint.getPoint()
-            gestureTargetIndicator.acquire(
+            gestureTargetIndicator?.acquire(
                 GestureTargetIndicatorOwner.MENU,
                 GestureTargetPoint(point.x.toInt(), point.y.toInt())
             )
@@ -372,7 +373,7 @@ class MenuManager {
         }
         menuHierarchy?.removeAllMenus()
 
-        gestureTargetIndicator.release(GestureTargetIndicatorOwner.MENU)
+        gestureTargetIndicator?.release(GestureTargetIndicatorOwner.MENU)
     }
 
     /**

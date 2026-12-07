@@ -114,6 +114,7 @@ object ServiceCore {
         PinchGesturePerformer.cleanup()
         externalSwitchListener?.shutdown()
         externalSwitchListener = null
+        PauseManager.getInstance().release()
         scanningManager?.shutdown()
         scanningManager = null
         switchEventProvider?.shutdown()

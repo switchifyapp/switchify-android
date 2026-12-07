@@ -124,6 +124,15 @@ class GestureRepeatManager private constructor() {
         }
     }
 
+    /**
+     * Stops any repeat and drops the service context when the service tears down.
+     * The next [init] makes the manager usable again.
+     */
+    fun release() {
+        clearServiceState()
+        context = null
+    }
+
     private fun applyAutoRepeatToggleResult(nextEnabled: Boolean) {
         autoRepeatEnabled = nextEnabled
         showMessage(

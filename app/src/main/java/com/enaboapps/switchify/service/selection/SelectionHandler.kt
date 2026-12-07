@@ -15,6 +15,8 @@ import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -27,6 +29,7 @@ object SelectionHandler {
     private var selectAction: (() -> Unit)? = null
     private var startScanningAction: (() -> Unit)? = null
     private var gestureVisualManager: GestureVisualManager? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     // State management now handled by GestureStateManager
 
@@ -56,6 +59,7 @@ object SelectionHandler {
     fun init(appContext: Context) {
         // Use application context to avoid leaking activity or other contexts
         scanSettings = ScanSettings(appContext)
+        gestureVisualManager?.release()
         gestureVisualManager = GestureVisualManager(
             appContext.applicationContext,
             GestureVisualManagerRole.SELECTION_HANDLER
@@ -146,7 +150,7 @@ object SelectionHandler {
     fun performStartScanningAction() {
         if (!ensureInitializedOrWarn("start scanning action")) return
 
-        CoroutineScope(Dispatchers.Main).launch {
+        scope.launch {
             delay(300)
             if (scanSettings.getAutomaticallyStartScanAfterSelection()) {
                 if (GestureStateManager.getMethodTypeForStartScanning() == AccessTechnique.getCurrentTechnique()) {
@@ -189,5 +193,15 @@ object SelectionHandler {
 
         selectAction = null
         startScanningAction = null
+    }
+
+    /**
+     * Cancels a pending start-scanning action and releases the selection visuals
+     * when the service tears down. The next [init] makes the handler usable again.
+     */
+    fun release() {
+        scope.coroutineContext.cancelChildren()
+        gestureVisualManager?.release()
+        gestureVisualManager = null
     }
 }
