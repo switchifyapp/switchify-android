@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Icon
@@ -20,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,21 +43,14 @@ fun PreferenceTimeStepper(
     step: Long = 100,
     onValueChanged: (Long) -> Unit
 ) {
-    var time by remember(value) { mutableLongStateOf(value) }
     var showDialog by remember { mutableStateOf(false) }
 
     fun decrease() {
-        if (time > min) {
-            time = (time - step).coerceAtLeast(min)
-            onValueChanged(time)
-        }
+        TimeStep.decreased(value, min, step)?.let(onValueChanged)
     }
 
     fun increase() {
-        if (time < max) {
-            time = (time + step).coerceAtMost(max)
-            onValueChanged(time)
-        }
+        TimeStep.increased(value, max, step)?.let(onValueChanged)
     }
 
     BoxWithConstraints {
@@ -74,14 +65,14 @@ fun PreferenceTimeStepper(
             trailing = {
                 if (isTablet) {
                     TimeStepperControls(
-                        value = time,
+                        value = value,
                         min = min,
                         max = max,
                         onDecrease = ::decrease,
                         onIncrease = ::increase
                     )
                 } else {
-                    TimeStepperCompactValue(value = time)
+                    TimeStepperCompactValue(value = value)
                 }
             }
         )
@@ -92,7 +83,7 @@ fun PreferenceTimeStepper(
                 title = { Text(text = stringResource(titleResId)) },
                 text = {
                     TimeStepperControls(
-                        value = time,
+                        value = value,
                         min = min,
                         max = max,
                         onDecrease = ::decrease,
@@ -125,12 +116,7 @@ private fun TimeStepperCompactValue(value: Long) {
             modifier = Modifier.widthIn(max = 96.dp)
         )
         Spacer(modifier = Modifier.width(4.dp))
-        Icon(
-            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-            modifier = Modifier.size(20.dp)
-        )
+        DefaultChevron()
     }
 }
 
@@ -190,4 +176,12 @@ private fun TimeStepperControls(
             )
         }
     }
+}
+
+internal object TimeStep {
+    fun decreased(value: Long, min: Long, step: Long): Long? =
+        if (value > min) (value - step).coerceAtLeast(min) else null
+
+    fun increased(value: Long, max: Long, step: Long): Long? =
+        if (value < max) (value + step).coerceAtMost(max) else null
 }

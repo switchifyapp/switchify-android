@@ -1,9 +1,6 @@
 package com.enaboapps.switchify.screens.settings.gestures
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
@@ -11,17 +8,13 @@ import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.PreferenceSwitch
 import com.enaboapps.switchify.components.PreferenceTimeStepper
 import com.enaboapps.switchify.components.Section
+import com.enaboapps.switchify.components.rememberBooleanPreference
+import com.enaboapps.switchify.components.rememberLongPreference
 
 @Composable
 fun ScrollingSettingsScreen(navController: NavController) {
-    val context = LocalContext.current
-    val preferenceManager = PreferenceManager(context)
-    val autoScroll =
-        remember { preferenceManager.getBooleanValue(PreferenceManager.Keys.PREFERENCE_KEY_AUTO_SCROLL) }
-    val autoScrollDelay =
-        remember { preferenceManager.getLongValue(PreferenceManager.Keys.PREFERENCE_KEY_AUTO_SCROLL_DELAY) }
-
-    val autoScrollState = remember { mutableStateOf(autoScroll) }
+    val autoScroll = rememberBooleanPreference(PreferenceManager.Keys.PREFERENCE_KEY_AUTO_SCROLL)
+    val autoScrollDelay = rememberLongPreference(PreferenceManager.Keys.PREFERENCE_KEY_AUTO_SCROLL_DELAY)
 
     BaseView(
         titleResId = R.string.screen_title_scrolling_settings,
@@ -33,28 +26,17 @@ fun ScrollingSettingsScreen(navController: NavController) {
             PreferenceSwitch(
                 titleResId = R.string.preference_title_auto_scroll,
                 summaryResId = R.string.preference_summary_auto_scroll,
-                checked = autoScroll,
-                onCheckedChange = {
-                    preferenceManager.setBooleanValue(
-                        PreferenceManager.Keys.PREFERENCE_KEY_AUTO_SCROLL,
-                        it
-                    )
-                    autoScrollState.value = it
-                }
+                checked = autoScroll.value,
+                onCheckedChange = autoScroll::update
             )
-            if (autoScrollState.value) {
+            if (autoScroll.value) {
                 PreferenceTimeStepper(
                     titleResId = R.string.preference_title_auto_scroll_delay,
                     summaryResId = R.string.preference_summary_auto_scroll_delay,
                     min = 100,
                     max = 10000,
-                    value = autoScrollDelay,
-                    onValueChanged = {
-                        preferenceManager.setLongValue(
-                            PreferenceManager.Keys.PREFERENCE_KEY_AUTO_SCROLL_DELAY,
-                            it
-                        )
-                    }
+                    value = autoScrollDelay.value,
+                    onValueChanged = autoScrollDelay::update
                 )
             }
         }

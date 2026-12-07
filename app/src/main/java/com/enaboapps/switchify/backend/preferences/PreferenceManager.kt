@@ -8,6 +8,7 @@ import java.util.UUID
 class PreferenceManager(context: Context) {
 
     companion object Keys {
+        const val DEFAULT_LONG_VALUE = 1000L
         const val PREFERENCE_KEY_SETUP_COMPLETE = "setup_complete"
         const val PREFERENCE_KEY_PRO = "pro"
         const val PREFERENCE_KEY_SCAN_MODE = "scan_mode"
@@ -262,7 +263,7 @@ class PreferenceManager(context: Context) {
         }
     }
 
-    fun getLongValue(key: String, defaultValue: Long = 1000L): Long {
+    fun getLongValue(key: String, defaultValue: Long = DEFAULT_LONG_VALUE): Long {
         // Due to an old version of the app storing some values as different types, we need to do try/catch
         return try {
             sharedPreferences.getLong(key, defaultValue)

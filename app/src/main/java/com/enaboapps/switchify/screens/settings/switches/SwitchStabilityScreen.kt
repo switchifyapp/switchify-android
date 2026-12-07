@@ -1,22 +1,20 @@
 package com.enaboapps.switchify.screens.settings.switches
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.enaboapps.switchify.R
+import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.PreferenceSwitch
 import com.enaboapps.switchify.components.PreferenceTimeStepper
-import com.enaboapps.switchify.screens.settings.switches.models.SwitchStabilityScreenModel
+import com.enaboapps.switchify.components.rememberBooleanPreference
+import com.enaboapps.switchify.components.rememberLongPreference
 
 @Composable
 fun SwitchStabilityScreen(navController: NavController) {
-    val context = LocalContext.current
-    val switchStabilityScreenModel: SwitchStabilityScreenModel =
-        viewModel { SwitchStabilityScreenModel(context) }
-    val ignoredRepeat = switchStabilityScreenModel.switchIgnoreRepeat.observeAsState()
+    val ignoreRepeat = rememberBooleanPreference(PreferenceManager.Keys.PREFERENCE_KEY_SWITCH_IGNORE_REPEAT)
+    val ignoreRepeatDelay =
+        rememberLongPreference(PreferenceManager.Keys.PREFERENCE_KEY_SWITCH_IGNORE_REPEAT_DELAY)
     BaseView(
         titleResId = R.string.screen_title_switch_stability,
         navController = navController
@@ -24,21 +22,18 @@ fun SwitchStabilityScreen(navController: NavController) {
         PreferenceSwitch(
             titleResId = R.string.preference_title_ignore_repeat,
             summaryResId = R.string.preference_summary_ignore_repeat,
-            checked = ignoredRepeat.value == true
-        ) {
-            switchStabilityScreenModel.setSwitchIgnoreRepeat(it)
-        }
-        if (ignoredRepeat.value == true) {
+            checked = ignoreRepeat.value,
+            onCheckedChange = ignoreRepeat::update
+        )
+        if (ignoreRepeat.value) {
             PreferenceTimeStepper(
                 titleResId = R.string.preference_title_ignore_repeat_delay,
                 summaryResId = R.string.preference_summary_ignore_repeat_delay,
                 min = 100,
                 max = 10000,
-                value = switchStabilityScreenModel.switchIgnoreRepeatDelay.observeAsState().value
-                    ?: 0
-            ) {
-                switchStabilityScreenModel.setSwitchIgnoreRepeatDelay(it)
-            }
+                value = ignoreRepeatDelay.value,
+                onValueChanged = ignoreRepeatDelay::update
+            )
         }
     }
 }

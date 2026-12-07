@@ -4,22 +4,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import com.enaboapps.switchify.R
+import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.components.NavRouteLink
 import com.enaboapps.switchify.components.PreferenceSwitch
 import com.enaboapps.switchify.components.PreferenceValueSelector
 import com.enaboapps.switchify.components.Section
+import com.enaboapps.switchify.components.rememberBooleanPreference
+import com.enaboapps.switchify.components.rememberIntPreference
 import com.enaboapps.switchify.nav.NavigationRoute
-import com.enaboapps.switchify.screens.settings.models.MenuSettingsModel
 
 /**
  * Displays the "Menu" settings section: a link to menu customization, the favourite-apps
  * link, the Menu Size selector, and the Menu Transparency toggle.
  *
- * @param screenModel Provides current menu settings state and actions to update those settings.
  * @param navController NavController used to navigate to the menu customization screen.
  */
 @Composable
-fun MenuSection(screenModel: MenuSettingsModel, navController: NavController) {
+fun MenuSection(navController: NavController) {
+    val menuSizeScale = rememberIntPreference(PreferenceManager.Keys.PREFERENCE_KEY_MENU_SIZE_SCALE, 100)
+    val menuTransparency =
+        rememberBooleanPreference(PreferenceManager.Keys.PREFERENCE_KEY_MENU_TRANSPARENCY)
+
     Section(titleResId = R.string.settings_section_menu) {
         NavRouteLink(
             titleResId = R.string.favourite_apps_title,
@@ -49,22 +54,20 @@ fun MenuSection(screenModel: MenuSettingsModel, navController: NavController) {
         }
 
         PreferenceValueSelector(
-            value = screenModel.menuSizeScale.value ?: 100,
+            value = menuSizeScale.value,
             titleResId = R.string.settings_title_menu_size,
             summaryResId = R.string.settings_summary_menu_size,
             values = intArrayOf(100, 125, 150),
             buttonLabelFormatter = sizeLabel,
             displayFormatter = sizeLabel,
-            onValueChanged = { screenModel.setMenuSizeScale(it) }
+            onValueChanged = menuSizeScale::update
         )
 
         PreferenceSwitch(
             titleResId = R.string.settings_title_menu_transparency,
             summaryResId = R.string.settings_summary_menu_transparency,
-            checked = screenModel.menuTransparency.value == true,
-            onCheckedChange = {
-                screenModel.setMenuTransparency(it)
-            }
+            checked = menuTransparency.value,
+            onCheckedChange = menuTransparency::update
         )
     }
 }

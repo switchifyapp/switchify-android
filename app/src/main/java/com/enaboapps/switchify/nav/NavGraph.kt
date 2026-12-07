@@ -45,8 +45,8 @@ import com.enaboapps.switchify.screens.settings.scanning.ScanSpeedsScreen
 import com.enaboapps.switchify.screens.settings.search.SettingsSearchHighlight
 import com.enaboapps.switchify.screens.settings.switches.AddEditCameraSwitchScreen
 import com.enaboapps.switchify.screens.settings.switches.AddEditExternalSwitchScreen
-import com.enaboapps.switchify.screens.settings.switches.CameraSwitchesScreen
-import com.enaboapps.switchify.screens.settings.switches.ExternalSwitchesScreen
+import com.enaboapps.switchify.screens.settings.switches.SwitchListScreen
+import com.enaboapps.switchify.components.SwitchType
 import com.enaboapps.switchify.screens.settings.switches.SwitchHoldScreen
 import com.enaboapps.switchify.screens.settings.switches.SwitchStabilityScreen
 import com.enaboapps.switchify.screens.settings.switches.SwitchesScreen
@@ -156,19 +156,19 @@ fun NavGraph(navController: NavHostController) {
             }
         }
         composable(NavigationRoute.ExternalSwitches.name) {
-            ExternalSwitchesScreen(navController)
+            SwitchListScreen(navController, SwitchType.EXTERNAL)
         }
         composable("${NavigationRoute.ExternalSwitches.name}/{profileId}") {
             it.arguments?.getString("profileId")?.let { profileId ->
-                ExternalSwitchesScreen(navController, profileId)
+                SwitchListScreen(navController, SwitchType.EXTERNAL, profileId)
             }
         }
         composable(NavigationRoute.CameraSwitches.name) {
-            CameraSwitchesScreen(navController)
+            SwitchListScreen(navController, SwitchType.CAMERA)
         }
         composable("${NavigationRoute.CameraSwitches.name}/{profileId}") {
             it.arguments?.getString("profileId")?.let { profileId ->
-                CameraSwitchesScreen(navController, profileId)
+                SwitchListScreen(navController, SwitchType.CAMERA, profileId)
             }
         }
         composable(NavigationRoute.AddNewExternalSwitch.name) {

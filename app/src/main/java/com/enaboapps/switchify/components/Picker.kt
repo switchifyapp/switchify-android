@@ -136,7 +136,7 @@ fun <T> Picker(
             },
             confirmButton = {
                 TextButton(onClick = { expanded = false }) {
-                    Text(stringResource(R.string.cancel))
+                    Text(stringResource(R.string.button_cancel))
                 }
             }
         )

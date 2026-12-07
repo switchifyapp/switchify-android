@@ -14,8 +14,7 @@ import com.enaboapps.switchify.components.Picker
 import com.enaboapps.switchify.components.Section
 import com.enaboapps.switchify.screens.settings.shared.BlockCountSection
 import com.enaboapps.switchify.screens.settings.shared.BlockPointScanSpeedStepper
-import com.enaboapps.switchify.screens.settings.shared.PrecisionPointScanSpeedStepper
-import com.enaboapps.switchify.screens.settings.shared.SinglePointScanSpeedStepper
+import com.enaboapps.switchify.screens.settings.shared.PointScanSpeedSelector
 import com.enaboapps.switchify.service.techniques.blocks.BlockTechniqueMode
 import com.enaboapps.switchify.service.techniques.pointscan.PointScanSettings
 
@@ -47,7 +46,7 @@ fun PointScanSettingsView() {
             enter = fadeIn(),
             exit = fadeOut()
         ) {
-            SinglePointScanSpeedStepper()
+            PointScanSpeedSelector(BlockTechniqueMode.SINGLE)
         }
 
         AnimatedVisibility(
@@ -55,7 +54,7 @@ fun PointScanSettingsView() {
             enter = fadeIn(),
             exit = fadeOut()
         ) {
-            PrecisionPointScanSpeedStepper()
+            PointScanSpeedSelector(BlockTechniqueMode.BLOCK)
         }
 
         AnimatedVisibility(

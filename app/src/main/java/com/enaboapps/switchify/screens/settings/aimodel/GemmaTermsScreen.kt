@@ -1,14 +1,11 @@
 package com.enaboapps.switchify.screens.settings.aimodel
 
-import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.net.toUri
 import androidx.navigation.NavController
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
@@ -18,6 +15,7 @@ import com.enaboapps.switchify.components.BaseView
 import com.enaboapps.switchify.components.InfoCard
 import com.enaboapps.switchify.service.llm.model.AiModelConfig
 import com.enaboapps.switchify.theme.Dimens
+import com.enaboapps.switchify.utils.openUrl
 
 @Composable
 fun GemmaTermsScreen(navController: NavController) {
@@ -40,12 +38,12 @@ fun GemmaTermsScreen(navController: NavController) {
         Spacer(modifier = Modifier.height(Dimens.spaceM))
         ActionButton(
             textResId = R.string.gemma_terms_view_terms,
-            onClick = { openUrl(context, AiModelConfig.GEMMA_TERMS_URL) },
+            onClick = { context.openUrl(AiModelConfig.GEMMA_TERMS_URL) },
             type = ActionButtonType.SECONDARY
         )
         ActionButton(
             textResId = R.string.gemma_terms_view_policy,
-            onClick = { openUrl(context, AiModelConfig.GEMMA_USE_POLICY_URL) },
+            onClick = { context.openUrl(AiModelConfig.GEMMA_USE_POLICY_URL) },
             type = ActionButtonType.SECONDARY
         )
         if (!alreadyAccepted) {
@@ -61,12 +59,5 @@ fun GemmaTermsScreen(navController: NavController) {
                 }
             )
         }
-    }
-}
-
-private fun openUrl(context: Context, url: String) {
-    if (url.isBlank()) return
-    runCatching {
-        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
     }
 }

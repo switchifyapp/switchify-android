@@ -324,11 +324,8 @@
     <string name="gesture_patterns_empty">No gesture patterns found. Create patterns in the Gesture Patterns menu of the accessibility service.</string>
     <string name="delete_pattern_confirmation">Delete Pattern</string>
     <string name="delete_pattern_confirmation_message">Are you sure you want to delete the pattern "%1$s"? This action cannot be undone.</string>
-    <string name="delete">Delete</string>
     <string name="edit_pattern_name">Edit Pattern Name</string>
     <string name="pattern_name">Pattern Name</string>
-    <string name="cancel">Cancel</string>
-    <string name="save">Save</string>
     <string name="pattern_deleted_message">Pattern deleted</string>
     <string name="tab_gesture_patterns_list">Patterns</string>
     <string name="tab_gesture_patterns_settings">Settings</string>

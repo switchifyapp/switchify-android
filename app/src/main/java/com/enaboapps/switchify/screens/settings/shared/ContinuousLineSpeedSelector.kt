@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalResources
 import com.enaboapps.switchify.components.PreferenceValueSelector
+import com.enaboapps.switchify.components.rememberPreferenceState
+import com.enaboapps.switchify.service.techniques.blocks.BlockTechniqueSettings
 import com.enaboapps.switchify.service.utils.ContinuousLineSpeedUtils
 
 /**
@@ -11,17 +13,17 @@ import com.enaboapps.switchify.service.utils.ContinuousLineSpeedUtils
  */
 @Composable
 fun ContinuousLineSpeedSelector(
-    value: Int,
+    settings: BlockTechniqueSettings,
     @StringRes titleResId: Int,
-    @StringRes summaryResId: Int,
-    onValueChanged: (Int) -> Unit
+    @StringRes summaryResId: Int
 ) {
     val resources = LocalResources.current
-    val speedLabel: (Int) -> String = { speedLevel ->
-        resources.getString(ContinuousLineSpeedUtils.getDisplayNameRes(speedLevel))
+    val speedLevel = rememberPreferenceState(settings::getSpeedLevel, settings::setSpeedLevel)
+    val speedLabel: (Int) -> String = { level ->
+        resources.getString(ContinuousLineSpeedUtils.getDisplayNameRes(level))
     }
     PreferenceValueSelector(
-        value = value,
+        value = speedLevel.value,
         titleResId = titleResId,
         summaryResId = summaryResId,
         values = ContinuousLineSpeedUtils.getPresetOptions()
@@ -29,6 +31,6 @@ fun ContinuousLineSpeedSelector(
             .toIntArray(),
         buttonLabelFormatter = speedLabel,
         displayFormatter = speedLabel,
-        onValueChanged = onValueChanged
+        onValueChanged = speedLevel::update
     )
 }

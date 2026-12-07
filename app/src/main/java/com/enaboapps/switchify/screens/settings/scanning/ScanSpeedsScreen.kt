@@ -9,9 +9,9 @@ import com.enaboapps.switchify.components.Section
 import com.enaboapps.switchify.screens.settings.shared.BlockPointScanSpeedStepper
 import com.enaboapps.switchify.screens.settings.shared.BlockRadarSpeedStepper
 import com.enaboapps.switchify.screens.settings.shared.ItemScanSpeedStepper
-import com.enaboapps.switchify.screens.settings.shared.PrecisionPointScanSpeedStepper
+import com.enaboapps.switchify.screens.settings.shared.PointScanSpeedSelector
 import com.enaboapps.switchify.screens.settings.shared.RadarSpeedStepper
-import com.enaboapps.switchify.screens.settings.shared.SinglePointScanSpeedStepper
+import com.enaboapps.switchify.service.techniques.blocks.BlockTechniqueMode
 import com.enaboapps.switchify.service.techniques.pointscan.PointScanSettings
 import com.enaboapps.switchify.service.techniques.radar.RadarSettings
 
@@ -26,10 +26,10 @@ fun ScanSpeedsScreen(navController: NavController) {
     ) {
         Section(titleResId = R.string.access_technique_point_scan) {
             if (PointScanSettings.isBlockMode()) {
-                PrecisionPointScanSpeedStepper()
+                PointScanSpeedSelector(BlockTechniqueMode.BLOCK)
                 BlockPointScanSpeedStepper()
             } else {
-                SinglePointScanSpeedStepper()
+                PointScanSpeedSelector(BlockTechniqueMode.SINGLE)
             }
         }
 
