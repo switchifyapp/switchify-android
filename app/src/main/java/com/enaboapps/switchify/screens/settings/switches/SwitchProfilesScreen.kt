@@ -52,8 +52,7 @@ import com.enaboapps.switchify.nav.NavigationRoute
 import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.service.core.ServiceBridge
 import com.enaboapps.switchify.service.utils.ServiceUtils
-import com.enaboapps.switchify.switches.SWITCH_EVENT_TYPE_CAMERA
-import com.enaboapps.switchify.switches.SWITCH_EVENT_TYPE_EXTERNAL
+import com.enaboapps.switchify.switches.SwitchEventKind
 import com.enaboapps.switchify.switches.profiles.SwitchProfile
 import com.enaboapps.switchify.switches.profiles.SwitchProfileMutationResult
 import com.enaboapps.switchify.switches.profiles.SwitchProfileRepository
@@ -259,8 +258,8 @@ private fun ProfileRow(
     onRename: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val externalCount = profile.switches.count { it.type == SWITCH_EVENT_TYPE_EXTERNAL }
-    val cameraCount = profile.switches.count { it.type == SWITCH_EVENT_TYPE_CAMERA }
+    val externalCount = profile.switches.count { it.kind == SwitchEventKind.EXTERNAL }
+    val cameraCount = profile.switches.count { it.kind == SwitchEventKind.CAMERA }
     var menuExpanded by remember { mutableStateOf(false) }
 
     fun selectAction(action: () -> Unit) {

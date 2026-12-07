@@ -1,6 +1,7 @@
 package com.enaboapps.switchify.service.core
 
 import android.util.Log
+import com.enaboapps.switchify.switches.profiles.SwitchProfileActivationFailure
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -157,7 +158,7 @@ object ServiceBridge {
 
         data class SwitchProfileActivationFailed(
             val profileId: String,
-            val reason: String,
+            val reason: SwitchProfileActivationFailure,
             val missingActionIds: Set<Int> = emptySet(),
             val unsupportedActionIds: Set<Int> = emptySet()
         ) : ServiceEvent()

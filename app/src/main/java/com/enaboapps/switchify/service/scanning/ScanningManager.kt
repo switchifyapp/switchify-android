@@ -24,6 +24,7 @@ import com.enaboapps.switchify.service.techniques.nodes.Node
 import com.enaboapps.switchify.service.techniques.nodes.scanners.NodeScannerUI
 import com.enaboapps.switchify.service.window.SwitchifyAccessibilityWindow
 import com.enaboapps.switchify.switches.SwitchAction
+import com.enaboapps.switchify.switches.SwitchActionType
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
 
@@ -288,50 +289,50 @@ class ScanningManager(
         if (GestureManager.instance.performGestureLockAction()) return
 
         try {
-            when (action.id) {
-                SwitchAction.ACTION_LAUNCH_APP -> {
+            when (action.type) {
+                SwitchActionType.LAUNCH_APP -> {
                     if (!com.enaboapps.switchify.service.utils.AppLauncher(accessibilityService).launch(action.packageName)) {
                         android.widget.Toast.makeText(accessibilityService, com.enaboapps.switchify.R.string.app_launch_unavailable, android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
-                SwitchAction.ACTION_OPEN_PC_MOUSE -> PcControlLink.open(accessibilityService, PcRemoteSurface.Mouse)
-                SwitchAction.ACTION_OPEN_PC_FORWARDING -> PcControlLink.open(accessibilityService, PcRemoteSurface.Forwarding)
-                SwitchAction.ACTION_START_PC_FORWARDING -> PcControlLink.open(accessibilityService, PcRemoteSurface.Forwarding, startForwarding = true)
-                SwitchAction.ACTION_SELECT -> select()
-                SwitchAction.ACTION_STOP_SCANNING -> currentScanMethod.stopScanningAndReset()
-                SwitchAction.ACTION_CHANGE_SCANNING_DIRECTION -> currentScanMethod.swapScanDirection()
-                SwitchAction.ACTION_MOVE_TO_NEXT_ITEM -> currentScanMethod.stepScanningForward()
-                SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM -> currentScanMethod.stepScanningBackward()
-                SwitchAction.ACTION_TOGGLE_GESTURE_LOCK -> GestureManager.instance
+                SwitchActionType.OPEN_PC_MOUSE -> PcControlLink.open(accessibilityService, PcRemoteSurface.Mouse)
+                SwitchActionType.OPEN_PC_FORWARDING -> PcControlLink.open(accessibilityService, PcRemoteSurface.Forwarding)
+                SwitchActionType.START_PC_FORWARDING -> PcControlLink.open(accessibilityService, PcRemoteSurface.Forwarding, startForwarding = true)
+                SwitchActionType.SELECT -> select()
+                SwitchActionType.STOP_SCANNING -> currentScanMethod.stopScanningAndReset()
+                SwitchActionType.CHANGE_SCANNING_DIRECTION -> currentScanMethod.swapScanDirection()
+                SwitchActionType.MOVE_TO_NEXT_ITEM -> currentScanMethod.stepScanningForward()
+                SwitchActionType.MOVE_TO_PREVIOUS_ITEM -> currentScanMethod.stepScanningBackward()
+                SwitchActionType.TOGGLE_GESTURE_LOCK -> GestureManager.instance
                     .toggleGestureLock()
 
-                SwitchAction.ACTION_TOGGLE_GESTURE_LOCK_REARM -> GestureLockManager.instance
+                SwitchActionType.TOGGLE_GESTURE_LOCK_REARM -> GestureLockManager.instance
                     .toggleAutoReenable(
                         context = accessibilityService,
                         syncGestureLock = true
                     )
 
-                SwitchAction.ACTION_TOGGLE_GESTURE_REPEAT -> GestureRepeatManager.instance
+                SwitchActionType.TOGGLE_GESTURE_REPEAT -> GestureRepeatManager.instance
                     .toggleAutoRepeat(
                         context = accessibilityService,
                         syncGestureLock = true
                     )
 
-                SwitchAction.ACTION_SYS_HOME -> GlobalActionManager.goHome()
-                SwitchAction.ACTION_SYS_BACK -> GlobalActionManager.goBack()
-                SwitchAction.ACTION_SYS_RECENTS -> GlobalActionManager.openRecents()
-                SwitchAction.ACTION_SYS_QUICK_SETTINGS -> GlobalActionManager.openQuickSettings()
-                SwitchAction.ACTION_SYS_NOTIFICATIONS -> GlobalActionManager.openNotifications()
-                SwitchAction.ACTION_SYS_LOCK_SCREEN -> GlobalActionManager.lockScreen()
-                SwitchAction.ACTION_SYS_HEADSET_HOOK -> GlobalActionManager.toggleMediaPlayback()
-                SwitchAction.ACTION_PAUSE -> {
+                SwitchActionType.SYS_HOME -> GlobalActionManager.goHome()
+                SwitchActionType.SYS_BACK -> GlobalActionManager.goBack()
+                SwitchActionType.SYS_RECENTS -> GlobalActionManager.openRecents()
+                SwitchActionType.SYS_QUICK_SETTINGS -> GlobalActionManager.openQuickSettings()
+                SwitchActionType.SYS_NOTIFICATIONS -> GlobalActionManager.openNotifications()
+                SwitchActionType.SYS_LOCK_SCREEN -> GlobalActionManager.lockScreen()
+                SwitchActionType.SYS_HEADSET_HOOK -> GlobalActionManager.toggleMediaPlayback()
+                SwitchActionType.PAUSE -> {
                     Log.d(TAG, "ACTION_PAUSE triggered")
                     val pauseManager = ServiceCore.getPauseManager()
                     Log.d(TAG, "Starting pause via PauseManager")
                     pauseManager.startPause()
                 }
 
-                else -> {} // Do nothing for ACTION_NONE
+                SwitchActionType.NONE, null -> Unit
             }
         } catch (e: Exception) {
             Logger.log(
@@ -379,21 +380,22 @@ class ScanningManager(
     fun startMoveRepeat(action: SwitchAction): Boolean {
         val allowRepeat = scanSettings.isMoveRepeatEnabled()
         if (allowRepeat) {
-            when (action.id) {
-                SwitchAction.ACTION_MOVE_TO_NEXT_ITEM -> {
+            when (action.type) {
+                SwitchActionType.MOVE_TO_NEXT_ITEM -> {
                     moveRepeatManager?.setNextAction {
-                        performAction(SwitchAction(SwitchAction.ACTION_MOVE_TO_NEXT_ITEM))
+                        performAction(SwitchAction(SwitchActionType.MOVE_TO_NEXT_ITEM))
                     }
                     return moveRepeatManager?.start() ?: false
                 }
 
-                SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM -> {
+                SwitchActionType.MOVE_TO_PREVIOUS_ITEM -> {
                     moveRepeatManager?.setPreviousAction {
-                        performAction(SwitchAction(SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM))
+                        performAction(SwitchAction(SwitchActionType.MOVE_TO_PREVIOUS_ITEM))
                     }
                     return moveRepeatManager?.start() ?: false
                 }
 
+                else -> Unit
             }
         }
         return false

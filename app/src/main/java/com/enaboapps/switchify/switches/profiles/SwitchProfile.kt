@@ -39,6 +39,23 @@ internal enum class SwitchProfileConfirmationMode {
     MENU
 }
 
+enum class SwitchProfileActivationFailure {
+    NOT_FOUND,
+    ALREADY_ACTIVE,
+    INVALID,
+    CAMERA_PERMISSION,
+    STORAGE,
+    RUNTIME_RELOAD
+}
+
+enum class SwitchProfileActivationCancelReason {
+    CANCELLED,
+    TIMEOUT,
+    CAMERA_INITIALIZATION_FAILURE,
+    SCREEN_SLEEP,
+    MENU_DISMISSED
+}
+
 internal sealed interface SwitchProfileActivationState {
     data object Idle : SwitchProfileActivationState
     data class Verifying(
@@ -47,6 +64,6 @@ internal sealed interface SwitchProfileActivationState {
         val confirmationMode: SwitchProfileConfirmationMode = SwitchProfileConfirmationMode.INPUT_ACTION
     ) :
         SwitchProfileActivationState
-    data class Failed(val profileId: String, val reason: String) : SwitchProfileActivationState
+    data class Failed(val profileId: String, val reason: SwitchProfileActivationFailure) : SwitchProfileActivationState
     data class Activated(val profile: SwitchProfile) : SwitchProfileActivationState
 }

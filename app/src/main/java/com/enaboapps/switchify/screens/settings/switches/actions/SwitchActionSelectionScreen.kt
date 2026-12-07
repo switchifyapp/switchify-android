@@ -39,6 +39,7 @@ import com.enaboapps.switchify.components.GroupPanel
 import com.enaboapps.switchify.components.PanelListRow
 import com.enaboapps.switchify.switches.SupportedActionsPolicy
 import com.enaboapps.switchify.switches.SwitchAction
+import com.enaboapps.switchify.switches.SwitchActionType
 import com.enaboapps.switchify.switches.SwitchConfigValidator
 import com.enaboapps.switchify.switches.SwitchEventStore
 import com.enaboapps.switchify.screens.settings.switches.HandleMissingSwitchProfile
@@ -93,7 +94,7 @@ fun SwitchActionSelectionScreen(
     var choosingApp by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
 
     fun selectAction(action: SwitchAction) {
-        if (action.id == SwitchAction.ACTION_LAUNCH_APP && action.packageName == null) {
+        if (action.type == SwitchActionType.LAUNCH_APP && action.packageName == null) {
             choosingApp = true
             return
         }
@@ -110,7 +111,7 @@ fun SwitchActionSelectionScreen(
             onDismiss = { choosingApp = false },
             onSelect = {
                 choosingApp = false
-                selectAction(SwitchAction(SwitchAction.ACTION_LAUNCH_APP, it))
+                selectAction(SwitchAction(SwitchActionType.LAUNCH_APP, it))
             }
         )
     }

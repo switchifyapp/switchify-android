@@ -9,14 +9,14 @@ class SwitchActionTest {
     fun actionsIncludesToggleGestureLockRearm() {
         val ids = SwitchAction.actions.map { it.id }
 
-        assertTrue(ids.contains(SwitchAction.ACTION_TOGGLE_GESTURE_LOCK_REARM))
+        assertTrue(ids.contains(SwitchActionType.TOGGLE_GESTURE_LOCK_REARM.id))
     }
 
     @Test
     fun actionsIncludesToggleGestureRepeat() {
         val ids = SwitchAction.actions.map { it.id }
 
-        assertTrue(ids.contains(SwitchAction.ACTION_TOGGLE_GESTURE_REPEAT))
+        assertTrue(ids.contains(SwitchActionType.TOGGLE_GESTURE_REPEAT.id))
     }
 
 
@@ -30,12 +30,12 @@ class SwitchActionTest {
 
     @Test
     fun toggleGestureLockRearmUsesStableAppendedId() {
-        assertTrue(SwitchAction.ACTION_TOGGLE_GESTURE_LOCK_REARM == 15)
+        assertTrue(SwitchActionType.TOGGLE_GESTURE_LOCK_REARM.id == 15)
     }
 
     @Test
     fun toggleGestureRepeatUsesStableAppendedId() {
-        assertTrue(SwitchAction.ACTION_TOGGLE_GESTURE_REPEAT == 16)
+        assertTrue(SwitchActionType.TOGGLE_GESTURE_REPEAT.id == 16)
     }
 
 

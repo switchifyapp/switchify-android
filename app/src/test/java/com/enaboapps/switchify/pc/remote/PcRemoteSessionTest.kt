@@ -1,6 +1,7 @@
 package com.enaboapps.switchify.pc.remote
 
 import com.enaboapps.switchify.pc.protocol.PcCommands
+import com.enaboapps.switchify.pc.protocol.PcModifierKey
 import com.enaboapps.switchify.pc.protocol.PcPointerProfile
 import com.enaboapps.switchify.pc.protocol.PcResponseMode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -43,7 +44,7 @@ class PcRemoteSessionTest {
         val sender = FakeRemoteSender()
         val session = session(sender)
         session.toggleDrag()
-        session.toggleModifier("Shift")
+        session.toggleModifier(PcModifierKey.Shift)
         session.streamChunk("safe fixture")
         session.cleanup()
         assertEquals(
@@ -86,13 +87,13 @@ class PcRemoteSessionTest {
             val sender = FakeRemoteSender()
             val switchStop = FakeSwitchStop()
             val session = session(sender, switchStop = switchStop)
-            if (held) session.toggleModifier("Shift")
+            if (held) session.toggleModifier(PcModifierKey.Shift)
             session.key("ArrowDown")
             sender.calls.clear()
 
-            session.toggleModifier("Shift")
+            session.toggleModifier(PcModifierKey.Shift)
             assertNull(session.snapshot().repeat)
-            assertEquals(if (held) emptyList<String>() else listOf("Shift"), session.snapshot().modifiers)
+            assertEquals(if (held) emptyList<String>() else listOf(PcModifierKey.Shift), session.snapshot().modifiers)
             assertNull(switchStop.armed)
             session.key("ArrowDown")
             assertEquals(
@@ -116,7 +117,7 @@ class PcRemoteSessionTest {
         val start = sender.gate("mouse.repeat.start")
         val jobs = listOf(
             async { session.key("ArrowDown") },
-            async { session.toggleModifier("Shift") },
+            async { session.toggleModifier(PcModifierKey.Shift) },
             async { session.key("ArrowDown") }
         )
         runCurrent()
@@ -128,7 +129,7 @@ class PcRemoteSessionTest {
             listOf("mouse.repeat.start", "mouse.repeat.stop", "keyboard.modifierDown", "mouse.repeat.start"),
             sender.types
         )
-        assertEquals(listOf("Shift"), session.snapshot().modifiers)
+        assertEquals(listOf(PcModifierKey.Shift), session.snapshot().modifiers)
         assertEquals(2, switchStop.armCount)
         assertTrue(switchStop.armed != null)
         session.cleanup()
@@ -445,9 +446,9 @@ class PcRemoteSessionTest {
         var shortcutSucceeds = false
         sender.result = { it.type != "keyboard.shortcut" || shortcutSucceeds }
         val session = session(sender)
-        session.toggleModifier("Ctrl")
+        session.toggleModifier(PcModifierKey.Ctrl)
         assertFalse(session.shortcut("C"))
-        assertEquals(listOf("Ctrl"), session.snapshot().modifiers)
+        assertEquals(listOf(PcModifierKey.Ctrl), session.snapshot().modifiers)
         shortcutSucceeds = true
         assertTrue(session.shortcut("C"))
         assertTrue(session.snapshot().modifiers.isEmpty())
@@ -500,7 +501,7 @@ class PcRemoteSessionTest {
         runCurrent()
         val drag = async { session.toggleDrag() }
         val repeat = async { session.key("ArrowDown") }
-        val modifier = async { session.toggleModifier("Shift") }
+        val modifier = async { session.toggleModifier(PcModifierKey.Shift) }
         val typing = async { session.streamChunk("late") }
         runCurrent()
         val cleanup = async { session.cleanup() }
@@ -523,7 +524,7 @@ class PcRemoteSessionTest {
     fun closedSessionSendsNothingFurther() = runTest {
         val sender = FakeRemoteSender()
         val session = session(sender)
-        session.toggleModifier("Ctrl")
+        session.toggleModifier(PcModifierKey.Ctrl)
         session.close()
         assertFalse(session.key("ArrowDown"))
         assertFalse(session.toggleDrag())
@@ -579,7 +580,7 @@ class PcRemoteSessionTest {
         val sender = FakeRemoteSender()
         val session = session(sender)
         sender.unanswered += "keyboard.modifierDown"
-        assertFalse(session.toggleModifier("Ctrl"))
+        assertFalse(session.toggleModifier(PcModifierKey.Ctrl))
         assertEquals(listOf("keyboard.modifierDown", "keyboard.modifierUp"), sender.types)
         assertEquals("{\"key\":\"Ctrl\"}", sender.calls[1].payload)
         assertTrue(session.snapshot().modifiers.isEmpty())
@@ -605,7 +606,7 @@ class PcRemoteSessionTest {
         assertFalse(session.mouse(PcCommands.move(10.0, 0.0), repeatable = true))
         assertFalse(session.key("ArrowDown"))
         assertFalse(session.toggleDrag())
-        assertFalse(session.toggleModifier("Ctrl"))
+        assertFalse(session.toggleModifier(PcModifierKey.Ctrl))
         assertFalse(session.streamChunk("not sent"))
         session.cleanup()
         assertEquals(
@@ -698,12 +699,12 @@ class PcRemoteSessionTest {
         val sender = FakeRemoteSender()
         val session = session(sender)
         session.toggleDrag()
-        session.toggleModifier("Ctrl")
+        session.toggleModifier(PcModifierKey.Ctrl)
         sender.unanswered += listOf("mouse.dragEnd", "keyboard.modifierUp")
         assertFalse(session.toggleDrag())
-        assertFalse(session.toggleModifier("Ctrl"))
+        assertFalse(session.toggleModifier(PcModifierKey.Ctrl))
         assertTrue(session.snapshot().dragging)
-        assertEquals(listOf("Ctrl"), session.snapshot().modifiers)
+        assertEquals(listOf(PcModifierKey.Ctrl), session.snapshot().modifiers)
         sender.unanswered.clear()
         session.cleanup()
         assertEquals(
@@ -727,7 +728,7 @@ class PcRemoteSessionTest {
         val plain = FakeRemoteSender()
         val noRelease = session(plain, remoteProfile(allRemoteCommands.filterNot { it == "keyboard.modifierUp" }))
         plain.unanswered += "keyboard.modifierDown"
-        assertFalse(noRelease.toggleModifier("Ctrl"))
+        assertFalse(noRelease.toggleModifier(PcModifierKey.Ctrl))
         assertEquals(listOf("keyboard.modifierDown"), plain.types)
     }
 

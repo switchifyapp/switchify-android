@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.Log
 import com.enaboapps.switchify.service.stats.database.StatsEntity
 import com.enaboapps.switchify.service.utils.DeviceLockObserver
+import com.enaboapps.switchify.switches.SwitchEventKind
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
 import kotlinx.coroutines.CancellationException
@@ -93,7 +94,7 @@ class StatsCollector private constructor() : AutoCloseable {
      * Records a switch press event.
      * Non-blocking - queues the event for batched write.
      */
-    fun recordSwitchPress(switchType: String, switchCode: String) {
+    fun recordSwitchPress(source: SwitchEventKind, switchCode: String) {
         if (isClosed.get()) {
             Log.w(TAG, "StatsCollector is closed, cannot record switch press")
             return
@@ -102,7 +103,7 @@ class StatsCollector private constructor() : AutoCloseable {
             Log.w(TAG, "StatsCollector not initialized, cannot record switch press")
             return
         }
-        queueEvent(PendingEvent.SwitchPress(switchType, switchCode, System.currentTimeMillis()))
+        queueEvent(PendingEvent.SwitchPress(StatsSwitchSubtype(source, switchCode), System.currentTimeMillis()))
     }
 
     /**
@@ -311,8 +312,7 @@ class StatsCollector private constructor() : AutoCloseable {
         abstract fun toStatsEntity(): StatsEntity
 
         data class SwitchPress(
-            val type: String,
-            val code: String,
+            val subtype: StatsSwitchSubtype,
             val timestamp: Long
         ) : PendingEvent() {
             override fun toStatsEntity(): StatsEntity {
@@ -321,8 +321,8 @@ class StatsCollector private constructor() : AutoCloseable {
                     .toLocalDate()
                     .toString()
                 return StatsEntity(
-                    eventType = "switch_press",
-                    eventSubtype = "${type}_${code}",
+                    eventType = StatsEventType.SWITCH_PRESS.storedValue,
+                    eventSubtype = subtype.storedValue,
                     timestamp = timestamp,
                     eventDate = eventDate
                 )
@@ -339,7 +339,7 @@ class StatsCollector private constructor() : AutoCloseable {
                     .toLocalDate()
                     .toString()
                 return StatsEntity(
-                    eventType = "menu_open",
+                    eventType = StatsEventType.MENU_OPEN.storedValue,
                     eventSubtype = menuId,
                     timestamp = timestamp,
                     eventDate = eventDate

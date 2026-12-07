@@ -3,6 +3,7 @@ package com.enaboapps.switchify.pc.remote.layouts
 import androidx.annotation.StringRes
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.pc.remote.actions.PcActionCatalog
+import com.enaboapps.switchify.pc.remote.actions.PcActionCategory
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -88,24 +89,24 @@ object PcLayoutSections {
             PcSectionDefinition(
                 TYPING_KEYS,
                 R.string.pc_section_keys,
-                listOf(PcSectionGroup(PcActionCatalog.pcKeys.map { "key.$it" }, minItemWidth = 80, maxColumns = 4))
+                listOf(PcSectionGroup(PcActionCatalog.idsIn(PcActionCategory.PcKeys), minItemWidth = 80, maxColumns = 4))
             )
         ),
         PcLayoutSurface.Window to listOf(
             PcSectionDefinition(
                 WINDOW_MODIFIERS,
                 R.string.pc_section_modifiers,
-                listOf(PcSectionGroup(PcActionCatalog.modifierKeys.map { "modifier.$it" }, minItemWidth = 120))
+                listOf(PcSectionGroup(PcActionCatalog.idsIn(PcActionCategory.Modifiers), minItemWidth = 120))
             ),
             PcSectionDefinition(
                 WINDOW_WINDOWS,
                 R.string.pc_section_windows,
-                listOf(PcSectionGroup(PcActionCatalog.windowActions.map { "window.${it.first}" }, minItemWidth = 130))
+                listOf(PcSectionGroup(PcActionCatalog.idsIn(PcActionCategory.Windows), minItemWidth = 130))
             ),
             PcSectionDefinition(
                 WINDOW_SHORTCUTS,
                 R.string.pc_section_shortcuts,
-                listOf(PcSectionGroup(PcActionCatalog.shortcutKeys.map { "shortcut.$it" }, minItemWidth = 96))
+                listOf(PcSectionGroup(PcActionCatalog.idsIn(PcActionCategory.Shortcuts), minItemWidth = 96))
             ),
             PcSectionDefinition(
                 MONITORS,

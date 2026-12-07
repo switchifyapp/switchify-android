@@ -17,42 +17,42 @@ object SupportedActionsPolicy {
 
     internal fun supportedActionIdsForMode(mode: String): Set<Int> {
         val sys = setOf(
-            SwitchAction.ACTION_LAUNCH_APP,
-            SwitchAction.ACTION_OPEN_PC_MOUSE,
-            SwitchAction.ACTION_OPEN_PC_FORWARDING,
-            SwitchAction.ACTION_START_PC_FORWARDING,
-            SwitchAction.ACTION_SYS_HOME,
-            SwitchAction.ACTION_SYS_BACK,
-            SwitchAction.ACTION_SYS_RECENTS,
-            SwitchAction.ACTION_SYS_QUICK_SETTINGS,
-            SwitchAction.ACTION_SYS_NOTIFICATIONS,
-            SwitchAction.ACTION_SYS_LOCK_SCREEN,
-            SwitchAction.ACTION_SYS_HEADSET_HOOK,
+            SwitchActionType.LAUNCH_APP.id,
+            SwitchActionType.OPEN_PC_MOUSE.id,
+            SwitchActionType.OPEN_PC_FORWARDING.id,
+            SwitchActionType.START_PC_FORWARDING.id,
+            SwitchActionType.SYS_HOME.id,
+            SwitchActionType.SYS_BACK.id,
+            SwitchActionType.SYS_RECENTS.id,
+            SwitchActionType.SYS_QUICK_SETTINGS.id,
+            SwitchActionType.SYS_NOTIFICATIONS.id,
+            SwitchActionType.SYS_LOCK_SCREEN.id,
+            SwitchActionType.SYS_HEADSET_HOOK.id,
         )
 
         return when (mode) {
             ScanMode.Modes.MODE_AUTO -> {
                 setOf(
-                    SwitchAction.ACTION_SELECT,
-                    SwitchAction.ACTION_STOP_SCANNING,
-                    SwitchAction.ACTION_CHANGE_SCANNING_DIRECTION,
-                    SwitchAction.ACTION_TOGGLE_GESTURE_LOCK,
-                    SwitchAction.ACTION_TOGGLE_GESTURE_LOCK_REARM,
-                    SwitchAction.ACTION_TOGGLE_GESTURE_REPEAT,
-                    SwitchAction.ACTION_PAUSE
+                    SwitchActionType.SELECT.id,
+                    SwitchActionType.STOP_SCANNING.id,
+                    SwitchActionType.CHANGE_SCANNING_DIRECTION.id,
+                    SwitchActionType.TOGGLE_GESTURE_LOCK.id,
+                    SwitchActionType.TOGGLE_GESTURE_LOCK_REARM.id,
+                    SwitchActionType.TOGGLE_GESTURE_REPEAT.id,
+                    SwitchActionType.PAUSE.id
                 ) + sys
             }
 
             ScanMode.Modes.MODE_MANUAL -> {
                 setOf(
-                    SwitchAction.ACTION_SELECT,
-                    SwitchAction.ACTION_MOVE_TO_NEXT_ITEM,
-                    SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM,
-                    SwitchAction.ACTION_STOP_SCANNING,
-                    SwitchAction.ACTION_TOGGLE_GESTURE_LOCK,
-                    SwitchAction.ACTION_TOGGLE_GESTURE_LOCK_REARM,
-                    SwitchAction.ACTION_TOGGLE_GESTURE_REPEAT,
-                    SwitchAction.ACTION_PAUSE
+                    SwitchActionType.SELECT.id,
+                    SwitchActionType.MOVE_TO_NEXT_ITEM.id,
+                    SwitchActionType.MOVE_TO_PREVIOUS_ITEM.id,
+                    SwitchActionType.STOP_SCANNING.id,
+                    SwitchActionType.TOGGLE_GESTURE_LOCK.id,
+                    SwitchActionType.TOGGLE_GESTURE_LOCK_REARM.id,
+                    SwitchActionType.TOGGLE_GESTURE_REPEAT.id,
+                    SwitchActionType.PAUSE.id
                 ) + sys
             }
 

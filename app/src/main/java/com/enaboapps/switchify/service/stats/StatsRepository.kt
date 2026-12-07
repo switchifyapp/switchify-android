@@ -10,6 +10,7 @@ import com.enaboapps.switchify.service.stats.models.MenuInteractionStats
 import com.enaboapps.switchify.service.stats.models.SwitchPressStats
 import com.enaboapps.switchify.service.stats.models.TimeRange
 import com.enaboapps.switchify.service.utils.DeviceLockObserver
+import com.enaboapps.switchify.switches.SwitchEventKind
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
 import java.time.Instant
@@ -64,29 +65,24 @@ class StatsRepository(context: Context) {
         val endDateStr = endDate.toString()
 
         // Get all switch press events in range
-        val subtypeCounts = dao.getEventCountsBySubtype("switch_press", startDateStr, endDateStr)
+        val subtypeCounts = dao.getEventCountsBySubtype(StatsEventType.SWITCH_PRESS.storedValue, startDateStr, endDateStr)
 
         // Split into external vs camera
         val externalMap = mutableMapOf<String, Int>()
         val cameraMap = mutableMapOf<String, Int>()
 
-        subtypeCounts.forEach { (subtype, count) ->
-            when {
-                subtype?.startsWith("external_") == true -> {
-                    val key = subtype.removePrefix("external_")
-                    externalMap[key] = count
-                }
-                subtype?.startsWith("camera_") == true -> {
-                    val key = subtype.removePrefix("camera_")
-                    cameraMap[key] = count
-                }
+        subtypeCounts.forEach { (storedSubtype, count) ->
+            val subtype = StatsSwitchSubtype.parse(storedSubtype) ?: return@forEach
+            when (subtype.source) {
+                SwitchEventKind.EXTERNAL -> externalMap[subtype.code] = count
+                SwitchEventKind.CAMERA -> cameraMap[subtype.code] = count
             }
         }
 
         // Get daily breakdown
         val dailyCounts = dao.getDailyCounts(startDateStr, endDateStr)
         val pressesPerDay = dailyCounts
-            .filter { it.eventType == "switch_press" }
+            .filter { it.eventType == StatsEventType.SWITCH_PRESS.storedValue }
             .associate { it.eventDate to it.count }
 
         val totalPresses = externalMap.values.sum() + cameraMap.values.sum()
@@ -107,14 +103,14 @@ class StatsRepository(context: Context) {
         val startDateStr = startDate.toString()
         val endDateStr = endDate.toString()
 
-        val subtypeCounts = dao.getEventCountsBySubtype("menu_open", startDateStr, endDateStr)
+        val subtypeCounts = dao.getEventCountsBySubtype(StatsEventType.MENU_OPEN.storedValue, startDateStr, endDateStr)
         val menuCounts = subtypeCounts.associate { (subtype, count) ->
             (subtype ?: "unknown") to count
         }
 
         val dailyCounts = dao.getDailyCounts(startDateStr, endDateStr)
         val opensPerDay = dailyCounts
-            .filter { it.eventType == "menu_open" }
+            .filter { it.eventType == StatsEventType.MENU_OPEN.storedValue }
             .associate { it.eventDate to it.count }
 
         return MenuInteractionStats(
@@ -137,8 +133,8 @@ class StatsRepository(context: Context) {
         // Group by date
         val dateMap = dailyCounts.groupBy { it.eventDate }
             .mapValues { (_, counts) ->
-                val switches = counts.filter { it.eventType == "switch_press" }.sumOf { it.count }
-                val menus = counts.filter { it.eventType == "menu_open" }.sumOf { it.count }
+                val switches = counts.filter { it.eventType == StatsEventType.SWITCH_PRESS.storedValue }.sumOf { it.count }
+                val menus = counts.filter { it.eventType == StatsEventType.MENU_OPEN.storedValue }.sumOf { it.count }
                 switches to menus
             }
 
@@ -166,7 +162,7 @@ class StatsRepository(context: Context) {
         try {
             // Simple count query (very fast with index)
             val totalPresses = dao.countEventsByType(
-                "switch_press",
+                StatsEventType.SWITCH_PRESS.storedValue,
                 "2020-01-01",
                 LocalDate.now().toString()
             )

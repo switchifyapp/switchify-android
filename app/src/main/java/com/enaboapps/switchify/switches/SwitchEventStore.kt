@@ -127,7 +127,7 @@ class SwitchEventStore private constructor() {
     suspend fun checkGestureConflictReadOnly(context: Context, gestureId: String): Boolean {
         return try {
             val events = localStorage.loadFromFile(context)
-            val hasConflict = events.any { it.type == SWITCH_EVENT_TYPE_CAMERA && it.code == gestureId }
+            val hasConflict = events.any { it.kind == SwitchEventKind.CAMERA && it.code == gestureId }
             if (hasConflict) {
                 Logger.log(
                     LogEvent.SwitchConflictDetected,

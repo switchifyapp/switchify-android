@@ -10,9 +10,8 @@ import com.enaboapps.switchify.service.core.ServiceBridge
 import com.enaboapps.switchify.service.remotebridge.SwitchifyRemoteBridgeCoordinator
 import com.enaboapps.switchify.service.window.MessageSeverity
 import com.enaboapps.switchify.service.window.ServiceMessageHUD
-import com.enaboapps.switchify.switches.SWITCH_EVENT_TYPE_CAMERA
-import com.enaboapps.switchify.switches.SWITCH_EVENT_TYPE_EXTERNAL
 import com.enaboapps.switchify.switches.SwitchEvent
+import com.enaboapps.switchify.switches.SwitchEventKind
 import com.enaboapps.switchify.switches.SwitchEventLocalStorage
 import com.enaboapps.switchify.switches.SwitchEventStore
 import com.enaboapps.switchify.utils.LogEvent
@@ -99,7 +98,7 @@ class SwitchEventProvider(private val context: Context) {
             if (!applied) return@withLock
             checkCameraSwitchAvailability()
             switchesVersion.update { it + 1 }
-            val cameraSwitchCount = loadedEvents.count { it.type == SWITCH_EVENT_TYPE_CAMERA }
+            val cameraSwitchCount = loadedEvents.count { it.kind == SwitchEventKind.CAMERA }
             Log.d(TAG, "Loaded ${loadedEvents.size} switches")
             Logger.log(
                 if (loadedEvents.isEmpty()) LogEvent.SwitchConfigEmpty else LogEvent.SwitchConfigLoaded,
@@ -137,23 +136,23 @@ class SwitchEventProvider(private val context: Context) {
     fun findExternal(code: String): SwitchEvent? = synchronized(switchEvents) {
         effectiveSwitchEvents().find {
             it.code == code &&
-                    it.type == SWITCH_EVENT_TYPE_EXTERNAL
+                    it.kind == SwitchEventKind.EXTERNAL
         }
     }
 
     fun findCamera(code: String): SwitchEvent? = synchronized(switchEvents) {
         effectiveSwitchEvents().find {
             it.code == code &&
-                    it.type == SWITCH_EVENT_TYPE_CAMERA
+                    it.kind == SwitchEventKind.CAMERA
         }
     }
 
     fun hasCameraSwitches(): Boolean = synchronized(switchEvents) {
-        effectiveSwitchEvents().any { it.type == SWITCH_EVENT_TYPE_CAMERA }
+        effectiveSwitchEvents().any { it.kind == SwitchEventKind.CAMERA }
     }
 
     fun externalSwitches(): List<SwitchEvent> = synchronized(switchEvents) {
-        effectiveSwitchEvents().filter { it.type == SWITCH_EVENT_TYPE_EXTERNAL }.map { it.copy() }
+        effectiveSwitchEvents().filter { it.kind == SwitchEventKind.EXTERNAL }.map { it.copy() }
     }
 
     fun addCameraSwitchListener(listener: CameraSwitchListener) {
@@ -167,7 +166,7 @@ class SwitchEventProvider(private val context: Context) {
     fun isFacialGestureAssigned(gestureId: String): Boolean = synchronized(switchEvents) {
         effectiveSwitchEvents().any {
             it.code == gestureId &&
-                    it.type == SWITCH_EVENT_TYPE_CAMERA
+                    it.kind == SwitchEventKind.CAMERA
         }
     }
 
@@ -175,7 +174,7 @@ class SwitchEventProvider(private val context: Context) {
         val previous = hasCameraSwitch
         hasCameraSwitch = synchronized(switchEvents) {
             effectiveSwitchEvents().any {
-                it.type == SWITCH_EVENT_TYPE_CAMERA
+                it.kind == SwitchEventKind.CAMERA
             }
         }
         Log.d(TAG, "Camera switch availability changed: $hasCameraSwitch")

@@ -33,6 +33,7 @@ import com.enaboapps.switchify.components.ReorderMode
 import com.enaboapps.switchify.components.ReorderableList
 import com.enaboapps.switchify.screens.settings.switches.actions.SwitchActionField
 import com.enaboapps.switchify.switches.SwitchAction
+import com.enaboapps.switchify.switches.SwitchActionType
 import com.enaboapps.switchify.switches.SwitchEventStore
 import com.enaboapps.switchify.switches.SwitchHoldPolicy
 
@@ -91,7 +92,7 @@ fun LongPressActionsScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    saveAndRefresh(actions + SwitchAction(SwitchAction.ACTION_SELECT))
+                    saveAndRefresh(actions + SwitchAction(SwitchActionType.SELECT))
                 }
             ) {
                 Icon(

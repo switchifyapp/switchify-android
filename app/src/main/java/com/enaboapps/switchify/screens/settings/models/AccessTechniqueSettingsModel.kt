@@ -23,7 +23,9 @@ class AccessTechniqueSettingsModel(context: Context) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
         AccessTechniqueSettingsUiState(
-            currentTechnique = preferenceManager.getStringValue(PreferenceManager.Keys.PREFERENCE_KEY_ACCESS_TECHNIQUE),
+            currentTechnique = AccessTechnique.Technique.fromStored(
+                preferenceManager.getStringValue(PreferenceManager.Keys.PREFERENCE_KEY_ACCESS_TECHNIQUE)
+            ),
             availableTechniques = computeAvailable()
         )
     )
@@ -36,7 +38,9 @@ class AccessTechniqueSettingsModel(context: Context) : ViewModel() {
                     is ServiceBridge.ServiceEvent.ConfigurationUpdated,
                     is ServiceBridge.ServiceEvent.TechniqueEnforced -> {
                         _uiState.value = _uiState.value.copy(
-                            currentTechnique = preferenceManager.getStringValue(PreferenceManager.Keys.PREFERENCE_KEY_ACCESS_TECHNIQUE),
+                            currentTechnique = AccessTechnique.Technique.fromStored(
+                                preferenceManager.getStringValue(PreferenceManager.Keys.PREFERENCE_KEY_ACCESS_TECHNIQUE)
+                            ),
                             availableTechniques = computeAvailable()
                         )
                     }

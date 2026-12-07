@@ -53,8 +53,8 @@ import com.enaboapps.switchify.nav.NavigationRoute
 import com.enaboapps.switchify.service.camera.CameraPermissionManager
 import com.enaboapps.switchify.service.core.ServiceBridge
 import com.enaboapps.switchify.service.utils.ServiceUtils
-import com.enaboapps.switchify.switches.SWITCH_EVENT_TYPE_CAMERA
 import com.enaboapps.switchify.switches.SwitchConfigValidator
+import com.enaboapps.switchify.switches.SwitchEventKind
 import com.enaboapps.switchify.switches.SwitchEventStore
 import com.enaboapps.switchify.switches.profiles.SwitchProfileRepository
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -110,7 +110,7 @@ fun HomeScreen(navController: NavController, serviceUtils: ServiceUtils = Servic
         switchEventStore.initializeAsync(context)
         isSwitchConfigValid = SwitchConfigValidator.validate(context, switchEventStore.getSwitchEvents()).isValid
         hasCameraSwitch = switchEventStore.getSwitchEvents().any {
-            it.type == SWITCH_EVENT_TYPE_CAMERA
+            it.kind == SwitchEventKind.CAMERA
         }
         isReady = true
     }
@@ -119,7 +119,7 @@ fun HomeScreen(navController: NavController, serviceUtils: ServiceUtils = Servic
         ServiceBridge.serviceEvents.collect { event ->
             if (event is ServiceBridge.ServiceEvent.SwitchEventsUpdated) {
                 hasCameraSwitch = switchEventStore.getSwitchEvents().any {
-                    it.type == SWITCH_EVENT_TYPE_CAMERA
+                    it.kind == SwitchEventKind.CAMERA
                 }
             }
         }

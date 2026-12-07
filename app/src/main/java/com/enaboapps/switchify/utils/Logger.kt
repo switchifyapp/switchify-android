@@ -126,11 +126,11 @@ object Logger {
 
         return try {
             val entry = LogEntry(
-                level = event.level,
+                level = event.level.wireValue,
                 message = event.eventName,
                 source = SOURCE,
                 environment = if (BuildConfig.DEBUG) "development" else "production",
-                dataset = event.dataset,
+                dataset = event.dataset.wireValue,
                 version = BuildConfig.VERSION_NAME,
                 data = sanitizedData.ifEmpty { null },
                 errorName = throwable?.javaClass?.simpleName,

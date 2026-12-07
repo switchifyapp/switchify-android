@@ -8,10 +8,10 @@ class SwitchHoldPolicyTest {
     private val event = SwitchEvent(
         name = "Primary",
         code = "1",
-        pressAction = SwitchAction(SwitchAction.ACTION_SELECT),
+        pressAction = SwitchAction(SwitchActionType.SELECT),
         holdActions = listOf(
-            SwitchAction(SwitchAction.ACTION_MOVE_TO_NEXT_ITEM),
-            SwitchAction(SwitchAction.ACTION_MOVE_TO_PREVIOUS_ITEM)
+            SwitchAction(SwitchActionType.MOVE_TO_NEXT_ITEM),
+            SwitchAction(SwitchActionType.MOVE_TO_PREVIOUS_ITEM)
         )
     )
 
@@ -32,6 +32,6 @@ class SwitchHoldPolicyTest {
     fun configuredActionsExcludeDisabledHoldActions() {
         val configured = SwitchHoldPolicy.configuredActionIds(listOf(event), false)
 
-        assertEquals(setOf(SwitchAction.ACTION_SELECT), configured)
+        assertEquals(setOf(SwitchActionType.SELECT.id), configured)
     }
 }

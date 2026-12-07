@@ -15,6 +15,7 @@ import com.enaboapps.switchify.service.techniques.nodes.NodeActionTarget
 import com.enaboapps.switchify.service.techniques.nodes.NodeActionLocator
 import com.enaboapps.switchify.service.techniques.nodes.AccessibilityActionCoordinator
 import com.enaboapps.switchify.service.techniques.nodes.AndroidNodeActionResolver
+import com.enaboapps.switchify.switches.profiles.SwitchProfileActivationCancelReason
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
 
@@ -215,7 +216,7 @@ class MenuManager {
         accessibilityActionCoordinator?.cancel()
         if (getCurrentMenuView()?.menuId == MenuId.SWITCH_PROFILE_CONFIRMATION) {
             ServiceCore.getSwitchProfileActivationCoordinator()?.cancel(
-                reason = "menu_dismissed",
+                reason = SwitchProfileActivationCancelReason.MENU_DISMISSED,
                 dismissConfirmationMenu = false
             )
         }

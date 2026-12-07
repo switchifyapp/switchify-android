@@ -5,6 +5,7 @@ import com.enaboapps.switchify.pc.protocol.PcCommand
 import com.enaboapps.switchify.pc.protocol.PcCommandTypes
 import com.enaboapps.switchify.pc.protocol.PcCommands
 import com.enaboapps.switchify.pc.protocol.PcIdGenerator
+import com.enaboapps.switchify.pc.protocol.PcModifierKey
 import com.enaboapps.switchify.pc.protocol.PcPointerProfile
 import com.enaboapps.switchify.pc.protocol.PcRepeatCommand
 import com.enaboapps.switchify.pc.protocol.PcResponseMode
@@ -19,7 +20,7 @@ import java.util.UUID
 data class PcRemoteSessionState(
     val repeat: String? = null,
     val dragging: Boolean = false,
-    val modifiers: List<String> = emptyList(),
+    val modifiers: List<PcModifierKey> = emptyList(),
     val streamOpen: Boolean = false
 ) {
     val repeatingKey: Boolean get() = repeat == PcCommandTypes.KEYBOARD_KEY
@@ -96,7 +97,7 @@ class PcRemoteSession(
         }
     }
 
-    suspend fun toggleModifier(key: String): Boolean = enqueue(false) { toggleModifierNow(key) }
+    suspend fun toggleModifier(key: PcModifierKey): Boolean = enqueue(false) { toggleModifierNow(key) }
 
     suspend fun command(command: PcCommand): Boolean = enqueue(false) { commandNow(command) }
 
@@ -134,7 +135,7 @@ class PcRemoteSession(
     suspend fun shortcut(key: String): Boolean = enqueue(false) {
         if (!supports(PcCommandTypes.KEYBOARD_SHORTCUT)) return@enqueue false
         val active = _state.value.modifiers.toList()
-        if (!commandNow(PcCommands.shortcut(active + key))) return@enqueue false
+        if (!commandNow(PcCommands.shortcut(active.map { it.protocolValue } + key))) return@enqueue false
         for (modifier in active) {
             val release = PcCommands.modifierUp(modifier)
             if (supports(release.type)) sender.send(release, responseModeFor(release.type))
@@ -241,7 +242,7 @@ class PcRemoteSession(
         return sendAccepted(command, responseModeFor(command.type))
     }
 
-    private suspend fun toggleModifierNow(key: String): Boolean {
+    private suspend fun toggleModifierNow(key: PcModifierKey): Boolean {
         val active = key in _state.value.modifiers
         val command = if (active) PcCommands.modifierUp(key) else PcCommands.modifierDown(key)
         if (!supports(command.type)) return false

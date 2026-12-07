@@ -34,9 +34,8 @@ import com.enaboapps.switchify.components.rememberPreferenceManager
 import com.enaboapps.switchify.nav.navigateIfResumed
 import com.enaboapps.switchify.screens.settings.switches.models.SwitchListScreenModel
 import com.enaboapps.switchify.switches.CameraSwitchFacialGesture
-import com.enaboapps.switchify.switches.SWITCH_EVENT_TYPE_CAMERA
-import com.enaboapps.switchify.switches.SWITCH_EVENT_TYPE_EXTERNAL
 import com.enaboapps.switchify.switches.SwitchEvent
+import com.enaboapps.switchify.switches.SwitchEventKind
 import com.enaboapps.switchify.switches.SwitchHoldPolicy
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -45,7 +44,7 @@ import com.google.accompanist.permissions.rememberPermissionState
 private data class SwitchListSpec(
     @StringRes val titleResId: Int,
     @StringRes val emptyMessageResId: Int,
-    val switchEventType: String,
+    val switchEventKind: SwitchEventKind,
     val addRoute: (profileId: String) -> String,
     val editRoute: (profileId: String, code: String) -> String
 )
@@ -55,7 +54,7 @@ private fun SwitchType.listSpec(): SwitchListSpec {
         SwitchType.EXTERNAL -> SwitchListSpec(
             titleResId = R.string.screen_title_external_switches,
             emptyMessageResId = R.string.switch_list_empty_external,
-            switchEventType = SWITCH_EVENT_TYPE_EXTERNAL,
+            switchEventKind = SwitchEventKind.EXTERNAL,
             addRoute = SwitchProfileRoutes::addExternalSwitch,
             editRoute = SwitchProfileRoutes::editExternalSwitch
         )
@@ -63,7 +62,7 @@ private fun SwitchType.listSpec(): SwitchListSpec {
         SwitchType.CAMERA -> SwitchListSpec(
             titleResId = R.string.screen_title_camera_switches,
             emptyMessageResId = R.string.switch_list_empty_camera,
-            switchEventType = SWITCH_EVENT_TYPE_CAMERA,
+            switchEventKind = SwitchEventKind.CAMERA,
             addRoute = SwitchProfileRoutes::addCameraSwitch,
             editRoute = SwitchProfileRoutes::editCameraSwitch
         )
@@ -121,7 +120,7 @@ private fun SwitchList(
     HandleMissingSwitchProfile(profileContext, navController)
     val preferenceManager = rememberPreferenceManager()
     val switchHoldEnabled = remember(preferenceManager) { SwitchHoldPolicy.isEnabled(preferenceManager) }
-    val model: SwitchListScreenModel = viewModel { SwitchListScreenModel(spec.switchEventType) }
+    val model: SwitchListScreenModel = viewModel { SwitchListScreenModel(spec.switchEventKind) }
     val switches by model.switches.collectAsStateWithLifecycle()
 
     LaunchedEffect(targetProfileId) {

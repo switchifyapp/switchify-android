@@ -17,7 +17,7 @@ class SwitchEventSanitizeTest {
         val event = gson.fromJson(json, SwitchEvent::class.java).sanitized()
 
         assertNotNull(event)
-        assertEquals(SWITCH_EVENT_TYPE_EXTERNAL, event!!.type)
+        assertEquals("external", event!!.type)
         assertEquals(emptyList<SwitchAction>(), event.holdActions)
         assertEquals(1, event.pressAction.id)
     }
@@ -44,7 +44,7 @@ class SwitchEventSanitizeTest {
         val sanitized = events.filterNotNull().mapNotNull { it.sanitized() }.distinct()
 
         assertEquals(listOf("66", "62"), sanitized.map { it.code })
-        assertEquals(listOf(SWITCH_EVENT_TYPE_EXTERNAL, SWITCH_EVENT_TYPE_EXTERNAL), sanitized.map { it.type })
+        assertEquals(listOf("external", "external"), sanitized.map { it.type })
     }
 
     @Test

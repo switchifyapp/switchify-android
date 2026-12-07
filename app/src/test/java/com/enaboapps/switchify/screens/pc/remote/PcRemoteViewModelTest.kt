@@ -5,6 +5,7 @@ import com.enaboapps.switchify.pc.connection.PcProfileStatus
 import com.enaboapps.switchify.pc.connection.PcSendOutcome
 import com.enaboapps.switchify.pc.protocol.PcCommand
 import com.enaboapps.switchify.pc.protocol.PcCommands
+import com.enaboapps.switchify.pc.protocol.PcModifierKey
 import com.enaboapps.switchify.pc.protocol.PcPlatform
 import com.enaboapps.switchify.pc.protocol.PcResponseMode
 import com.enaboapps.switchify.pc.remote.FakeRemoteSender
@@ -99,7 +100,7 @@ class PcRemoteViewModelTest {
     private suspend fun TestScope.holdEverything(viewModel: PcRemoteViewModel) {
         val session = viewModel.holder.value!!.session
         session.toggleDrag()
-        session.toggleModifier("Shift")
+        session.toggleModifier(PcModifierKey.Shift)
         session.streamChunk("hello")
         session.mouse(PcCommands.move(10.0, 0.0), repeatable = true)
         advanceUntilIdle()

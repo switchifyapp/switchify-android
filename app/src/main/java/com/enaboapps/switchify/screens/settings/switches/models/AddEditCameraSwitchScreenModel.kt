@@ -6,10 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.switches.CameraSwitchFacialGesture
-import com.enaboapps.switchify.switches.SWITCH_EVENT_TYPE_CAMERA
+import com.enaboapps.switchify.switches.SwitchActionType
 import com.enaboapps.switchify.switches.SupportedActionsPolicy
 import com.enaboapps.switchify.switches.SwitchAction
 import com.enaboapps.switchify.switches.SwitchEvent
+import com.enaboapps.switchify.switches.SwitchEventKind
 import com.enaboapps.switchify.switches.SwitchEventStore
 import com.enaboapps.switchify.switches.SwitchNameGenerator
 
@@ -25,7 +26,7 @@ class AddEditCameraSwitchScreenModel : ViewModel() {
     val selectedGesture = mutableStateOf<CameraSwitchFacialGesture?>(
         CameraSwitchFacialGesture(CameraSwitchFacialGesture.SMILE)
     )
-    val action = mutableStateOf(SwitchAction(SwitchAction.ACTION_SELECT))
+    val action = mutableStateOf(SwitchAction(SwitchActionType.SELECT))
     val isValid = mutableStateOf(false)
     val hasUnsavedChanges = mutableStateOf(false)
     val showDeleteConfirmation = mutableStateOf(false)
@@ -48,7 +49,7 @@ class AddEditCameraSwitchScreenModel : ViewModel() {
                 val allowed = SupportedActionsPolicy.supportedActionIds(context)
                 action.value =
                     if (allowed.contains(it.pressAction.id)) it.pressAction else SwitchAction(
-                        SwitchAction.ACTION_SELECT
+                        SwitchActionType.SELECT.id
                     )
             }
         } else {
@@ -86,7 +87,7 @@ class AddEditCameraSwitchScreenModel : ViewModel() {
     private fun validate() {
         isValid.value = name.value.isNotBlank() &&
                 selectedGesture.value != null &&
-                action.value != SwitchAction(SwitchAction.ACTION_NONE)
+                action.value != SwitchAction(SwitchActionType.NONE)
     }
 
     private fun gestureAlreadyAssigned(): Boolean {
@@ -96,7 +97,7 @@ class AddEditCameraSwitchScreenModel : ViewModel() {
 
     @StringRes
     fun saveBlockReason(): Int? = when {
-        action.value == SwitchAction(SwitchAction.ACTION_NONE) -> R.string.toast_switch_action_required
+        action.value == SwitchAction(SwitchActionType.NONE) -> R.string.toast_switch_action_required
         gestureAlreadyAssigned() -> R.string.toast_camera_gesture_already_assigned
         else -> null
     }
@@ -107,7 +108,7 @@ class AddEditCameraSwitchScreenModel : ViewModel() {
             return
         }
         val event = SwitchEvent(
-            type = SWITCH_EVENT_TYPE_CAMERA,
+            kind = SwitchEventKind.CAMERA,
             name = name.value.trim(),
             code = selectedGesture.value?.id ?: "",
             pressAction = action.value,

@@ -1,6 +1,7 @@
 package com.enaboapps.switchify.service.switches.external
 
 import com.enaboapps.switchify.switches.SwitchAction
+import com.enaboapps.switchify.switches.SwitchActionType
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -16,7 +17,7 @@ class ExternalSwitchLongPressHandlerTest {
     @Test
     fun cancelClearsPendingActionWithoutPerforming() {
         ExternalSwitchLongPressHandler.setPendingActionForTesting(
-            SwitchAction(SwitchAction.ACTION_TOGGLE_GESTURE_LOCK)
+            SwitchAction(SwitchActionType.TOGGLE_GESTURE_LOCK)
         )
 
         assertTrue(ExternalSwitchLongPressHandler.isActive())
@@ -34,7 +35,7 @@ class ExternalSwitchLongPressHandlerTest {
     @Test
     fun cancelClearsActiveHoldPickerState() {
         ExternalSwitchLongPressHandler.setHoldActionsForTesting(
-            listOf(SwitchAction(SwitchAction.ACTION_TOGGLE_GESTURE_LOCK))
+            listOf(SwitchAction(SwitchActionType.TOGGLE_GESTURE_LOCK))
         )
 
         assertTrue(ExternalSwitchLongPressHandler.isActive())
@@ -47,7 +48,7 @@ class ExternalSwitchLongPressHandlerTest {
     @Test
     fun cancelPreventsPendingHoldActionFromBeingPerformed() {
         ExternalSwitchLongPressHandler.setPendingActionForTesting(
-            SwitchAction(SwitchAction.ACTION_TOGGLE_GESTURE_LOCK)
+            SwitchAction(SwitchActionType.TOGGLE_GESTURE_LOCK)
         )
 
         assertTrue(ExternalSwitchLongPressHandler.cancel())
