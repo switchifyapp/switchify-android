@@ -11,6 +11,7 @@ import com.enaboapps.switchify.components.PreferenceSwitch
 import com.enaboapps.switchify.components.Section
 import com.enaboapps.switchify.screens.settings.shared.ItemScanSpeedStepper
 import com.enaboapps.switchify.service.scanning.ScanHighlightStyle
+import com.enaboapps.switchify.service.scanning.ScanSettings
 import com.enaboapps.switchify.utils.Resources
 
 @Composable
@@ -28,7 +29,7 @@ fun ItemScanSettingsView() {
         mutableStateOf(
             preferenceManager.getStringValue(
                 PreferenceManager.Keys.PREFERENCE_KEY_SCAN_CYCLES,
-                "3"
+                ScanSettings.DEFAULT_SCAN_CYCLES.toString()
             )
         )
     }

@@ -3,7 +3,6 @@ package com.enaboapps.switchify.service.scanning
 import android.content.Context
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.service.gestures.GestureManager
-import com.enaboapps.switchify.service.utils.ContinuousLineSpeedUtils
 
 /**
  * A convenience class to get the scan settings
@@ -11,8 +10,10 @@ import com.enaboapps.switchify.service.utils.ContinuousLineSpeedUtils
  */
 class ScanSettings(context: Context) {
     companion object {
-        const val RADAR_START_TOP = "top"
-        const val RADAR_START_BOTTOM = "bottom"
+        const val DEFAULT_SCAN_CYCLES = 3
+
+        fun parseScanCycles(storedValue: String?): Int =
+            storedValue?.toIntOrNull() ?: DEFAULT_SCAN_CYCLES
     }
 
     private val preferenceManager = PreferenceManager(context)
@@ -57,69 +58,11 @@ class ScanSettings(context: Context) {
      * @return The scan cycles
      */
     fun getScanCycles(): Int {
-        return preferenceManager.getStringValue(
-            PreferenceManager.Keys.PREFERENCE_KEY_SCAN_CYCLES,
-            "3"
-        ).toInt()
-    }
-
-    /**
-     * Get the radar speed as time interval (converted from speed level)
-     * @return The radar scan rate
-     */
-    fun getRadarScanRate(): Long {
-        return ContinuousLineSpeedUtils.UPDATE_PERIOD_MS
-    }
-
-    /**
-     * Get the radar speed level (1-25 scale)
-     * @return The speed level where 1 = slowest, 25 = fastest
-     */
-    fun getRadarSpeedLevel(): Int {
-        val storedLevel = preferenceManager.getIntegerValue(
-            PreferenceManager.Keys.PREFERENCE_KEY_RADAR_SPEED_LEVEL,
-            ContinuousLineSpeedUtils.getDefaultSpeedLevel()
-        )
-        return ContinuousLineSpeedUtils.getRepresentativeLevel(storedLevel)
-    }
-
-    /**
-     * Set the radar speed level (1-25 scale)
-     * @param speedLevel The speed level where 1 = slowest, 25 = fastest
-     */
-    fun setRadarSpeedLevel(speedLevel: Int) {
-        val representativeLevel = ContinuousLineSpeedUtils.getRepresentativeLevel(speedLevel)
-        preferenceManager.setIntegerValue(
-            PreferenceManager.Keys.PREFERENCE_KEY_RADAR_SPEED_LEVEL,
-            representativeLevel
-        )
-    }
-
-    /**
-     * Convert radar speed level to time interval in milliseconds
-     * @param speedLevel The speed level (1-25)
-     * @return Time interval in milliseconds
-     */
-    fun radarSpeedLevelToInterval(speedLevel: Int): Long {
-        return ContinuousLineSpeedUtils.UPDATE_PERIOD_MS
-    }
-
-    /**
-     * Check if radar slow down then select mode is enabled
-     * @return true if radar slow down then select mode is enabled, false otherwise
-     */
-    fun isRadarSlowDownThenSelectEnabled(): Boolean {
-        return preferenceManager.getBooleanValue(PreferenceManager.Keys.PREFERENCE_KEY_RADAR_SLOW_DOWN_THEN_SELECT)
-    }
-
-    /**
-     * Get the radar starting position
-     * @return The radar starting position (top or bottom)
-     */
-    fun getRadarStartingPosition(): String {
-        return preferenceManager.getStringValue(
-            PreferenceManager.Keys.PREFERENCE_KEY_RADAR_STARTING_POSITION,
-            RADAR_START_TOP
+        return parseScanCycles(
+            preferenceManager.getStringValue(
+                PreferenceManager.Keys.PREFERENCE_KEY_SCAN_CYCLES,
+                DEFAULT_SCAN_CYCLES.toString()
+            )
         )
     }
 

@@ -50,20 +50,7 @@ class BlockOutline(
     }
 
     fun remove() {
-        outline?.let { view ->
-            try {
-                if (view.parent != null) {
-                    ui.removeView(view)
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            } finally {
-                outline = null
-            }
-        }
-    }
-
-    fun clear() {
+        ui.removeViewIfAttached(outline)
         outline = null
     }
 }
