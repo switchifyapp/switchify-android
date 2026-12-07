@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -54,6 +55,7 @@ fun InAppUpdateBar(
     onError: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val appUpdateManager = remember { AppUpdateManagerFactory.create(context) }
     var isDownloading by remember { mutableStateOf(false) }
     var progress by remember { mutableFloatStateOf(0f) }
@@ -96,7 +98,7 @@ fun InAppUpdateBar(
 
                 InstallStatus.FAILED -> {
                     isDownloading = false
-                    onError("Update failed: ${state.installErrorCode()}")
+                    onError(resources.getString(R.string.update_failed_with_code, state.installErrorCode()))
                 }
 
                 InstallStatus.INSTALLED -> {
@@ -119,7 +121,7 @@ fun InAppUpdateBar(
         when (result.resultCode) {
             Activity.RESULT_OK -> {}
             Activity.RESULT_CANCELED -> Log.d("InAppUpdateBar", "Update prompt dismissed by user")
-            else -> onError("Update failed to start")
+            else -> onError(resources.getString(R.string.update_failed_to_start))
         }
     }
 
@@ -219,7 +221,7 @@ fun InAppUpdateBar(
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Text(
-                        text = "${(progress * 100).toInt()}%",
+                        text = stringResource(R.string.update_download_progress, (progress * 100).toInt()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
@@ -299,8 +301,8 @@ private fun startUpdate(
         appUpdateManager.startUpdateFlowForResult(info, launcher, options)
     } catch (e: Exception) {
         Log.e("InAppUpdateBar", "Error starting update flow", e)
-        Toast.makeText(context, "Failed to start update: ${e.localizedMessage}", Toast.LENGTH_SHORT)
-            .show()
-        onError("Failed to start update: ${e.localizedMessage}")
+        val message = context.getString(R.string.update_start_failed, e.localizedMessage.orEmpty())
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        onError(message)
     }
 }

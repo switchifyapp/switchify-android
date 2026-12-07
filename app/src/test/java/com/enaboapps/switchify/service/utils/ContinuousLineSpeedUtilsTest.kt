@@ -1,5 +1,6 @@
 package com.enaboapps.switchify.service.utils
 
+import com.enaboapps.switchify.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,26 +10,26 @@ class ContinuousLineSpeedUtilsTest {
     @Test
     fun `legacy levels map to expected presets`() {
         (1..5).forEach { level ->
-            assertEquals("Very slow", ContinuousLineSpeedUtils.getDisplayName(level))
+            assertEquals(R.string.speed_preset_very_slow, ContinuousLineSpeedUtils.getDisplayNameRes(level))
         }
         (6..10).forEach { level ->
-            assertEquals("Slow", ContinuousLineSpeedUtils.getDisplayName(level))
+            assertEquals(R.string.speed_preset_slow, ContinuousLineSpeedUtils.getDisplayNameRes(level))
         }
         (11..15).forEach { level ->
-            assertEquals("Medium", ContinuousLineSpeedUtils.getDisplayName(level))
+            assertEquals(R.string.speed_preset_medium, ContinuousLineSpeedUtils.getDisplayNameRes(level))
         }
         (16..20).forEach { level ->
-            assertEquals("Fast", ContinuousLineSpeedUtils.getDisplayName(level))
+            assertEquals(R.string.speed_preset_fast, ContinuousLineSpeedUtils.getDisplayNameRes(level))
         }
         (21..25).forEach { level ->
-            assertEquals("Very fast", ContinuousLineSpeedUtils.getDisplayName(level))
+            assertEquals(R.string.speed_preset_very_fast, ContinuousLineSpeedUtils.getDisplayNameRes(level))
         }
     }
 
     @Test
     fun `invalid levels map to medium`() {
-        assertEquals("Medium", ContinuousLineSpeedUtils.getDisplayName(0))
-        assertEquals("Medium", ContinuousLineSpeedUtils.getDisplayName(26))
+        assertEquals(R.string.speed_preset_medium, ContinuousLineSpeedUtils.getDisplayNameRes(0))
+        assertEquals(R.string.speed_preset_medium, ContinuousLineSpeedUtils.getDisplayNameRes(26))
     }
 
     @Test

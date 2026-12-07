@@ -2,6 +2,7 @@ package com.enaboapps.switchify.backend.iap
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.StringRes
 import com.enaboapps.switchify.BuildConfig
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.service.utils.DeviceLockObserver
@@ -68,6 +69,16 @@ object IAPHandler {
         object Unavailable : PurchaseCapability()
         object Restricted : PurchaseCapability()
         object Unknown : PurchaseCapability()
+    }
+
+    /**
+     * The user's pro purchase status, as shown on the account screen
+     */
+    enum class ProStatus(@StringRes val messageRes: Int, val hasPro: Boolean) {
+        Subscribed(R.string.pro_status_subscribed, true),
+        Purchased(R.string.pro_status_purchased, true),
+        NotPurchased(R.string.pro_status_not_purchased, false),
+        Unavailable(R.string.pro_status_unavailable, false)
     }
 
     /**
@@ -378,37 +389,37 @@ object IAPHandler {
     }
 
     /**
-     * Gets the information in string format about the current status of the pro purchase
-     *
-     * @return The information in string format about the current status of the pro purchase
+     * Gets the current status of the pro purchase
      */
-    fun getProStatus(completion: (String) -> Unit) {
+    fun getProStatus(completion: (ProStatus) -> Unit) {
         if (!isConnectedToRevenueCat()) {
-            completion("Error: IAPHandler not initialized")
+            Log.e(TAG, "Pro status requested before RevenueCat was connected")
+            completion(ProStatus.Unavailable)
             return
         }
         try {
             Purchases.sharedInstance.getCustomerInfo(
                 object : ReceiveCustomerInfoCallback {
                     override fun onError(error: PurchasesError) {
-                        completion("Error getting pro status: ${error.message}")
+                        Log.e(TAG, "Error getting pro status: ${error.message}")
+                        completion(ProStatus.Unavailable)
                     }
 
                     override fun onReceived(customerInfo: CustomerInfo) {
                         val hasPro = customerInfo.entitlements[ENTITLEMENT]?.isActive == true
                         val isSubscribed = customerInfo.activeSubscriptions.isNotEmpty()
-                        if (isSubscribed) {
-                            completion("You have an active subscription to Switchify")
-                        } else if (hasPro) {
-                            completion("You have purchased Switchify Pro")
-                        } else {
-                            completion("You have not purchased Switchify Pro")
-                        }
+                        completion(
+                            when {
+                                isSubscribed -> ProStatus.Subscribed
+                                hasPro -> ProStatus.Purchased
+                                else -> ProStatus.NotPurchased
+                            }
+                        )
                     }
                 })
         } catch (e: Exception) {
             Log.e(TAG, "Exception getting pro status: ${e.message}", e)
-            completion("Error: ${e.message}")
+            completion(ProStatus.Unavailable)
         }
     }
 
@@ -436,14 +447,15 @@ object IAPHandler {
     /**
      * Gets a human-readable reason for purchase unavailability
      *
-     * @return String describing why purchases are unavailable, or null if available
+     * @return String resource describing why purchases are unavailable, or null if available
      */
-    fun getPurchaseCapabilityReason(): String? {
+    @StringRes
+    fun getPurchaseCapabilityReason(): Int? {
         return when (_purchaseCapability.value) {
             is PurchaseCapability.Available -> null
-            is PurchaseCapability.Unavailable -> "In-app purchases are not available on this device"
-            is PurchaseCapability.Restricted -> "Purchases are restricted (parental controls or device policy)"
-            is PurchaseCapability.Unknown -> "Purchase capability is being determined..."
+            is PurchaseCapability.Unavailable -> R.string.purchase_capability_unavailable
+            is PurchaseCapability.Restricted -> R.string.purchase_capability_restricted
+            is PurchaseCapability.Unknown -> R.string.purchase_capability_unknown
         }
     }
 

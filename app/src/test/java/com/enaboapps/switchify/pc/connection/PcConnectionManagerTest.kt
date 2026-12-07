@@ -478,8 +478,8 @@ class PcConnectionManagerTest {
         assertTrue(pairing.accountApprovalExpected)
         assertEquals("215918", pairing.verificationCode)
         assertTrue("pairing_intent_published" in h.codes)
-        assertFalse(h.diagnostics.export().contains("nonce-1"))
-        assertFalse(h.diagnostics.export().contains("device-1"))
+        assertFalse(h.diagnostics.export { it.code }.contains("nonce-1"))
+        assertFalse(h.diagnostics.export { it.code }.contains("device-1"))
         approval.complete(Unit)
         runCurrent()
         assertTrue(h.manager.state.value is PcConnectionState.Connected)
@@ -996,7 +996,7 @@ class PcConnectionManagerTest {
         connect(h)
         runCurrent()
         h.manager.disconnect()
-        val export = h.diagnostics.export()
+        val export = h.diagnostics.export { it.code }
         assertFalse(export.contains("fixture-secret"))
         assertFalse(export.contains("ble-1"))
     }

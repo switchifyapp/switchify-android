@@ -57,7 +57,8 @@ fun AuthScreen(
     val uiState by viewModel.uiState.collectAsState()
     val email by viewModel.email.collectAsState()
     val otp by viewModel.otp.collectAsState()
-    val errorMessage by viewModel.errorMessage.collectAsState()
+    val errorMessageRes by viewModel.errorMessage.collectAsState()
+    val errorMessage = errorMessageRes?.let { stringResource(it) }
 
     BaseView(
         titleResId = R.string.screen_title_authentication,

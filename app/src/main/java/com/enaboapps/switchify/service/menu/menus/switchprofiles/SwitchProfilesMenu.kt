@@ -22,8 +22,11 @@ class SwitchProfilesMenu(
             MenuItem(
                 id = "switch_profile_${profile.id}",
                 userProvidedText = profile.name,
-                descriptionResource = null,
-                userProvidedDescription = if (active) "Active profile" else "Test and activate profile",
+                descriptionResource = if (active) {
+                    com.enaboapps.switchify.R.string.switch_profile_status_active
+                } else {
+                    com.enaboapps.switchify.R.string.switch_profile_menu_test_and_activate
+                },
                 drawableId = com.enaboapps.switchify.R.drawable.ic_hand_switch_press,
                 circleText = if (active) "✓" else null,
                 closeOnSelect = false,

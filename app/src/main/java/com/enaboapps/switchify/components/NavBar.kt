@@ -59,6 +59,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.enaboapps.switchify.R
 import com.enaboapps.switchify.theme.Dimens
 
 data class NavBarAction(
@@ -133,7 +134,7 @@ fun NavBar(
                     ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.system_back),
                             tint = scheme.onBackground,
                             modifier = Modifier.size(22.dp)
                         )

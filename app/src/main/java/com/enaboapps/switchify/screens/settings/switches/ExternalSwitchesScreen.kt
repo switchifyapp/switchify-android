@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -68,7 +69,7 @@ fun ExternalSwitchesScreen(navController: NavController, profileId: String? = nu
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_baseline_add_24),
-                        contentDescription = "Add"
+                        contentDescription = stringResource(R.string.button_add)
                     )
                 }
             }
@@ -112,7 +113,7 @@ private fun ExternalSwitchesContent(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "No external switches found",
+                text = stringResource(R.string.switch_list_empty_external),
                 style = MaterialTheme.typography.titleMedium
             )
         }
@@ -140,16 +141,17 @@ private fun SwitchEventItem(
     switchHoldEnabled: Boolean
 ) {
     val primaryAction = SwitchAction(
-        trigger = "Press",
+        trigger = stringResource(R.string.switch_trigger_press),
         actionName = switchEvent.pressAction.getDisplayName(LocalContext.current)
     )
 
+    val holdTrigger = stringResource(R.string.switch_trigger_hold)
     val secondaryActions = SwitchHoldPolicy.effectiveHoldActions(
         switchEvent,
         switchHoldEnabled
     ).map { holdAction ->
         SwitchAction(
-            trigger = "Hold",
+            trigger = holdTrigger,
             actionName = holdAction.getDisplayName(LocalContext.current)
         )
     }

@@ -1,9 +1,11 @@
 package com.enaboapps.switchify.service.utils
 
 import android.content.Context
+import androidx.annotation.StringRes
+import com.enaboapps.switchify.R
 
 data class ContinuousLineSpeedPreset(
-    val displayName: String,
+    @StringRes val nameRes: Int,
     val representativeLevel: Int,
     val minLegacyLevel: Int,
     val maxLegacyLevel: Int,
@@ -16,7 +18,7 @@ object ContinuousLineSpeedUtils {
     const val UPDATE_PERIOD_MS = 33L
 
     private val defaultPreset = ContinuousLineSpeedPreset(
-        displayName = "Medium",
+        nameRes = R.string.speed_preset_medium,
         representativeLevel = 13,
         minLegacyLevel = 11,
         maxLegacyLevel = 15,
@@ -26,7 +28,7 @@ object ContinuousLineSpeedUtils {
 
     private val presets = listOf(
         ContinuousLineSpeedPreset(
-            displayName = "Very slow",
+            nameRes = R.string.speed_preset_very_slow,
             representativeLevel = 3,
             minLegacyLevel = 1,
             maxLegacyLevel = 5,
@@ -34,7 +36,7 @@ object ContinuousLineSpeedUtils {
             radarAngularSpeedDegreesPerSecond = 12f
         ),
         ContinuousLineSpeedPreset(
-            displayName = "Slow",
+            nameRes = R.string.speed_preset_slow,
             representativeLevel = 8,
             minLegacyLevel = 6,
             maxLegacyLevel = 10,
@@ -43,7 +45,7 @@ object ContinuousLineSpeedUtils {
         ),
         defaultPreset,
         ContinuousLineSpeedPreset(
-            displayName = "Fast",
+            nameRes = R.string.speed_preset_fast,
             representativeLevel = 18,
             minLegacyLevel = 16,
             maxLegacyLevel = 20,
@@ -51,7 +53,7 @@ object ContinuousLineSpeedUtils {
             radarAngularSpeedDegreesPerSecond = 45f
         ),
         ContinuousLineSpeedPreset(
-            displayName = "Very fast",
+            nameRes = R.string.speed_preset_very_fast,
             representativeLevel = 23,
             minLegacyLevel = 21,
             maxLegacyLevel = 25,
@@ -68,7 +70,8 @@ object ContinuousLineSpeedUtils {
 
     fun getPresetOptions(): List<ContinuousLineSpeedPreset> = presets
 
-    fun getDisplayName(level: Int): String = getPresetForStoredLevel(level).displayName
+    @StringRes
+    fun getDisplayNameRes(level: Int): Int = getPresetForStoredLevel(level).nameRes
 
     fun getRepresentativeLevel(level: Int): Int = getPresetForStoredLevel(level).representativeLevel
 
@@ -79,8 +82,6 @@ object ContinuousLineSpeedUtils {
     fun getRadarAngularSpeedDegreesPerSecond(level: Int): Float {
         return getPresetForStoredLevel(level).radarAngularSpeedDegreesPerSecond
     }
-
-    fun getSpeedLevelDescription(speedLevel: Int): String = getDisplayName(speedLevel)
 
     fun isValidSpeedLevel(speedLevel: Int): Boolean = speedLevel in 1..25
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import com.enaboapps.switchify.R
 import com.enaboapps.switchify.service.scanning.ScanNodeInterface
 import java.util.Locale
 import java.util.UUID
@@ -15,9 +16,9 @@ import java.util.UUID
  */
 object NodeSpeaker {
     private var tts: TextToSpeech? = null
+    private var appContext: Context? = null
     private var engineGeneration = 0
     private var isInitialized = false
-    private var defaultLocale = Locale.US
     private var defaultPitch = 1.0f
     private var defaultSpeechRate = 1.0f
     private var onSpeakCompleteListener: ((String) -> Unit)? = null
@@ -31,6 +32,7 @@ object NodeSpeaker {
      */
     fun init(context: Context) {
         if (tts != null) return
+        appContext = context.applicationContext
         val generation = engineGeneration
         tts = TextToSpeech(context.applicationContext) { status ->
             // A shutdown before the engine finished starting leaves this callback stale.
@@ -45,7 +47,7 @@ object NodeSpeaker {
      */
     private fun configureTTS() {
         tts?.apply {
-            language = defaultLocale
+            language = Locale.getDefault()
             setPitch(defaultPitch)
             setSpeechRate(defaultSpeechRate)
 
@@ -126,12 +128,16 @@ object NodeSpeaker {
             onSpeakCompleteListener = callback
         }
 
-        var spokeText =
-            if (isGroup) "Group of ${nodes.size} items" else "Row of ${nodes.size} items"
-        val firstNode = nodes.first()
-        spokeText += " starting at ${firstNode.getContentDescription()}"
+        val resources = appContext?.resources ?: return
+        val announcement = if (isGroup) R.plurals.speech_group_of_items else R.plurals.speech_row_of_items
+        val spokenText = resources.getQuantityString(
+            announcement,
+            nodes.size,
+            nodes.size,
+            nodes.first().getContentDescription()
+        )
 
-        tts?.speak(spokeText, queueMode, params, utteranceId)
+        tts?.speak(spokenText, queueMode, params, utteranceId)
     }
 
     /**
@@ -168,16 +174,13 @@ object NodeSpeaker {
     /**
      * Updates the TTS configuration settings.
      *
-     * @param locale The locale to use for TTS.
      * @param pitch The pitch to use for speaking (0.5 to 2.0).
      * @param speechRate The speech rate to use (0.5 to 2.0).
      */
     fun updateConfiguration(
-        locale: Locale = defaultLocale,
         pitch: Float = defaultPitch,
         speechRate: Float = defaultSpeechRate
     ) {
-        defaultLocale = locale
         defaultPitch = pitch.coerceIn(0.5f, 2.0f)
         defaultSpeechRate = speechRate.coerceIn(0.5f, 2.0f)
 
@@ -204,6 +207,7 @@ object NodeSpeaker {
             shutdown()
         }
         tts = null
+        appContext = null
         engineGeneration++
         isInitialized = false
         onSpeakCompleteListener = null

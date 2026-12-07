@@ -109,10 +109,6 @@ object RadarSettings {
         return ContinuousLineSpeedUtils.getRadarAngularSpeedDegreesPerSecond(getSpeedLevel()) / slowDownFactor
     }
 
-    fun getSpeedLevelDescription(speedLevel: Int): String {
-        return ContinuousLineSpeedUtils.getDisplayName(speedLevel)
-    }
-
     /**
      * Check if radar slow down then select mode is enabled
      * @return true if radar slow down then select mode is enabled, false otherwise

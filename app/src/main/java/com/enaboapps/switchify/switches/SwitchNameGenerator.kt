@@ -1,6 +1,8 @@
 package com.enaboapps.switchify.switches
 
+import android.content.res.Resources
 import android.view.KeyEvent
+import com.enaboapps.switchify.R
 
 object SwitchNameGenerator {
 
@@ -8,29 +10,38 @@ object SwitchNameGenerator {
     private val KEEP_AS_IS = Regex("[A-Z]?[0-9]+")
 
     private val friendlyKeyNames = mapOf(
-        KeyEvent.KEYCODE_SPACE to "Space",
-        KeyEvent.KEYCODE_ENTER to "Enter",
-        KeyEvent.KEYCODE_TAB to "Tab",
-        KeyEvent.KEYCODE_DPAD_UP to "Up Arrow",
-        KeyEvent.KEYCODE_DPAD_DOWN to "Down Arrow",
-        KeyEvent.KEYCODE_DPAD_LEFT to "Left Arrow",
-        KeyEvent.KEYCODE_DPAD_RIGHT to "Right Arrow",
-        KeyEvent.KEYCODE_DPAD_CENTER to "Center",
-        KeyEvent.KEYCODE_ESCAPE to "Escape",
-        KeyEvent.KEYCODE_DEL to "Backspace",
-        KeyEvent.KEYCODE_VOLUME_UP to "Volume Up",
-        KeyEvent.KEYCODE_VOLUME_DOWN to "Volume Down",
-        KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE to "Play/Pause"
+        KeyEvent.KEYCODE_SPACE to R.string.switch_key_space,
+        KeyEvent.KEYCODE_ENTER to R.string.switch_key_enter,
+        KeyEvent.KEYCODE_TAB to R.string.switch_key_tab,
+        KeyEvent.KEYCODE_DPAD_UP to R.string.switch_key_up_arrow,
+        KeyEvent.KEYCODE_DPAD_DOWN to R.string.switch_key_down_arrow,
+        KeyEvent.KEYCODE_DPAD_LEFT to R.string.switch_key_left_arrow,
+        KeyEvent.KEYCODE_DPAD_RIGHT to R.string.switch_key_right_arrow,
+        KeyEvent.KEYCODE_DPAD_CENTER to R.string.switch_key_center,
+        KeyEvent.KEYCODE_ESCAPE to R.string.switch_key_escape,
+        KeyEvent.KEYCODE_DEL to R.string.switch_key_backspace,
+        KeyEvent.KEYCODE_VOLUME_UP to R.string.menu_item_volume_up,
+        KeyEvent.KEYCODE_VOLUME_DOWN to R.string.menu_item_volume_down,
+        KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE to R.string.menu_item_play_pause
     )
 
-    fun forKeyCode(keyCode: Int): String =
-        JoystickDirection.fromCode(keyCode)?.displayName
-            ?: friendlyKeyNames[keyCode]
-            ?: fromKeyCodeString(KeyEvent.keyCodeToString(keyCode), keyCode)
+    fun forKeyCode(resources: Resources, keyCode: Int): String =
+        JoystickDirection.fromCode(keyCode)?.let { resources.getString(it.nameRes) }
+            ?: friendlyKeyNames[keyCode]?.let(resources::getString)
+            ?: fromKeyCodeString(KeyEvent.keyCodeToString(keyCode))
+            ?: unnamedKey(resources, keyCode.toString())
 
-    fun fromKeyCodeString(raw: String?, keyCode: Int): String {
+    /** Name for a key with no friendly name, such as "Key 999". */
+    fun unnamedKey(resources: Resources, keyCode: String): String =
+        resources.getString(R.string.switch_key_unnamed, keyCode)
+
+    /**
+     * Title-cases an Android key code name, such as "KEYCODE_BUTTON_A" to "Button A".
+     * Returns null when the name is missing or only a number.
+     */
+    fun fromKeyCodeString(raw: String?): String? {
         val stripped = raw?.removePrefix(KEYCODE_PREFIX)?.trim().orEmpty()
-        if (stripped.isEmpty() || stripped.all { it.isDigit() }) return "Key $keyCode"
+        if (stripped.isEmpty() || stripped.all { it.isDigit() }) return null
         return stripped.split('_')
             .filter { it.isNotEmpty() }
             .joinToString(" ") { part ->
@@ -39,6 +50,7 @@ object SwitchNameGenerator {
             }
     }
 
-    fun forGesture(gesture: CameraSwitchFacialGesture?): String =
-        gesture?.getName()?.takeIf { it.isNotBlank() } ?: "Camera Switch"
+    /** The gesture's name, or null when there is no gesture or it has no name. */
+    fun forGesture(gesture: CameraSwitchFacialGesture?): String? =
+        gesture?.getName()?.takeIf { it.isNotBlank() }
 }

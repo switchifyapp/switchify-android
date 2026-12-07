@@ -13,6 +13,7 @@ import com.enaboapps.switchify.service.window.MessageSeverity
 import com.enaboapps.switchify.service.window.ServiceMessageHUD
 import com.enaboapps.switchify.utils.LogEvent
 import com.enaboapps.switchify.utils.Logger
+import com.enaboapps.switchify.utils.Resources
 import java.util.Locale
 
 /**
@@ -226,7 +227,7 @@ class ServiceTrialManager(
         return if (hours > 0) {
             String.format(Locale.ROOT, "%d:%02d", hours, minutes)
         } else {
-            String.format(Locale.ROOT, "%d min", minutes)
+            Resources.getString(R.string.trial_remaining_minutes, minutes)
         }
     }
 

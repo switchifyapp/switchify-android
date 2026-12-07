@@ -1,8 +1,7 @@
 package com.enaboapps.switchify.screens.pc
 
+import android.content.res.Resources
 import androidx.annotation.StringRes
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import com.enaboapps.switchify.R
 import com.enaboapps.switchify.pc.connection.PcDiagnosticDetail
 import com.enaboapps.switchify.pc.connection.PcDiagnosticEntry
@@ -10,13 +9,12 @@ import com.enaboapps.switchify.pc.connection.PcDiagnosticEvent
 import com.enaboapps.switchify.pc.transport.PcConnectionStage
 import com.enaboapps.switchify.pc.transport.PcConnectionStageOutcome
 
-@Composable
-fun PcDiagnosticEntry.displayMessage(): String = when (val value = detail) {
-    is PcDiagnosticDetail.Event -> stringResource(value.event.messageRes())
-    is PcDiagnosticDetail.Stage -> stringResource(
+fun PcDiagnosticEntry.displayMessage(resources: Resources): String = when (val value = detail) {
+    is PcDiagnosticDetail.Event -> resources.getString(value.event.messageRes())
+    is PcDiagnosticDetail.Stage -> resources.getString(
         R.string.pc_diagnostics_stage_format,
-        stringResource(value.stage.descriptionRes()),
-        stringResource(value.outcome.labelRes())
+        resources.getString(value.stage.descriptionRes()),
+        resources.getString(value.outcome.labelRes())
     )
 }
 

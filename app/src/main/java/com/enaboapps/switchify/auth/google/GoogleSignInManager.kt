@@ -1,12 +1,14 @@
 package com.enaboapps.switchify.auth.google
 
 import android.app.Activity
+import androidx.annotation.StringRes
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetCredentialResponse
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import com.enaboapps.switchify.BuildConfig
+import com.enaboapps.switchify.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import java.security.MessageDigest
@@ -58,13 +60,13 @@ class GoogleSignInManager {
             handleCredentialResponse(result, rawNonce)
         } catch (e: NoCredentialException) {
             // No credentials available - user needs to sign in manually
-            GoogleSignInResult.Error("No Google credentials available. Please sign in manually.")
+            GoogleSignInResult.Error(GoogleSignInFailure.NoCredentials, e)
         } catch (e: GetCredentialException) {
-            GoogleSignInResult.Error("Google Sign-In failed: ${e.message}")
+            GoogleSignInResult.Error(GoogleSignInFailure.CredentialRequestFailed, e)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            GoogleSignInResult.Error("Unexpected error: ${e.message}")
+            GoogleSignInResult.Error(GoogleSignInFailure.Unexpected, e)
         }
     }
 
@@ -93,12 +95,12 @@ class GoogleSignInManager {
                         rawNonce = rawNonce
                     )
                 } catch (e: Exception) {
-                    GoogleSignInResult.Error("Failed to parse Google credential: ${e.message}")
+                    GoogleSignInResult.Error(GoogleSignInFailure.CredentialParseFailed, e)
                 }
             }
 
             else -> {
-                GoogleSignInResult.Error("Unexpected credential type: ${credential.type} (${credential::class.simpleName})")
+                GoogleSignInResult.Error(GoogleSignInFailure.UnexpectedCredentialType)
             }
         }
     }
@@ -122,5 +124,13 @@ sealed class GoogleSignInResult {
         val rawNonce: String
     ) : GoogleSignInResult()
 
-    data class Error(val message: String) : GoogleSignInResult()
+    data class Error(val failure: GoogleSignInFailure, val cause: Throwable? = null) : GoogleSignInResult()
+}
+
+enum class GoogleSignInFailure(@StringRes val messageRes: Int) {
+    NoCredentials(R.string.google_sign_in_error_no_credentials),
+    CredentialRequestFailed(R.string.auth_error_google_sign_in_failed),
+    CredentialParseFailed(R.string.auth_error_google_sign_in_failed),
+    UnexpectedCredentialType(R.string.auth_error_google_sign_in_failed),
+    Unexpected(R.string.auth_error_google_sign_in_failed)
 }

@@ -47,7 +47,7 @@ import com.enaboapps.switchify.components.Panel
 fun AccountScreen(navController: NavController) {
     val authRepository = AuthRepository.instance
     val currentUser = authRepository.getCurrentUser()
-    val userEmail = currentUser?.email ?: "Not Logged In"
+    val userEmail = currentUser?.email ?: stringResource(R.string.account_not_logged_in)
     val showDeleteAccountDialog = remember { mutableStateOf(false) }
     val showSignOutDialog = remember { mutableStateOf(false) }
     val showDeletePrefsDialog = remember { mutableStateOf(false) }
@@ -62,7 +62,7 @@ fun AccountScreen(navController: NavController) {
     }
     val outcome by viewModel.outcome.collectAsStateWithLifecycle()
 
-    val proStatus = remember { mutableStateOf("") }
+    val proStatus = remember { mutableStateOf<IAPHandler.ProStatus?>(null) }
     val isLoading = remember { mutableStateOf(true) }
 
     LaunchedEffect(Unit) {
@@ -223,7 +223,7 @@ private fun AccountInfoSection(email: String) {
             ) {
                 Icon(
                     imageVector = Icons.Default.Email,
-                    contentDescription = "Email",
+                    contentDescription = stringResource(R.string.label_email),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
                 )
@@ -249,12 +249,12 @@ private fun AccountInfoSection(email: String) {
  */
 @Composable
 private fun ProStatusSection(
-    proStatus: String,
+    proStatus: IAPHandler.ProStatus?,
     isLoading: Boolean
 ) {
     Panel(
         modifier = Modifier.fillMaxWidth(),
-        containerColor = if (proStatus.contains("Pro", ignoreCase = true)) {
+        containerColor = if (proStatus?.hasPro == true) {
             MaterialTheme.colorScheme.primaryContainer
         } else {
             MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp)
@@ -277,8 +277,8 @@ private fun ProStatusSection(
                 } else {
                     Icon(
                         imageVector = Icons.Default.Star,
-                        contentDescription = "Pro Status",
-                        tint = if (proStatus.contains("Pro", ignoreCase = true)) {
+                        contentDescription = stringResource(R.string.content_desc_pro_status),
+                        tint = if (proStatus?.hasPro == true) {
                             MaterialTheme.colorScheme.primary
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -297,7 +297,7 @@ private fun ProStatusSection(
                         text = if (isLoading) {
                             stringResource(R.string.loading_status)
                         } else {
-                            proStatus.ifEmpty { stringResource(R.string.subscription_free) }
+                            proStatus?.let { stringResource(it.messageRes) } ?: stringResource(R.string.subscription_free)
                         },
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,

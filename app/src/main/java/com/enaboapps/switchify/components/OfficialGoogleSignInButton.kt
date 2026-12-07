@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.enaboapps.switchify.R
@@ -57,13 +58,13 @@ fun OfficialGoogleSignInButton(
             // Google logo
             Icon(
                 painter = painterResource(id = R.drawable.ic_google),
-                contentDescription = "Google logo",
+                contentDescription = stringResource(R.string.content_desc_google_logo),
                 modifier = Modifier.size(20.dp),
                 tint = Color.Unspecified
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
-                text = "Continue with Google",
+                text = stringResource(R.string.google_sign_in_button),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium
             )

@@ -1395,7 +1395,7 @@
     <string name="pc_forwarding_settings_title">Settings</string>
     <string name="pc_forwarding_hold_to_stop_title">Forwarding hold to stop</string>
     <string name="pc_forwarding_hold_to_stop_summary">How long a physical switch must be held to stop forwarding. With Switchify scanning, shorter holds run the PC\'s hold actions.</string>
-    <plurals name="pc_forwarding_seconds">
+    <plurals name="duration_seconds">
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d seconds</item>
     </plurals>
@@ -1418,4 +1418,110 @@
     <string name="settings_search_close">Close search</string>
     <string name="settings_search_hint">Search by a setting’s name, its description, or the screen it is on. Choose a result to go straight to it.</string>
     <string name="settings_search_no_results">No settings match “%1$s”.</string>
+    <!-- Scanning speech -->
+    <plurals name="speech_row_of_items">
+        <item quantity="one">Row of %1$d item starting at %2$s</item>
+        <item quantity="other">Row of %1$d items starting at %2$s</item>
+    </plurals>
+    <plurals name="speech_group_of_items">
+        <item quantity="one">Group of %1$d item starting at %2$s</item>
+        <item quantity="other">Group of %1$d items starting at %2$s</item>
+    </plurals>
+    <string name="scan_block_label">Block %1$d</string>
+
+    <!-- Sign-in errors -->
+    <string name="auth_error_account_linking">This email is already registered with email/password. Please sign in with email instead, or link accounts in settings.</string>
+    <string name="auth_error_invalid_email">Please enter a valid email address.</string>
+    <string name="auth_error_otp_length">Please enter a 6-digit OTP</string>
+    <string name="auth_error_incorrect_code">Incorrect verification code. Please check your code and try again.</string>
+    <string name="auth_error_already_registered">This email is already registered. Try signing in instead.</string>
+    <string name="auth_error_email_not_found">Email address not found. Please check your email and try again.</string>
+    <string name="auth_error_rate_limited">Too many attempts. Please wait a few minutes before trying again.</string>
+    <string name="auth_error_connection">Connection problem. Please check your internet and try again.</string>
+    <string name="auth_error_server">Server temporarily unavailable. Please try again in a few minutes.</string>
+    <string name="auth_error_google_sign_in_failed">Google Sign-In failed. Please try again.</string>
+    <string name="auth_error_google_authentication_failed">Google Sign-In authentication failed. Please try again.</string>
+    <string name="auth_error_authentication_failed">Authentication failed. Please try again.</string>
+    <string name="auth_error_generic">Something went wrong. Please try again or contact support if the problem continues.</string>
+    <string name="google_sign_in_error_no_credentials">No Google credentials available. Please sign in manually.</string>
+    <string name="google_sign_in_button">Continue with Google</string>
+    <string name="content_desc_google_logo">Google logo</string>
+
+    <!-- Account and purchases -->
+    <string name="account_not_logged_in">Not Logged In</string>
+    <string name="content_desc_pro_status">Pro Status</string>
+    <string name="pro_status_subscribed">You have an active subscription to Switchify</string>
+    <string name="pro_status_purchased">You have purchased Switchify Pro</string>
+    <string name="pro_status_not_purchased">You have not purchased Switchify Pro</string>
+    <string name="pro_status_unavailable">Error getting pro status</string>
+    <string name="purchase_capability_unavailable">In-app purchases are not available on this device</string>
+    <string name="purchase_capability_restricted">Purchases are restricted (parental controls or device policy)</string>
+    <string name="purchase_capability_unknown">Purchase capability is being determined…</string>
+    <string name="purchase_capability_help">Please check your device settings or contact support if you believe this is an error.</string>
+    <string name="purchase_capability_checking">Checking purchase availability…</string>
+
+    <!-- Shared controls -->
+    <string name="content_desc_increase">Increase</string>
+    <string name="content_desc_decrease">Decrease</string>
+    <string name="content_desc_configuration_issues">Configuration issues</string>
+    <string name="content_desc_disabled">Disabled</string>
+    <string name="update_failed_with_code">Update failed: %1$d</string>
+    <string name="update_failed_to_start">Update failed to start</string>
+    <string name="update_start_failed">Failed to start update: %1$s</string>
+    <string name="update_download_progress">%1$d%%</string>
+
+    <!-- Durations -->
+    <plurals name="duration_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <string name="duration_seconds_fractional">%1$s seconds</string>
+    <string name="duration_minutes_short">%1$dm</string>
+    <string name="duration_seconds_short">%1$ss</string>
+    <string name="trial_remaining_minutes">%1$d min</string>
+
+    <!-- Line speed presets -->
+    <string name="speed_preset_very_slow">Very slow</string>
+    <string name="speed_preset_slow">Slow</string>
+    <string name="speed_preset_medium">Medium</string>
+    <string name="speed_preset_fast">Fast</string>
+    <string name="speed_preset_very_fast">Very fast</string>
+
+    <!-- Camera notification -->
+    <string name="camera_notification_channel_name">Camera Processing</string>
+    <string name="camera_notification_channel_description">Camera processing for accessibility features</string>
+    <string name="camera_notification_title">Switchify Camera</string>
+    <string name="camera_notification_text">Processing camera input for accessibility gestures</string>
+
+    <!-- Switches -->
+    <string name="switch_list_empty_camera">No camera switches found</string>
+    <string name="switch_list_empty_external">No external switches found</string>
+    <string name="switch_trigger_press">Press</string>
+    <string name="switch_trigger_hold">Hold</string>
+    <string name="switch_profile_menu_test_and_activate">Test and activate profile</string>
+    <string name="switch_key_space">Space</string>
+    <string name="switch_key_enter">Enter</string>
+    <string name="switch_key_tab">Tab</string>
+    <string name="switch_key_up_arrow">Up Arrow</string>
+    <string name="switch_key_down_arrow">Down Arrow</string>
+    <string name="switch_key_left_arrow">Left Arrow</string>
+    <string name="switch_key_right_arrow">Right Arrow</string>
+    <string name="switch_key_center">Center</string>
+    <string name="switch_key_escape">Escape</string>
+    <string name="switch_key_backspace">Backspace</string>
+    <string name="switch_key_unnamed">Key %1$s</string>
+    <string name="joystick_left_stick_up">Left Stick Up</string>
+    <string name="joystick_left_stick_down">Left Stick Down</string>
+    <string name="joystick_left_stick_left">Left Stick Left</string>
+    <string name="joystick_left_stick_right">Left Stick Right</string>
+    <string name="joystick_right_stick_up">Right Stick Up</string>
+    <string name="joystick_right_stick_down">Right Stick Down</string>
+    <string name="joystick_right_stick_left">Right Stick Left</string>
+    <string name="joystick_right_stick_right">Right Stick Right</string>
+    <string name="joystick_dpad_up">D-pad Up</string>
+    <string name="joystick_dpad_down">D-pad Down</string>
+    <string name="joystick_dpad_left">D-pad Left</string>
+    <string name="joystick_dpad_right">D-pad Right</string>
+    <string name="joystick_left_trigger">Left Trigger</string>
+    <string name="joystick_right_trigger">Right Trigger</string>
 </resources>
