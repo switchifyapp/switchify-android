@@ -79,7 +79,6 @@ sealed class LogEvent(
     object MenuOpened : LogEvent("menu_opened", dataset = "ui", tags = listOf("menu"))
     object MenuClosed : LogEvent("menu_closed", dataset = "ui", tags = listOf("menu"))
     object MenuActionResolveFailed : LogEvent("menu_action_resolve_failed", level = "error", dataset = "ui", tags = listOf("menu", "failure"))
-    object MenuObserverNotifyFailed : LogEvent("menu_observer_notify_failed", level = "error", dataset = "ui", tags = listOf("menu", "observer", "failure"))
 
     object SwitchStoreReadFailed : LogEvent("switch_store_read_failed", level = "error", dataset = "input", tags = listOf("switches", "storage"))
     object SwitchStoreWriteFailed : LogEvent("switch_store_write_failed", level = "error", dataset = "input", tags = listOf("switches", "storage"))

@@ -44,9 +44,7 @@ class MenuHierarchy(
             val closedMenu = tree.lastOrNull()
             closedMenu?.close()
             tree = tree.dropLast(1)
-            logStackChange("pop", depthBefore, tree.size, closedMenu?.menuId)
-
-            // Notify observers of menu closure
+            logStackChange("pop", depthBefore, tree.size, closedMenu?.menuId?.storedId)
             closedMenu?.let { MenuManager.getInstance().notifyMenuClosed(it) }
 
             tree.lastOrNull()?.let { openReplacement(it, notifyOpened = false) }
@@ -58,12 +56,10 @@ class MenuHierarchy(
         getTopMenu()?.close()
 
         addMenu(menu)
-        logStackChange("open", depthBefore, tree.size, menu.menuId)
+        logStackChange("open", depthBefore, tree.size, menu.menuId.storedId)
 
         // Record stats for menu open
-        menu.menuId?.let { menuId ->
-            StatsCollector.getInstance().recordMenuOpen(menuId)
-        }
+        StatsCollector.getInstance().recordMenuOpen(menu.menuId.storedId)
 
         openReplacement(menu)
     }
@@ -74,7 +70,7 @@ class MenuHierarchy(
         closedMenu?.close()
         if (tree.isNotEmpty()) tree = tree.dropLast(1)
         addMenu(menu)
-        logStackChange("replace_top", depthBefore, tree.size, menu.menuId)
+        logStackChange("replace_top", depthBefore, tree.size, menu.menuId.storedId)
         closedMenu?.let { MenuManager.getInstance().notifyMenuClosed(it) }
         openReplacement(menu)
     }
@@ -84,7 +80,7 @@ class MenuHierarchy(
         val closedMenu = tree.lastOrNull()
         closedMenu?.close()
         tree = listOf(menu)
-        logStackChange("replace_all", depthBefore, tree.size, menu.menuId)
+        logStackChange("replace_all", depthBefore, tree.size, menu.menuId.storedId)
         closedMenu?.let { MenuManager.getInstance().notifyMenuClosed(it) }
         openReplacement(menu)
     }
@@ -104,9 +100,6 @@ class MenuHierarchy(
         dispose()
         logStackChange("clear", depthBefore, tree.size)
 
-        // Notify observers that all menus were closed
-        MenuManager.getInstance().notifyAllMenusClosed()
-
         AccessTechnique.loadCurrentTechnique() // reload the current technique
         scanningManager.refreshAppScanTechniqueOverride()
     }
@@ -117,7 +110,7 @@ class MenuHierarchy(
 
     /**
      * Invalidates pending opens, closes the top menu, clears the stack, and
-     * releases the menu container. Does not notify observers or reload the
+     * releases the menu container. Does not reload the
      * access technique; [removeAllMenus] layers those on top for normal closes.
      */
     fun dispose() {

@@ -5,7 +5,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.enaboapps.switchify.R
-import com.enaboapps.switchify.service.menu.structure.MenuConstants
+import com.enaboapps.switchify.service.menu.structure.MenuId
 import com.enaboapps.switchify.service.stats.StatsRepository
 import com.enaboapps.switchify.service.stats.models.BreakdownItem
 import com.enaboapps.switchify.service.stats.models.DailyActivity
@@ -107,21 +107,10 @@ class StatsScreenModel(application: Application) : AndroidViewModel(application)
      */
     private fun formatMenuName(menuId: String): String {
         val context = getApplication<Application>()
-        return when (menuId) {
-            MenuConstants.MenuIds.MAIN_MENU -> context.getString(R.string.menu_title_main)
-            MenuConstants.MenuIds.DEVICE_MENU -> context.getString(R.string.menu_title_device)
-            MenuConstants.MenuIds.VOLUME_CONTROL_MENU -> context.getString(R.string.menu_title_volume_control)
-            MenuConstants.MenuIds.GESTURES_MENU -> context.getString(R.string.menu_title_gestures)
-            MenuConstants.MenuIds.TAP_GESTURES_MENU -> context.getString(R.string.menu_title_tap)
-            MenuConstants.MenuIds.SWIPE_GESTURES_MENU -> context.getString(R.string.menu_title_swipe)
-            MenuConstants.MenuIds.PINCH_GESTURES_MENU -> context.getString(R.string.menu_title_pinch)
-            MenuConstants.MenuIds.SCROLL_MENU -> context.getString(R.string.menu_title_scroll)
-            MenuConstants.MenuIds.MEDIA_CONTROL_MENU -> context.getString(R.string.menu_title_media_control)
-            MenuConstants.MenuIds.EDIT_MENU -> context.getString(R.string.menu_title_edit)
-            else -> menuId.replace("_", " ").split(" ").joinToString(" ") { word ->
+        return MenuId.fromStoredId(menuId)?.titleResource?.let { context.getString(it) }
+            ?: menuId.replace("_", " ").split(" ").joinToString(" ") { word ->
                 word.replaceFirstChar { it.uppercase() }
             }
-        }
     }
 
     /**

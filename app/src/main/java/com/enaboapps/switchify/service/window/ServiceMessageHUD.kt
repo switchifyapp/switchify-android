@@ -233,9 +233,6 @@ class ServiceMessageHUD private constructor() {
         )
     }
 
-    /** Whether a status message is held, whether or not a toast is covering it. Main thread only. */
-    fun hasStatus(): Boolean = controller.hasStatus()
-
     /** Drops the status message, or only the one carrying [key], leaving toasts alone. */
     fun dismissStatus(key: String? = null) {
         handler.post { apply(controller.dismissStatus(now(), key)) }

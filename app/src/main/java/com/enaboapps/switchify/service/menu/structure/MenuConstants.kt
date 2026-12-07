@@ -1,79 +1,9 @@
 package com.enaboapps.switchify.service.menu.structure
 
-import com.enaboapps.switchify.R
-
 /**
- * Constants for menu and menu item identifiers.
- * Provides type-safe access to menu structure identifiers without using raw strings.
+ * Menu item identifiers. Menus themselves are identified by [MenuId].
  */
 object MenuConstants {
-    /**
-     * Menus the user can customize from the Menu Customization screen, in the
-     * order shown to them. Single source of truth for both the picker screen
-     * and the palette dialog's filter dropdown.
-     */
-    val customizableMenus: List<Pair<String, Int>> = listOf(
-        "main_menu" to R.string.menu_title_main,
-        "device_menu" to R.string.menu_title_device,
-        "volume_control_menu" to R.string.action_volume_control,
-        "gestures_menu" to R.string.menu_title_gestures,
-        "tap_gestures_menu" to R.string.menu_title_tap,
-        "tap_and_hold_menu" to R.string.menu_title_tap_and_hold,
-        "swipe_gestures_menu" to R.string.menu_title_swipe,
-        "pinch_gestures_menu" to R.string.menu_title_pinch,
-        "scroll_menu" to R.string.menu_title_scroll,
-        "media_control_menu" to R.string.menu_title_media,
-        "edit_menu" to R.string.menu_title_edit
-    )
-
-    /**
-     * Menu identifiers
-     */
-    object MenuIds {
-        const val MAIN_MENU = "main_menu"
-        const val DEVICE_MENU = "device_menu"
-        const val VOLUME_CONTROL_MENU = "volume_control_menu"
-        const val GESTURES_MENU = "gestures_menu"
-        const val TAP_GESTURES_MENU = "tap_gestures_menu"
-        const val TAP_AND_HOLD_MENU = "tap_and_hold_menu"
-        const val SWIPE_GESTURES_MENU = "swipe_gestures_menu"
-        const val PINCH_GESTURES_MENU = "pinch_gestures_menu"
-        const val SCROLL_MENU = "scroll_menu"
-        const val MEDIA_CONTROL_MENU = "media_control_menu"
-        const val EDIT_MENU = "edit_menu"
-        const val SETTINGS_MENU = "settings_menu"
-        const val FAVOURITE_APPS_MENU = "favourite_apps_menu"
-        const val SWITCH_PROFILES_MENU = "switch_profiles_menu"
-        const val SWITCH_PROFILE_CONFIRMATION_MENU = "switch_profile_confirmation_menu"
-        const val GESTURE_PATTERNS_MENU = "gesture_patterns_menu"
-        const val FINGER_MODE_MENU = "finger_mode_menu"
-        const val AI_MENU = "ai_menu"
-        const val ACCESSIBILITY_ACTIONS_MENU = "accessibility_actions_menu"
-    }
-
-    fun getTitleResource(menuId: String?): Int? = when (menuId) {
-        MenuIds.MAIN_MENU -> R.string.menu_title_main
-        MenuIds.AI_MENU -> R.string.menu_title_ai
-        MenuIds.ACCESSIBILITY_ACTIONS_MENU -> R.string.menu_title_accessibility_actions
-        MenuIds.DEVICE_MENU -> R.string.menu_title_device
-        MenuIds.VOLUME_CONTROL_MENU -> R.string.menu_title_volume_control
-        MenuIds.GESTURES_MENU -> R.string.menu_title_gestures
-        MenuIds.TAP_GESTURES_MENU -> R.string.menu_title_tap
-        MenuIds.TAP_AND_HOLD_MENU -> R.string.menu_title_tap_and_hold
-        MenuIds.SWIPE_GESTURES_MENU -> R.string.menu_title_swipe
-        MenuIds.PINCH_GESTURES_MENU -> R.string.menu_title_pinch
-        MenuIds.SCROLL_MENU -> R.string.menu_title_scroll
-        MenuIds.MEDIA_CONTROL_MENU -> R.string.menu_title_media_control
-        MenuIds.EDIT_MENU -> R.string.menu_title_edit
-        MenuIds.SETTINGS_MENU -> R.string.menu_title_settings
-        MenuIds.FAVOURITE_APPS_MENU -> R.string.menu_title_favourite_apps
-        MenuIds.SWITCH_PROFILES_MENU -> R.string.screen_title_switch_profiles
-        MenuIds.SWITCH_PROFILE_CONFIRMATION_MENU -> R.string.switch_profile_confirmation_title
-        MenuIds.GESTURE_PATTERNS_MENU -> R.string.gesture_patterns_title
-        MenuIds.FINGER_MODE_MENU -> R.string.menu_item_finger_mode
-        else -> null
-    }
-
     /**
      * Menu item identifiers organized by menu
      */
@@ -84,7 +14,6 @@ object MenuConstants {
          */
         object Navigation {
             const val CLOSE_MENU = "close_menu"
-            const val DISMISS_MESSAGE = "dismiss_message"
             const val PREV_PAGE = "prevPage"
             const val NEXT_PAGE = "nextPage"
         }

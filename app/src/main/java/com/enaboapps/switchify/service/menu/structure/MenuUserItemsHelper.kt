@@ -4,108 +4,80 @@ import android.util.Log
 import com.enaboapps.switchify.service.core.SwitchifyAccessibilityService
 import com.enaboapps.switchify.service.menu.MenuItem
 import com.enaboapps.switchify.service.menu.database.MenuConfigurationRepository
+import com.enaboapps.switchify.service.menu.database.MenuItemConfiguration
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.util.concurrent.ConcurrentHashMap
 
+/** An item the user added to one menu from another, [sourceMenu]. */
+data class UserAddedMenuItem(
+    val sourceMenu: MenuId,
+    val definition: MenuItemDefinition
+)
+
 /**
- * Helper object for loading user-added menu items across different menus.
- * Implements caching to minimize database queries and improve performance.
+ * Loads the items users have added to a menu from other menus.
+ * Only definitions are cached; each item's action is resolved when it is selected.
  */
 object MenuUserItemsHelper {
     private const val TAG = "MenuUserItemsHelper"
-    private const val LOAD_TIMEOUT_MS = 2000L // 2 second timeout for database queries
+    private const val LOAD_TIMEOUT_MS = 2000L
 
-    // Cache for user-added items per menu to avoid repeated database queries
-    // Key: menuId, Value: List of MenuItems
-    private val cache = ConcurrentHashMap<String, List<MenuItem>>()
+    private val cache = ConcurrentHashMap<MenuId, List<UserAddedMenuItem>>()
 
     /**
-     * Clears the cache for a specific menu or all menus.
-     * Should be called when user adds/removes items.
-     *
-     * @param menuId Optional menu ID to clear. If null, clears entire cache.
+     * Clears the cache for one menu, or for every menu when [menuId] is null.
+     * Call it whenever the user adds or removes items.
      */
-    fun clearCache(menuId: String? = null) {
-        if (menuId != null) {
-            cache.remove(menuId)
-            Log.d(TAG, "Cleared cache for menu: $menuId")
-        } else {
-            cache.clear()
-            Log.d(TAG, "Cleared entire menu items cache")
-        }
+    fun clearCache(menuId: MenuId? = null) {
+        if (menuId != null) cache.remove(menuId) else cache.clear()
     }
 
     /**
-     * Loads user-added items for a specific menu.
-     * Uses MenuActionResolver to bind the appropriate actions for each item.
-     * Results are cached to improve performance on subsequent calls.
-     *
-     * @param menuId The ID of the menu to load user-added items for
-     * @param accessibilityService The accessibility service instance
-     * @return List of MenuItem objects representing user-added items
+     * Matches stored user-added configurations to their item definitions, skipping
+     * any whose source menu or item no longer exists.
      */
-    suspend fun loadUserAddedItems(
-        menuId: String,
-        accessibilityService: SwitchifyAccessibilityService
-    ): List<MenuItem> {
-        // Return cached items if available
-        cache[menuId]?.let {
-            Log.d(TAG, "Returning cached items for menu: $menuId (${it.size} items)")
-            return it
+    fun userAddedItems(configurations: List<MenuItemConfiguration>): List<UserAddedMenuItem> =
+        configurations.mapNotNull { config ->
+            val sourceMenu = MenuId.fromStoredId(config.sourceMenuId) ?: return@mapNotNull null
+            MenuItemRegistry.getDefinition(sourceMenu, config.itemId)
+                ?.let { UserAddedMenuItem(sourceMenu, it) }
         }
 
-        return try {
-            val repository = MenuConfigurationRepository(accessibilityService)
-            val coroutineScope = accessibilityService.getServiceScope()
-
-            // Add timeout to prevent indefinite blocking
-            val items = withContext(Dispatchers.IO) {
-                withTimeout(LOAD_TIMEOUT_MS) {
-                    val userAddedConfigs = repository.getUserAddedItems(menuId)
-
-                    Log.d(TAG, "Loading ${userAddedConfigs.size} user-added items for menu: $menuId")
-
-                    userAddedConfigs.mapNotNull { config ->
-                        val sourceMenuId = config.sourceMenuId ?: return@mapNotNull null
-                        val definition = MenuItemRegistry.getDefinition(sourceMenuId, config.itemId)
-
-                        if (definition == null) {
-                            Log.w(TAG, "No definition found for item: ${config.itemId} from menu: $sourceMenuId")
-                            return@mapNotNull null
-                        }
-
-                        val action = MenuActionResolver.resolveAction(
-                            sourceMenuId = sourceMenuId,
-                            itemId = config.itemId,
-                            accessibilityService = accessibilityService,
-                            coroutineScope = coroutineScope
-                        )
-
-                        MenuItem(
-                            definition = definition,
-                            action = action
-                        )
-                    }
-                }
+    suspend fun loadUserAddedItems(
+        menuId: MenuId,
+        accessibilityService: SwitchifyAccessibilityService
+    ): List<MenuItem> = loadDefinitions(menuId, accessibilityService).map { userAddedItem ->
+        MenuItem(
+            definition = userAddedItem.definition,
+            action = {
+                MenuActionResolver.resolve(
+                    userAddedItem.sourceMenu,
+                    userAddedItem.definition.id,
+                    accessibilityService
+                )?.select()
             }
+        )
+    }
 
-            // Cache the loaded items
-            cache[menuId] = items
-            Log.d(TAG, "Cached ${items.size} items for menu: $menuId")
-
-            items
+    private suspend fun loadDefinitions(
+        menuId: MenuId,
+        accessibilityService: SwitchifyAccessibilityService
+    ): List<UserAddedMenuItem> {
+        cache[menuId]?.let { return it }
+        return try {
+            val configurations = withTimeout(LOAD_TIMEOUT_MS) {
+                MenuConfigurationRepository(accessibilityService).getUserAddedItems(menuId)
+            }
+            userAddedItems(configurations).also { cache[menuId] = it }
         } catch (e: TimeoutCancellationException) {
-            Log.e(TAG, "Timeout loading user-added items for menu: $menuId", e)
+            Log.e(TAG, "Timeout loading user-added items for menu: ${menuId.storedId}", e)
             emptyList()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to load user-added items for menu: $menuId", e)
+            Log.e(TAG, "Failed to load user-added items for menu: ${menuId.storedId}", e)
             emptyList()
         }
     }

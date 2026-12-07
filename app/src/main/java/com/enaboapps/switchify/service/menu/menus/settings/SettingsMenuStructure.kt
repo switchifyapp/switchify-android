@@ -7,35 +7,27 @@ import com.enaboapps.switchify.service.gestures.GestureRepeatManager
 import com.enaboapps.switchify.service.menu.MenuItem
 import com.enaboapps.switchify.service.menu.MenuManager
 import com.enaboapps.switchify.service.menu.structure.MenuConstants
+import com.enaboapps.switchify.service.menu.structure.MenuId
 import com.enaboapps.switchify.service.menu.structure.MenuItemRegistry
-import com.enaboapps.switchify.service.menu.structure.MenuStructure
 import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.service.scanning.ScanSettings
 import com.enaboapps.switchify.service.techniques.AccessTechnique
-import kotlinx.coroutines.CoroutineScope
 
-class SettingsMenuStructure(
-    private val accessibilityService: SwitchifyAccessibilityService,
-    private val coroutineScope: CoroutineScope
-) {
+class SettingsMenuStructure(private val accessibilityService: SwitchifyAccessibilityService) {
     private val scanSettings = ScanSettings(accessibilityService)
 
     /**
-     * Builds the Settings submenu structure based on current runtime state.
-     *
      * Surfaces technique-switch items only when the user is not already on that technique.
      */
-    fun buildSettingsMenuObject(): MenuStructure {
+    fun buildItems(): List<MenuItem> {
         // While the menu is open the current technique is MENU, so resolve the
         // user's underlying technique from preferences to gate which switches
         // to show.
         val storedTechnique = AccessTechnique.getStoredTechnique()
-        return MenuStructure(
-        id = MenuConstants.MenuIds.SETTINGS_MENU,
-        items = listOfNotNull(
+        return listOfNotNull(
             if (storedTechnique != AccessTechnique.Technique.ITEM_SCAN) {
                 MenuItemRegistry.getDefinition(
-                    MenuConstants.MenuIds.SETTINGS_MENU,
+                    MenuId.SETTINGS,
                     MenuConstants.ItemIds.Settings.SWITCH_TO_ITEM_SCAN
                 )?.let { def ->
                     MenuItem(
@@ -46,7 +38,7 @@ class SettingsMenuStructure(
             } else null,
             if (storedTechnique != AccessTechnique.Technique.RADAR) {
                 MenuItemRegistry.getDefinition(
-                    MenuConstants.MenuIds.SETTINGS_MENU,
+                    MenuId.SETTINGS,
                     MenuConstants.ItemIds.Settings.SWITCH_TO_RADAR
                 )?.let { def ->
                     MenuItem(
@@ -57,7 +49,7 @@ class SettingsMenuStructure(
             } else null,
             if (storedTechnique != AccessTechnique.Technique.POINT_SCAN) {
                 MenuItemRegistry.getDefinition(
-                    MenuConstants.MenuIds.SETTINGS_MENU,
+                    MenuId.SETTINGS,
                     MenuConstants.ItemIds.Settings.SWITCH_TO_POINT_SCAN
                 )?.let { def ->
                     MenuItem(
@@ -68,7 +60,7 @@ class SettingsMenuStructure(
             } else null,
             if (scanSettings.isRowColumnScanEnabled()) {
                 MenuItemRegistry.getDefinition(
-                    MenuConstants.MenuIds.SETTINGS_MENU,
+                    MenuId.SETTINGS,
                     MenuConstants.ItemIds.Settings.TOGGLE_GROUP_SCAN
                 )?.let { def ->
                     val currentlyEnabled = scanSettings.isGroupScanEnabled()
@@ -96,7 +88,7 @@ class SettingsMenuStructure(
                 null
             },
             MenuItemRegistry.getDefinition(
-                MenuConstants.MenuIds.SETTINGS_MENU,
+                MenuId.SETTINGS,
                 MenuConstants.ItemIds.Settings.TOGGLE_GESTURE_REPEAT
             )?.let { def ->
                 val currentlyEnabled = GestureRepeatManager.instance.isAutoRepeatEnabled()
@@ -119,7 +111,7 @@ class SettingsMenuStructure(
                 )
             },
             MenuItemRegistry.getDefinition(
-                MenuConstants.MenuIds.SETTINGS_MENU,
+                MenuId.SETTINGS,
                 MenuConstants.ItemIds.Settings.TOGGLE_GESTURE_LOCK_REARM
             )?.let { def ->
                 val currentlyEnabled = GestureLockManager.instance.isAutoReenableEnabled()
@@ -141,9 +133,6 @@ class SettingsMenuStructure(
                     }
                 )
             }
-        ),
-        context = accessibilityService,
-        coroutineScope = coroutineScope
         )
     }
 }

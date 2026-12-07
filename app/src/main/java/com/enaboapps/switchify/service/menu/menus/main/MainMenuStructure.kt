@@ -1,9 +1,6 @@
 package com.enaboapps.switchify.service.menu.menus.main
 
 import com.enaboapps.switchify.R
-import com.enaboapps.switchify.service.window.ServiceMessageHUD
-import com.enaboapps.switchify.backend.iap.IAPHandler
-import com.enaboapps.switchify.backend.preferences.PreferenceManager
 import com.enaboapps.switchify.service.actions.AudioActionManager
 import com.enaboapps.switchify.service.actions.GlobalActionManager
 import com.enaboapps.switchify.service.actions.MediaPlaybackState
@@ -13,51 +10,79 @@ import com.enaboapps.switchify.service.gestures.GesturePoint
 import com.enaboapps.switchify.service.keyboard.KeyboardManager
 import com.enaboapps.switchify.service.menu.MenuItem
 import com.enaboapps.switchify.service.menu.MenuManager
-import com.enaboapps.switchify.service.menu.database.MenuConfigurationRepository
 import com.enaboapps.switchify.service.menu.menus.gestures.GestureMenuStructure
-import com.enaboapps.switchify.service.menu.structure.MenuActionResolver
 import com.enaboapps.switchify.service.menu.structure.MenuConstants
+import com.enaboapps.switchify.service.menu.structure.MenuId
 import com.enaboapps.switchify.service.menu.structure.MenuItemRegistry
-import com.enaboapps.switchify.service.menu.structure.MenuStructure
 import com.enaboapps.switchify.service.techniques.nodes.NodeExaminer
 import com.enaboapps.switchify.service.utils.DeviceLockObserver
-import kotlinx.coroutines.CoroutineScope
 
-class MainMenuStructure(
-    private val accessibilityService: SwitchifyAccessibilityService,
-    private val coroutineScope: CoroutineScope
-) {
-    private val gestureMenuStructure = GestureMenuStructure(accessibilityService, coroutineScope)
+class MainMenuStructure(accessibilityService: SwitchifyAccessibilityService) {
+    private val gestureMenuStructure = GestureMenuStructure(accessibilityService)
     private val deviceLockObserver = DeviceLockObserver(accessibilityService)
-    private val preferenceManager = PreferenceManager(accessibilityService)
-    private val repository = MenuConfigurationRepository(accessibilityService)
-
-    val deviceItem = MenuItem(
-        id = "device",
-        labelResource = R.string.menu_title_device,
-        descriptionResource = R.string.menu_item_device_description,
-        drawableId = R.drawable.ic_device,
-        isLinkToMenu = true,
-        action = { MenuManager.getInstance().openDeviceMenu() }
-    )
 
     /**
-     * Constructs the main menu structure based on current runtime state.
-     *
-     * The returned menu reflects current conditions such as keyboard visibility,
-     * device lock state, access technique, camera permission, and gesture context.
-     * Items include system navigation, scanning and technique switches, gesture and
-     * media submenus, head-control toggle, favourite apps, edit actions, pause, and
-     * any user-added items from other menus.
-     *
-     * @return A MenuStructure representing the main menu configured for the current state.
+     * Builds the main menu items from current runtime state: keyboard visibility,
+     * device lock state, playback state and whether edit actions are available.
      */
-    fun buildMainMenuObject() = MenuStructure(
-        id = MenuConstants.MenuIds.MAIN_MENU,
-        items = buildDefaultItems(),
-        context = accessibilityService,
-        coroutineScope = coroutineScope
+    fun buildItems(): List<MenuItem> = listOfNotNull(
+        MenuItemRegistry.getMainMenuDefinition(MenuConstants.ItemIds.Main.SYS_BACK)?.let { def ->
+            MenuItem(
+                definition = def,
+                action = { GlobalActionManager.goBack() }
+            )
+        },
+        MenuItemRegistry.getMainMenuDefinition(MenuConstants.ItemIds.Main.SYS_HOME)?.let { def ->
+            MenuItem(
+                definition = def,
+                action = { GlobalActionManager.goHome() }
+            )
+        },
+        if (KeyboardManager.shouldShowScanKeyboardMenuItem()) {
+            MenuItemRegistry.getMainMenuDefinition(MenuConstants.ItemIds.Main.SCAN_KEYBOARD)?.let { def ->
+                MenuItem(
+                    definition = def,
+                    action = {
+                        KeyboardManager.returnToKeyboard()
+                        MenuManager.getInstance().closeMenuHierarchy()
+                    }
+                )
+            }
+        } else null,
+        gestureMenuStructure.tapMenuItem,
+        submenuLink(MenuConstants.ItemIds.Main.GESTURES, MenuId.GESTURES),
+        submenuLink(MenuConstants.ItemIds.Main.SCROLL, MenuId.SCROLL),
+        if (deviceLockObserver.isUserUnlocked()) {
+            submenuLink(MenuConstants.ItemIds.Main.FAVOURITE_APPS, MenuId.FAVOURITE_APPS)
+        } else null,
+        if (deviceLockObserver.isUserUnlocked()) {
+            submenuLink(MenuConstants.ItemIds.Main.GESTURE_PATTERNS, MenuId.GESTURE_PATTERNS)
+        } else null,
+        submenuLink(MenuConstants.ItemIds.Main.DEVICE, MenuId.DEVICE),
+        submenuLink(MenuConstants.ItemIds.Main.SWITCH_PROFILE, MenuId.SWITCH_PROFILES),
+        submenuLink(MenuConstants.ItemIds.Main.SETTINGS, MenuId.SETTINGS),
+        submenuLink(MenuConstants.ItemIds.Main.MEDIA_CONTROL, MenuId.MEDIA_CONTROL),
+        mediaPlayPauseItem(),
+        if (NodeExaminer.canPerformEditActions(GesturePoint.getPoint())) {
+            submenuLink(MenuConstants.ItemIds.Main.EDIT, MenuId.EDIT)
+        } else null,
+        submenuLink(MenuConstants.ItemIds.Main.AI, MenuId.AI),
+        MenuItemRegistry.getMainMenuDefinition(MenuConstants.ItemIds.Main.PAUSE)?.let { def ->
+            MenuItem(
+                definition = def,
+                action = { ServiceCore.getPauseManager().startPause() }
+            )
+        }
     )
+
+    private fun submenuLink(itemId: String, menuId: MenuId): MenuItem? =
+        MenuItemRegistry.getMainMenuDefinition(itemId)?.let { def ->
+            MenuItem(
+                definition = def,
+                isLinkToMenu = true,
+                action = { MenuManager.getInstance().openMenu(menuId) }
+            )
+        }
 
     /**
      * Contextual media control: pause while audio is playing, play for a
@@ -77,142 +102,4 @@ class MainMenuStructure(
             action = { AudioActionManager.togglePlayback() }
         )
     }
-
-    /**
-     * Builds the default menu items for the main menu.
-     */
-    private fun buildDefaultItems() = listOfNotNull(
-            // System navigation items - back and home
-            MenuItemRegistry.getMainMenuDefinition("sys_back")?.let { def ->
-                MenuItem(
-                    definition = def,
-                    action = { GlobalActionManager.goBack() }
-                )
-            },
-            MenuItemRegistry.getMainMenuDefinition("sys_home")?.let { def ->
-                MenuItem(
-                    definition = def,
-                    action = { GlobalActionManager.goHome() }
-                )
-            },
-            // Show "Scan Keyboard" menu item when keyboard is visible but user has escaped
-            if (KeyboardManager.shouldShowScanKeyboardMenuItem()) {
-                MenuItemRegistry.getMainMenuDefinition("scan_keyboard")?.let { def ->
-                    MenuItem(
-                        definition = def,
-                        action = {
-                            KeyboardManager.returnToKeyboard()
-                            MenuManager.getInstance().closeMenuHierarchy()
-                        }
-                    )
-                }
-            } else null,
-            gestureMenuStructure.tapMenuItem,
-            MenuItemRegistry.getMainMenuDefinition("gestures")?.let { def ->
-                MenuItem(
-                    definition = def,
-                    isLinkToMenu = true,
-                    action = { MenuManager.getInstance().openGesturesMenu() }
-                )
-            },
-            MenuItemRegistry.getMainMenuDefinition("scroll")?.let { def ->
-                MenuItem(
-                    definition = def,
-                    isLinkToMenu = true,
-                    action = { MenuManager.getInstance().openScrollMenu() }
-                )
-            },
-            if (deviceLockObserver.isUserUnlocked() == true) {
-                MenuItemRegistry.getMainMenuDefinition("favourite_apps")?.let { def ->
-                    MenuItem(
-                        definition = def,
-                        isLinkToMenu = true,
-                        action = { MenuManager.getInstance().openFavouriteAppsMenu() }
-                    )
-                }
-            } else null,
-            if (deviceLockObserver.isUserUnlocked() == true) {
-                MenuItemRegistry.getMainMenuDefinition("gesture_patterns")?.let { def ->
-                    MenuItem(
-                        definition = def,
-                        isLinkToMenu = true,
-                        action = { MenuManager.getInstance().openGesturePatternsMenu() }
-                    )
-                }
-            } else null,
-            deviceItem,
-            MenuItemRegistry.getMainMenuDefinition(MenuConstants.ItemIds.Main.SWITCH_PROFILE)?.let { def ->
-                MenuItem(
-                    definition = def,
-                    isLinkToMenu = true,
-                    action = { MenuManager.getInstance().openSwitchProfilesMenu() }
-                )
-            },
-            MenuItemRegistry.getMainMenuDefinition("settings")?.let { def ->
-                MenuItem(
-                    definition = def,
-                    isLinkToMenu = true,
-                    action = { MenuManager.getInstance().openSettingsMenu() }
-                )
-            },
-            MenuItemRegistry.getMainMenuDefinition("media_control")?.let { def ->
-                MenuItem(
-                    definition = def,
-                    isLinkToMenu = true,
-                    action = { MenuManager.getInstance().openMediaControlMenu() }
-                )
-            },
-            mediaPlayPauseItem(),
-            if (NodeExaminer.canPerformEditActions(GesturePoint.getPoint())) {
-                MenuItemRegistry.getMainMenuDefinition("edit")?.let { def ->
-                    MenuItem(
-                        definition = def,
-                        isLinkToMenu = true,
-                        action = { MenuManager.getInstance().openEditMenu() }
-                    )
-                }
-            } else null,
-            MenuItemRegistry.getMainMenuDefinition("ai")?.let { def ->
-                MenuItem(
-                    definition = def,
-                    isLinkToMenu = true,
-                    action = { MenuManager.getInstance().openAiMenu() }
-                )
-            },
-            MenuItemRegistry.getMainMenuDefinition("pause")?.let { def ->
-                MenuItem(
-                    definition = def,
-                    action = { ServiceCore.getPauseManager().startPause() }
-                )
-            }
-    )
-
-    /**
-     * Fixed navigation shown on every page. Rebuilt on each access so the
-     * dismiss entry tracks whether a HUD status message is on screen.
-     */
-    val menuManipulatorItems: List<MenuItem>
-        get() = listOfNotNull(
-        if (ServiceMessageHUD.instance.hasStatus()) {
-            MenuItem(
-                id = MenuConstants.ItemIds.Navigation.DISMISS_MESSAGE,
-                drawableId = R.drawable.ic_cancel,
-                labelResource = R.string.menu_item_dismiss_message,
-                descriptionResource = R.string.menu_item_dismiss_message_description,
-                isMenuHierarchyManipulator = true,
-                action = {
-                    ServiceMessageHUD.instance.dismissStatus()
-                    MenuManager.getInstance().closeMenuHierarchy()
-                }
-            )
-        } else null,
-        MenuItem(
-            id = MenuConstants.ItemIds.Navigation.CLOSE_MENU,
-            drawableId = R.drawable.ic_close_menu,
-            labelResource = R.string.menu_item_close_menu,
-            descriptionResource = R.string.menu_item_close_menu_description,
-            isMenuHierarchyManipulator = true,
-            action = { MenuManager.getInstance().closeMenuHierarchy() }
-        )
-    )
 }

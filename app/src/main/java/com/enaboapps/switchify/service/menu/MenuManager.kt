@@ -6,28 +6,10 @@ import com.enaboapps.switchify.service.gestures.GesturePoint
 import com.enaboapps.switchify.service.gestures.visuals.GestureTargetIndicatorController
 import com.enaboapps.switchify.service.gestures.visuals.GestureTargetIndicatorOwner
 import com.enaboapps.switchify.service.gestures.visuals.GestureTargetPoint
-import com.enaboapps.switchify.service.menu.menus.ai.AiMenu
-import com.enaboapps.switchify.service.menu.menus.actions.AccessibilityActionsMenu
-import com.enaboapps.switchify.service.menu.menus.edit.EditMenu
-import com.enaboapps.switchify.service.menu.menus.gestures.CustomGestureConfirmationMenu
-import com.enaboapps.switchify.service.menu.menus.gestures.FingerModeMenu
-import com.enaboapps.switchify.service.menu.menus.gestures.GesturePatternsMenu
-import com.enaboapps.switchify.service.menu.menus.gestures.GesturesMenu
-import com.enaboapps.switchify.service.menu.menus.gestures.SwipeGesturesMenu
-import com.enaboapps.switchify.service.menu.menus.gestures.TapAndHoldGesturesMenu
-import com.enaboapps.switchify.service.menu.menus.gestures.TapGesturesMenu
-import com.enaboapps.switchify.service.menu.menus.gestures.PinchGesturesMenu
-import com.enaboapps.switchify.service.menu.menus.main.MainMenu
-import com.enaboapps.switchify.service.menu.menus.media.MediaControlMenu
-import com.enaboapps.switchify.service.menu.menus.favouriteapps.FavouriteAppsMenu
-import com.enaboapps.switchify.service.menu.menus.switchprofiles.SwitchProfilesMenu
-import com.enaboapps.switchify.service.menu.menus.switchprofiles.SwitchProfileConfirmationMenu
-import com.enaboapps.switchify.service.menu.structure.MenuConstants
+import com.enaboapps.switchify.service.menu.menus.actions.accessibilityActionItems
+import com.enaboapps.switchify.service.menu.menus.switchprofiles.switchProfileConfirmationItems
+import com.enaboapps.switchify.service.menu.structure.MenuId
 import com.enaboapps.switchify.service.menu.structure.MenuUserItemsHelper
-import com.enaboapps.switchify.service.menu.menus.scroll.ScrollMenu
-import com.enaboapps.switchify.service.menu.menus.settings.SettingsMenu
-import com.enaboapps.switchify.service.menu.menus.system.DeviceMenu
-import com.enaboapps.switchify.service.menu.menus.system.VolumeControlMenu
 import com.enaboapps.switchify.service.scanning.ScanningManager
 import com.enaboapps.switchify.service.techniques.nodes.NodeActionTarget
 import com.enaboapps.switchify.service.techniques.nodes.NodeActionLocator
@@ -53,11 +35,6 @@ class MenuManager {
             return instance!!
         }
     }
-
-    /**
-     * List of menu state observers
-     */
-    private val menuStateObservers = mutableListOf<MenuStateObserver>()
 
     private var gestureTargetIndicator: GestureTargetIndicatorController? = null
 
@@ -118,28 +95,16 @@ class MenuManager {
     }
 
     /**
-     * This function opens the main menu
+     * Opens [menuId] built from current state. Menus that need arguments have their own open function.
      */
-    fun openMainMenu() {
-        val mainMenu = MainMenu(serviceOrNull() ?: return)
-        openMenu(mainMenu.build())
-
-    }
-
-    /**
-     * This function opens the device menu
-     */
-    fun openDeviceMenu() {
-        val deviceMenu = DeviceMenu(serviceOrNull() ?: return)
-        openMenu(deviceMenu.build())
-    }
-
-    /**
-     * This function opens the AI menu
-     */
-    fun openAiMenu() {
-        val aiMenu = AiMenu(serviceOrNull() ?: return)
-        openMenu(aiMenu.build())
+    fun openMenu(menuId: MenuId) {
+        val service = serviceOrNull() ?: return
+        val buildItems = menuId.buildItems
+        if (buildItems == null) {
+            android.util.Log.w("MenuManager", "Ignoring request to open ${menuId.storedId}: it needs arguments")
+            return
+        }
+        openMenu(Menu(service, menuId, buildItems(service), menuId.buildLeadingItems(service)).build())
     }
 
     internal fun openAccessibilityActionsMenu(locator: NodeActionLocator) {
@@ -151,18 +116,20 @@ class MenuManager {
     }
 
     private fun openResolvedAccessibilityActionsMenu(target: NodeActionTarget) {
-        val actionsMenu = AccessibilityActionsMenu(serviceOrNull() ?: return, target)
-        openMenu(actionsMenu.build())
+        openMenu(accessibilityActionsMenu(serviceOrNull() ?: return, target).build())
     }
 
     private fun replaceResolvedAccessibilityActionsMenu(target: NodeActionTarget) {
-        val actionsMenu = AccessibilityActionsMenu(serviceOrNull() ?: return, target)
-        menuHierarchy?.replaceTopMenu(actionsMenu.build())
+        menuHierarchy?.replaceTopMenu(accessibilityActionsMenu(serviceOrNull() ?: return, target).build())
     }
 
+    private fun accessibilityActionsMenu(service: SwitchifyAccessibilityService, target: NodeActionTarget) =
+        Menu(service, MenuId.ACCESSIBILITY_ACTIONS, accessibilityActionItems(target))
+
     private fun rebuildMainMenuWithoutAccessibilityActions() {
-        val mainMenu = MainMenu(serviceOrNull() ?: return, includeAccessibilityActions = false)
-        menuHierarchy?.replaceAllMenus(mainMenu.build())
+        val service = serviceOrNull() ?: return
+        val mainItems = MenuId.MAIN.buildItems?.invoke(service) ?: return
+        menuHierarchy?.replaceAllMenus(Menu(service, MenuId.MAIN, mainItems).build())
     }
 
     internal fun cancelAccessibilityActionResolution() {
@@ -196,136 +163,19 @@ class MenuManager {
         return service
     }
 
-    /**
-     * This function opens the edit menu
-     */
-    fun openEditMenu() {
-        val editMenu = EditMenu(serviceOrNull() ?: return)
-        openMenu(editMenu.build())
-    }
-
-    /**
-     * This function opens the settings menu
-     */
-    fun openSettingsMenu() {
-        val settingsMenu = SettingsMenu(serviceOrNull() ?: return)
-        openMenu(settingsMenu.build())
-    }
-
-    /**
-     * This function opens the volume control menu
-     */
-    fun openVolumeControlMenu() {
-        val volumeControlMenu = VolumeControlMenu(serviceOrNull() ?: return)
-        openMenu(volumeControlMenu.build())
-    }
-
-    /**
-     * This function opens the gestures menu
-     */
-    fun openGesturesMenu() {
-        val gesturesMenu = GesturesMenu(serviceOrNull() ?: return)
-        openMenu(gesturesMenu.build())
-    }
-
-    /**
-     * This function opens the gesture patterns menu
-     */
-    fun openGesturePatternsMenu() {
-        val gesturePatternsMenu = GesturePatternsMenu(serviceOrNull() ?: return)
-        openMenu(gesturePatternsMenu.build())
-    }
-
-    /**
-     * This function opens the media control menu
-     */
-    fun openMediaControlMenu() {
-        val mediaControlMenu = MediaControlMenu(serviceOrNull() ?: return)
-        openMenu(mediaControlMenu.build())
-    }
-
-    /**
-     * This function opens the scroll menu
-     */
-    fun openScrollMenu() {
-        val scrollMenu = ScrollMenu(serviceOrNull() ?: return)
-        openMenu(scrollMenu.build())
-    }
-
-    /**
-     * This function opens the tap menu
-     */
-    fun openTapMenu() {
-        val tapGesturesMenu = TapGesturesMenu(serviceOrNull() ?: return)
-        openMenu(tapGesturesMenu.build())
-    }
-
-    /**
-     * This function opens the tap and hold gestures menu
-     */
-    fun openTapAndHoldMenu() {
-        val tapAndHoldGesturesMenu = TapAndHoldGesturesMenu(serviceOrNull() ?: return)
-        openMenu(tapAndHoldGesturesMenu.build())
-    }
-
-    /**
-     * This function opens the swipe gestures menu
-     */
-    fun openSwipeMenu() {
-        val swipeGesturesMenu = SwipeGesturesMenu(serviceOrNull() ?: return)
-        openMenu(swipeGesturesMenu.build())
-    }
-
-    /**
-     * This function opens the pinch gestures menu
-     */
-    fun openPinchGesturesMenu() {
-        val pinchGesturesMenu = PinchGesturesMenu(serviceOrNull() ?: return)
-        openMenu(pinchGesturesMenu.build())
-    }
-
-    /**
-     * This function opens the custom gesture confirmation menu
-     */
-    fun openCustomGestureConfirmationMenu() {
-        val customGestureConfirmationMenu = CustomGestureConfirmationMenu(serviceOrNull() ?: return)
-        openMenu(customGestureConfirmationMenu.build())
-    }
-
-    /**
-     * This function opens the finger mode selection menu
-     */
-    fun openFingerModeMenu() {
-        val fingerModeMenu = FingerModeMenu(serviceOrNull() ?: return)
-        openMenu(fingerModeMenu.build())
-    }
-
-
-    /**
-     * This function opens the favourite apps menu with dynamic loading
-     */
-    fun openFavouriteAppsMenu() {
-        val favouriteAppsMenu = FavouriteAppsMenu(serviceOrNull() ?: return)
-        openMenu(favouriteAppsMenu.build())
-    }
-
-    fun openSwitchProfilesMenu() {
-        val switchProfilesMenu = SwitchProfilesMenu(serviceOrNull() ?: return)
-        openMenu(switchProfilesMenu.build())
-    }
-
     fun openSwitchProfileConfirmationMenu(profileName: String) {
-        val confirmationMenu = SwitchProfileConfirmationMenu(
-            serviceOrNull() ?: return,
-            profileName
+        val service = serviceOrNull() ?: return
+        openMenu(
+            Menu(
+                service,
+                MenuId.SWITCH_PROFILE_CONFIRMATION,
+                switchProfileConfirmationItems(service, profileName)
+            ).build()
         )
-        openMenu(confirmationMenu.build())
     }
 
     fun dismissSwitchProfileConfirmationMenu() {
-        if (getCurrentMenuView()?.menuId ==
-            MenuConstants.MenuIds.SWITCH_PROFILE_CONFIRMATION_MENU
-        ) {
+        if (getCurrentMenuView()?.menuId == MenuId.SWITCH_PROFILE_CONFIRMATION) {
             menuHierarchy?.popMenu()
         }
     }
@@ -363,9 +213,7 @@ class MenuManager {
      */
     fun closeMenuHierarchy() {
         accessibilityActionCoordinator?.cancel()
-        if (getCurrentMenuView()?.menuId ==
-            MenuConstants.MenuIds.SWITCH_PROFILE_CONFIRMATION_MENU
-        ) {
+        if (getCurrentMenuView()?.menuId == MenuId.SWITCH_PROFILE_CONFIRMATION) {
             ServiceCore.getSwitchProfileActivationCoordinator()?.cancel(
                 reason = "menu_dismissed",
                 dismissConfirmationMenu = false
@@ -385,133 +233,31 @@ class MenuManager {
     }
 
     /**
-     * Register a menu state observer
-     * @param observer The observer to register
-     */
-    fun registerMenuStateObserver(observer: MenuStateObserver) {
-        if (!menuStateObservers.contains(observer)) {
-            menuStateObservers.add(observer)
-        }
-    }
-
-    /**
-     * Unregister a menu state observer
-     * @param observer The observer to unregister
-     */
-    fun unregisterMenuStateObserver(observer: MenuStateObserver) {
-        menuStateObservers.remove(observer)
-    }
-
-    /**
-     * Notify observers that a menu was opened
+     * Record that a menu was opened
      */
     internal fun notifyMenuOpened(menuView: MenuView) {
         Logger.log(
             LogEvent.MenuOpened,
             data = mapOf(
                 "result" to "success",
-                "menu_id" to menuView.menuId
+                "menu_id" to menuView.menuId.storedId
             )
         )
-        menuStateObservers.forEach { observer ->
-            try {
-                observer.onMenuOpened(menuView)
-            } catch (e: Exception) {
-                // Log error but don't let one observer break others
-                android.util.Log.e("MenuManager", "Error notifying observer of menu opened", e)
-                Logger.log(
-                    LogEvent.MenuObserverNotifyFailed,
-                    data = mapOf(
-                        "result" to "failure",
-                        "reason" to "on_menu_opened_exception",
-                        "menu_id" to menuView.menuId,
-                        "observer" to observer::class.java.simpleName
-                    ),
-                    throwable = e
-                )
-            }
-        }
     }
 
     /**
-     * Notify observers that a menu was closed
+     * Record that a menu was closed
      */
     internal fun notifyMenuClosed(menuView: MenuView) {
-        if (menuView.menuId == MenuConstants.MenuIds.ACCESSIBILITY_ACTIONS_MENU) {
+        if (menuView.menuId == MenuId.ACCESSIBILITY_ACTIONS) {
             accessibilityActionCoordinator?.cancel()
         }
         Logger.log(
             LogEvent.MenuClosed,
             data = mapOf(
                 "result" to "success",
-                "menu_id" to menuView.menuId
+                "menu_id" to menuView.menuId.storedId
             )
         )
-        menuStateObservers.forEach { observer ->
-            try {
-                observer.onMenuClosed(menuView)
-            } catch (e: Exception) {
-                android.util.Log.e("MenuManager", "Error notifying observer of menu closed", e)
-                Logger.log(
-                    LogEvent.MenuObserverNotifyFailed,
-                    data = mapOf(
-                        "result" to "failure",
-                        "reason" to "on_menu_closed_exception",
-                        "menu_id" to menuView.menuId,
-                        "observer" to observer::class.java.simpleName
-                    ),
-                    throwable = e
-                )
-            }
-        }
-    }
-
-    /**
-     * Notify observers that menu nodes changed
-     */
-    internal fun notifyMenuNodesChanged(menuView: MenuView) {
-        menuStateObservers.forEach { observer ->
-            try {
-                observer.onMenuNodesChanged(menuView)
-            } catch (e: Exception) {
-                android.util.Log.e(
-                    "MenuManager",
-                    "Error notifying observer of menu nodes changed",
-                    e
-                )
-                Logger.log(
-                    LogEvent.MenuObserverNotifyFailed,
-                    data = mapOf(
-                        "result" to "failure",
-                        "reason" to "on_menu_nodes_changed_exception",
-                        "menu_id" to menuView.menuId,
-                        "observer" to observer::class.java.simpleName
-                    ),
-                    throwable = e
-                )
-            }
-        }
-    }
-
-    /**
-     * Notify observers that all menus were closed
-     */
-    internal fun notifyAllMenusClosed() {
-        menuStateObservers.forEach { observer ->
-            try {
-                observer.onAllMenusClosed()
-            } catch (e: Exception) {
-                android.util.Log.e("MenuManager", "Error notifying observer of all menus closed", e)
-                Logger.log(
-                    LogEvent.MenuObserverNotifyFailed,
-                    data = mapOf(
-                        "result" to "failure",
-                        "reason" to "on_all_menus_closed_exception",
-                        "observer" to observer::class.java.simpleName
-                    ),
-                    throwable = e
-                )
-            }
-        }
     }
 }

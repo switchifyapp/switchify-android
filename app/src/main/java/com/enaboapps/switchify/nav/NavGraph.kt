@@ -60,6 +60,7 @@ import com.enaboapps.switchify.screens.settings.menu.MenuCustomizationScreen
 import com.enaboapps.switchify.screens.settings.switches.actions.SwitchActionSelectionScreen
 import com.enaboapps.switchify.screens.settings.switches.LongPressActionsScreen
 import com.enaboapps.switchify.screens.stats.StatsScreen
+import com.enaboapps.switchify.service.menu.structure.MenuId
 
 /**
  * Declares the app's navigation graph and registers each route to its corresponding screen composable.
@@ -245,9 +246,9 @@ fun NavGraph(navController: NavHostController) {
             MenuCustomizationPickerScreen(navController)
         }
         composable("${NavigationRoute.MenuCustomizationEdit.name}/{menuId}") {
-            it.arguments?.getString("menuId")?.let { menuId ->
-                MenuCustomizationScreen(navController, menuId)
-            }
+            MenuId.fromStoredId(it.arguments?.getString("menuId"))
+                ?.takeIf { menuId -> menuId in MenuId.customizable }
+                ?.let { menuId -> MenuCustomizationScreen(navController, menuId) }
         }
         composable(NavigationRoute.FavouriteApps.name) {
             FavouriteAppsScreen(navController)
