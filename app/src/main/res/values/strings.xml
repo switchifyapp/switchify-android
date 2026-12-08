@@ -7,7 +7,7 @@
 
     <string name="app_description">Switchify enables you to use your device with adaptive switches. It scans your screen, allowing you to select a point to tap. You can also swipe, and do everything else you need to navigate your device. It also includes an item scan feature that allows you to navigate through items on your screen.</string>
 
-    <string name="accessibility_service_description">Switchify makes it easy to control your device with adaptive switches. It scans the screen, letting you tap, swipe, and navigate effortlessly.</string>
+    <string name="accessibility_service_description">Switch access for people with physical disabilities who cannot use the touchscreen. Switchify highlights items on screen and taps, swipes, scrolls and types for you when you press a switch or make a face gesture.</string>
 
     <!-- Gesture Lock Messages -->
     <string name="gesture_lock_enabled">Gesture lock ON - Select a gesture</string>

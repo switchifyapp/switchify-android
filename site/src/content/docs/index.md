@@ -3,7 +3,7 @@ title: Switchify
 description: Switch access for Android. Scan the screen with one or more switches or camera gestures, open a menu of everything your device can do, and control a PC from your phone.
 ---
 
-Switchify is an Android accessibility service. It lets you use a phone or tablet with one or more switches instead of, or alongside, the touchscreen. It scans the screen, you press a switch when the highlight reaches what you want, and Switchify taps, swipes, scrolls and types for you.
+Switchify is an Android accessibility service for people with physical and motor disabilities who cannot use a touchscreen reliably, and for the therapists, specialists and carers who set it up. It lets you use a phone or tablet with one or more switches instead of, or alongside, the touchscreen. It scans the screen, you press a switch when the highlight reaches what you want, and Switchify taps, swipes, scrolls and types for you.
 
 <div class="screenshots">
 <figure><img src="/screenshots/item-scan.webp" alt="Android Settings with the Google row outlined in orange by Switchify's item scan highlight" loading="lazy"><figcaption>Item scan highlights one item at a time.</figcaption></figure>
