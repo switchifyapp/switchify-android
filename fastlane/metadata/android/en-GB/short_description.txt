@@ -1,1 +1,1 @@
-Control Android with switches, face gestures and scanning.
+Switch access for people with motor disabilities who cannot use a touchscreen.

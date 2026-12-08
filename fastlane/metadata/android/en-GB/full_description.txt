@@ -1,29 +1,39 @@
-Switchify helps people with limited mobility use an Android phone or tablet with one or more switches, camera gestures or on-screen scanning. It scans the screen, you press a switch when the highlight reaches what you want, and Switchify taps, swipes, scrolls and types for you.
+Switchify is switch access for people with physical and motor disabilities who cannot use a touchscreen reliably, or at all. This includes people with spinal cord injury, cerebral palsy, motor neurone disease (ALS), muscular dystrophy, multiple sclerosis, stroke, or limited hand or arm movement for any other reason. It is also used by the occupational therapists, speech and language therapists, assistive technology specialists and carers who set up devices for them.
+
+Instead of touching the screen, you press a switch: an adaptive button, a key, or a movement of your face. Switchify highlights the items on screen one at a time. When the highlight reaches what you want, you press your switch and Switchify taps, swipes, scrolls or types for you.
 
 WAYS TO PRESS
-Use adaptive switches, Bluetooth buttons, any key on an external keyboard, or the buttons of a joystick or game controller (and its sticks on Android 14 and later). Or use the front camera: a smile, a blink, a left or right wink, a pucker or a head turn can act as a switch. Camera gesture recognition runs on your device.
+Use adaptive switches, Bluetooth buttons, any key on an external keyboard, or the buttons of a joystick or game controller (and its sticks on Android 14 and later). If you cannot press a button, use the front camera: a smile, a blink, a left or right wink, a pucker or a head turn can act as a switch. Camera gesture recognition runs on your device.
 
 THREE WAYS TO REACH ANYTHING ON SCREEN
 • Item scan highlights the buttons, links and fields one by one
 • Point scan lands on an exact spot with moving lines
 • Radar sweeps a line around the screen
-Scanning can run by itself or move only when you press. Every speed, delay and highlight colour is adjustable.
+Scanning can run by itself for people who use a single switch, or move only when you press for people who use two or more. Every speed, delay and highlight colour is adjustable to match how quickly and accurately you can press.
 
-ONE MENU FOR EVERYTHING
-Tap, double tap, tap and hold, drag, swipe, pinch and scroll. Go Home or Back, open recent apps, notifications and quick settings, control volume and media, lock the screen, take a screenshot and launch favourite apps. Record custom gestures and replay them later. Hide the menu items you do not use and reorder the rest.
+ONE MENU FOR EVERY TOUCH GESTURE
+Tap, double tap, tap and hold, drag, swipe, pinch and scroll. Go Home or Back, open recent apps, notifications and quick settings, control volume and media, lock the screen, take a screenshot and launch favourite apps. Record custom gestures and replay them later. Hide the menu items you do not use and reorder the rest so common actions take fewer presses.
 
 TYPE WITH YOUR SWITCH
 Switchify scans whatever on-screen keyboard you already use.
 
 MADE TO FIT YOU
-Switch profiles, gesture lock, gesture repeat, pause mode and menu size options help you adapt Switchify to your routine.
+Switch profiles, gesture lock, gesture repeat, pause mode and menu size options help you adapt Switchify to your abilities and routine.
 
 FREE AND PRO
-Every feature is in the free version. The accessibility service stops after one hour per session and can be restarted as often as you like. Pro removes that limit and unlocks the on-device AI features: Reply Drafter suggests replies to what is on screen, and Screen Highlights pulls out links, phone numbers, dates and addresses for you to copy. The AI model runs entirely on your device.
+Every switch access feature is in the free version. The accessibility service stops after one hour per session and can be restarted as often as you like. Pro removes that limit and adds two on-device AI features that save switch presses: Reply Drafter suggests replies to what is on screen so you do not have to type them letter by letter, and Screen Highlights pulls out links, phone numbers, dates and addresses so you can copy them in one step. These run only when you choose them from the menu, and the AI model runs entirely on your device.
+
+HOW SWITCHIFY USES THE ACCESSIBILITY SERVICE
+Switchify is an accessibility tool. It uses Android's AccessibilityService API so that people who cannot touch the screen can still use their device:
+• It reads the layout of the screen to find the buttons, links and fields that can be highlighted and selected
+• It listens for key presses from your switch
+• It performs taps, swipes, scrolls and system actions such as Home and Back when you select them
+• It takes a screenshot only when you choose Take Screenshot, Reply Drafter or Screen Highlights from the menu
+You turn the service on yourself in Android Settings and can turn it off there at any time. Switchify never sends the content of your screen off your device, and it does not block, hide or change other apps.
 
 YOUR ACCOUNT, YOUR DATA
-An account is optional. Sign in to sync your settings to another device. Diagnostic data is only sent if you turn it on, and Switchify never sends the content of your screen.
+An account is optional. Sign in to sync your settings to another device. Diagnostic data is only sent if you turn it on.
 
-Switchify uses Android's Accessibility Service API to read what is on screen and perform actions for you. It needs Android 10 or later and is open source under the AGPL-3.0.
+Switchify needs Android 10 or later and is open source under the AGPL-3.0.
 
 User guide: https://android.theswitchify.app
