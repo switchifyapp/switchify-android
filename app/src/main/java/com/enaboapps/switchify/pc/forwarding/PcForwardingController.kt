@@ -92,8 +92,9 @@ data class PcForwardingState(
 
     val notice: PcForwardingMessage?
         get() = when {
-            running || loading || switches.isEmpty() || message == PcForwardingMessage.SelectionSaveFailed -> message
+            running || loading || switches.isEmpty() -> message
             external.isEmpty() -> PcForwardingMessage.CaptureUnavailable
+            message == PcForwardingMessage.SelectionSaveFailed -> message
             assigned.isEmpty() -> PcForwardingMessage.AssignmentRequired
             tooManyAssignments || message == PcForwardingMessage.CaptureUnavailable -> null
             else -> message

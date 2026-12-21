@@ -196,6 +196,17 @@ class PcForwardingControllerTest {
     }
 
     @Test
+    fun aFailedSaveIsShownUnlessNoSwitchesAreAvailable() {
+        val unsaved = PcForwardingState(
+            switches = pcSwitches,
+            external = listOf(PcExternalSwitch(20, "Switch 1")),
+            message = PcForwardingMessage.SelectionSaveFailed
+        )
+        assertEquals(PcForwardingMessage.SelectionSaveFailed, unsaved.notice)
+        assertEquals(PcForwardingMessage.CaptureUnavailable, unsaved.copy(external = emptyList()).notice)
+    }
+
+    @Test
     fun stopsAskingForSwitchesOnceTheyAreAvailable() = runTest {
         val h = scanningHarness(this)
         val available = h.bridge.value
