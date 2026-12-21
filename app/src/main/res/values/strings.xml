@@ -1391,7 +1391,7 @@
     <string name="pc_forwarding_stop">Stop using PC switches</string>
     <string name="pc_forwarding_settings_title">Settings</string>
     <string name="pc_forwarding_hold_to_stop_title">Forwarding hold to stop</string>
-    <string name="pc_forwarding_hold_to_stop_summary">How long a physical switch must be held to stop forwarding. With Switchify scanning, shorter holds run the PC\'s hold actions.</string>
+    <string name="pc_forwarding_hold_to_stop_summary">Choose how long to hold a switch to stop PC Switches. Shorter holds can run hold actions set on the PC.</string>
     <plurals name="duration_seconds">
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d seconds</item>

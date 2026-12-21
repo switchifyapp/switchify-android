@@ -323,6 +323,13 @@ class PcForwardingSessionTest {
         val raw = """{"blue":24,"red":"25","":20,"invalid":-1}"""
         assertEquals(mapOf("blue" to 24), PcForwardingPreferences.decodeAssignments(raw))
         assertTrue(PcForwardingPreferences.decodeAssignments("broken").isEmpty())
+        assertTrue(PcForwardingPreferences.decodeAssignments(42).isEmpty())
+    }
+
+    @Test
+    fun keepsOnlyUnambiguousSavedAssignments() {
+        val raw = """{"left":20,"right":20,"head":24}"""
+        assertEquals(mapOf("head" to 24), PcForwardingPreferences.decodeAssignments(raw))
     }
 
     @Test

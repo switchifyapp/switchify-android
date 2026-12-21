@@ -18,15 +18,19 @@ interface PcForwardingPreferenceStore {
 object PcForwardingPreferences {
     val HOLD_TO_STOP_OPTIONS_MS = listOf(3_000L, 5_000L, 8_000L)
 
-    fun decodeAssignments(raw: String): Map<String, Int> {
+    fun decodeAssignments(raw: Any?): Map<String, Int> {
+        if (raw !is String) return emptyMap()
         return try {
             val values = JSONObject(raw)
-            buildMap<String, Int> {
+            val saved = buildMap<String, Int> {
                 for (id in values.keys()) {
                     val code = values.opt(id) as? Int ?: continue
                     if (id.isNotBlank() && code > 0) put(id, code)
                 }
             }
+            // JSON object order cannot tell us which assignment the user intended.
+            val counts = saved.values.groupingBy { it }.eachCount()
+            saved.filterValues { counts[it] == 1 }
         } catch (_: JSONException) {
             // A corrupt mapping must leave every switch unassigned until the user chooses again.
             emptyMap()
@@ -42,7 +46,7 @@ class SharedPreferencesPcForwardingPreferenceStore(context: Context) : PcForward
 
     override fun holdToStopMs(): Long =
         PcForwardingPreferences.normalizeHoldToStop(
-            preferences.getLong(HOLD_TO_STOP_KEY, PcForwardingController.DEFAULT_HOLD_TO_STOP_MS)
+            preferences.all[HOLD_TO_STOP_KEY] as? Long ?: PcForwardingController.DEFAULT_HOLD_TO_STOP_MS
         )
 
     override fun setHoldToStopMs(value: Long) {
@@ -50,8 +54,7 @@ class SharedPreferencesPcForwardingPreferenceStore(context: Context) : PcForward
     }
 
     override fun assignments(desktopId: String): Map<String, Int> {
-        val raw = preferences.getString(ASSIGNMENTS_PREFIX + desktopId, null) ?: return emptyMap()
-        return PcForwardingPreferences.decodeAssignments(raw)
+        return PcForwardingPreferences.decodeAssignments(preferences.all[ASSIGNMENTS_PREFIX + desktopId])
     }
 
     override fun saveAssignments(desktopId: String, assignments: Map<String, Int>) {
