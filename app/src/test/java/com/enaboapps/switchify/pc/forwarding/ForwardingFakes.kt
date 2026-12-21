@@ -94,12 +94,13 @@ internal data class SentCommand(val type: String, val payload: Map<String, Any?>
 
 internal class FakeConnection(var response: PcResponse? = catalog(scanningProfile)) : PcForwardingConnection {
     val requests = mutableListOf<PcCommand>()
+    val pages = ArrayDeque<PcResponse?>()
     val sent = mutableListOf<SentCommand>()
     var onSend: suspend (PcCommand, PcResponseMode) -> Boolean = { _, _ -> true }
 
     override suspend fun request(command: PcCommand, responseMode: PcResponseMode): PcResponse? {
         requests += command
-        return response
+        return if (pages.isEmpty()) response else pages.removeFirst()
     }
 
     override suspend fun send(command: PcCommand, responseMode: PcResponseMode): Boolean {

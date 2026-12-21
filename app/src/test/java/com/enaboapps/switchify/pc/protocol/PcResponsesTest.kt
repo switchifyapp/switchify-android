@@ -117,11 +117,18 @@ class PcResponsesTest {
     @Test
     fun parsesPcSwitchesAndRejectsDuplicateOrMalformedEntries() {
         val entry = """{"id":"abc","name":"Blue","action":"Select"}"""
-        fun parse(entries: String) = PcResponses.parseResponse(
-            """{"type":"switch.profile.list","id":"pc","ok":true,"error":null,"payload":{"catalogRevision":1,"profiles":[],"pcSwitches":[$entries]}}"""
+        fun parse(entries: String, extra: String = "") = PcResponses.parseResponse(
+            """{"type":"switch.profile.list","id":"pc","ok":true,"error":null,"payload":{"catalogRevision":1,"profiles":[],"pcSwitches":[$entries]$extra}}"""
         )
         val response = parse(entry) as PcResponse.SwitchProfileCatalog
         assertEquals(listOf(PcSwitch("abc", "Blue", "Select")), response.catalog.pcSwitches)
+        val offset = ""","nextPcSwitchOffset":"""
+        val paged = parse(entry, offset + 1) as PcResponse.SwitchProfileCatalog
+        assertEquals(1, paged.catalog.nextPcSwitchOffset)
+        for (invalid in listOf("0", "-1", "128", "1.5", "null", "true", "\"1\"")) {
+            assertEquals(PcResponse.Invalid, parse(entry, offset + invalid))
+        }
+        assertEquals(PcResponse.Invalid, parse("", offset + 1))
         assertEquals(PcResponse.Invalid, parse("$entry,$entry"))
         val tooMany = (1..9).joinToString(",") { entry.replace("abc", it.toString()) }
         assertEquals(PcResponse.Invalid, parse(tooMany))
