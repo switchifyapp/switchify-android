@@ -234,18 +234,24 @@ private fun ForwardingBody(
 @Composable
 private fun SwitchAssignment(pc: PcSwitch, state: PcForwardingState, onAssign: (String, Int?) -> Unit) {
     var choosing by remember(pc.id, state.loading) { mutableStateOf(false) }
-    val selected = state.external.firstOrNull { it.keyCode == state.assignments[pc.id] }
+    val savedCode = state.assignments[pc.id]
+    val selected = state.external.firstOrNull { it.keyCode == savedCode }
     val unassigned = stringResource(R.string.pc_switches_unassigned)
+    val label = when {
+        savedCode == null -> unassigned
+        selected == null -> stringResource(R.string.pc_switches_unavailable)
+        else -> selected.name
+    }
     Panel(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(Dimens.spaceM)) {
             Text(pc.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             Text(stringResource(R.string.pc_switches_press, pc.action))
             TextButton(
                 onClick = { choosing = true },
-                enabled = !state.loading && state.external.isNotEmpty(),
+                enabled = !state.loading && (savedCode != null || state.external.isNotEmpty()),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(R.string.pc_switches_assignment, pc.name, selected?.name ?: unassigned))
+                Text(stringResource(R.string.pc_switches_assignment, pc.name, label))
             }
         }
     }

@@ -46,6 +46,20 @@ class PcForwardingControllerTest {
         scope.harness(noAckCommands = listOf(PcCommandTypes.SWITCH_EDGE), switchScanning = true, connection = connection)
 
     @Test
+    fun clearsAnUnavailableAssignmentWithoutAnyExternalSwitches() = runTest {
+        val h = scanningHarness(this)
+        h.bridge.value = PcSwitchBridgeSnapshot(true, emptyList())
+        h.controller.loadSwitches(mapOf("pc-1" to 20))
+        val before = h.controller.state.value
+        assertTrue(before.assigned.isEmpty())
+        assertTrue(before.canAssign("pc-1", null))
+        var saved = before.assignments
+        h.controller.assign("pc-1", null) { saved = it }
+        assertTrue(saved.isEmpty())
+        assertTrue(h.controller.state.value.assignments.isEmpty())
+    }
+
+    @Test
     fun stopsAScanningSessionOnHoldToStopWithoutSendingASelectingRelease() = runTest {
         val h = scanningHarness(this)
         h.controller.loadSwitches(assignments)

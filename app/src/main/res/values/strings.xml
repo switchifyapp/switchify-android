@@ -1382,6 +1382,7 @@
         <item quantity="other">Your switches are controlling %1$s and scanning is stopped on your phone. Hold any forwarded switch for %2$d seconds to stop forwarding.</item>
     </plurals>
     <string name="pc_switches_refresh">Refresh PC switches</string>
+    <string name="pc_switches_unavailable">Assigned switch unavailable</string>
     <string name="pc_switches_unassigned">Not assigned</string>
     <string name="pc_switches_press">Press action: %1$s</string>
     <string name="pc_switches_assignment">Android switch for %1$s: %2$s</string>
