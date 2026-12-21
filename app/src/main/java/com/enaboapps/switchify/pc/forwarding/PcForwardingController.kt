@@ -92,11 +92,11 @@ data class PcForwardingState(
 
     val notice: PcForwardingMessage?
         get() = when {
-            running || loading || switches.isEmpty() -> message
+            running || loading || switches.isEmpty() || message == PcForwardingMessage.SelectionSaveFailed -> message
             external.isEmpty() -> PcForwardingMessage.CaptureUnavailable
-            message != null -> message
             assigned.isEmpty() -> PcForwardingMessage.AssignmentRequired
-            else -> null
+            tooManyAssignments || message == PcForwardingMessage.CaptureUnavailable -> null
+            else -> message
         }
 
     fun pcSwitchFor(keyCode: Int): PcSwitch? = switches.firstOrNull { assignments[it.id] == keyCode }
@@ -265,7 +265,13 @@ class PcForwardingController(
         val currentState = state.value
         if (currentState.loading || currentState.switches.isEmpty()) return false
         if (!snapshot.captureAvailable || snapshot.externalSwitches.isEmpty()) {
-            set { copy(phase = PcForwardingPhase.Failed, message = PcForwardingMessage.CaptureUnavailable) }
+            set {
+                copy(
+                    phase = PcForwardingPhase.Failed,
+                    external = snapshot.externalSwitches,
+                    message = PcForwardingMessage.CaptureUnavailable
+                )
+            }
             return false
         }
         val updated = currentState.copy(external = snapshot.externalSwitches)
