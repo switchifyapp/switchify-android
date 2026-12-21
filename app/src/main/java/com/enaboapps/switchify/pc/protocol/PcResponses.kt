@@ -113,7 +113,8 @@ data class PcSwitch(val id: String, val name: String, val action: String)
 data class PcSwitchProfileCatalog(
     val catalogRevision: Long,
     val profiles: List<PcSwitchProfile>,
-    val pcSwitches: List<PcSwitch>? = null
+    val pcSwitches: List<PcSwitch>? = null,
+    val nextPcSwitchOffset: Int? = null
 )
 
 sealed class PcResponse {
@@ -228,7 +229,13 @@ object PcResponses {
         val switches = if (payload.has("pcSwitches")) {
             parsePcSwitches(payload.optJSONArray("pcSwitches") ?: return null) ?: return null
         } else null
-        return PcSwitchProfileCatalog(revision, profiles, switches)
+        val nextOffset = if (payload.has("nextPcSwitchOffset")) {
+            if (switches.isNullOrEmpty()) return null
+            val offset = payload.opt("nextPcSwitchOffset") as? Int ?: return null
+            if (offset !in 1 until PcCommands.MAX_CATALOG_SWITCHES) return null
+            offset
+        } else null
+        return PcSwitchProfileCatalog(revision, profiles, switches, nextOffset)
     }
 
     private fun parsePcSwitches(entries: JSONArray): List<PcSwitch>? {

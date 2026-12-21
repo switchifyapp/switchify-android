@@ -145,13 +145,17 @@ object PcCommands {
     fun windowControl(action: String) = PcCommand(PcCommandTypes.WINDOW_CONTROL, linkedMapOf("action" to action))
 
     const val MAX_SWITCHES = 8
+    const val MAX_CATALOG_SWITCHES = 128
     const val SCANNING_PROFILE = "builtin.switchify-scanning"
     const val SCANNING_VERSION = 1L
 
-    fun switchProfileList() = PcCommand(
-        PcCommandTypes.SWITCH_PROFILE_LIST,
-        linkedMapOf("includeScanning" to true, "includePcSwitches" to true)
-    )
+    fun switchProfileList(offset: Int = 0): PcCommand {
+        require(offset in 0 until MAX_CATALOG_SWITCHES)
+        val payload = linkedMapOf<String, Any>("includeScanning" to true, "includePcSwitches" to true)
+        // Older PCs reject unknown fields on the initial request.
+        if (offset > 0) payload["pcSwitchOffset"] = offset
+        return PcCommand(PcCommandTypes.SWITCH_PROFILE_LIST, payload)
+    }
 
     fun switchSessionStart(sessionId: String, switchIds: List<String>): PcCommand {
         require(switchIds.size in 1..MAX_SWITCHES && switchIds.distinct().size == switchIds.size)

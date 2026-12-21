@@ -45,6 +45,81 @@ class PcForwardingControllerTest {
     private fun scanningHarness(scope: TestScope, connection: FakeConnection = FakeConnection(catalog(scanningProfile))) =
         scope.harness(noAckCommands = listOf(PcCommandTypes.SWITCH_EDGE), switchScanning = true, connection = connection)
 
+    private fun page(offset: Int, next: Int?) = PcResponse.SwitchProfileCatalog(
+        "catalog",
+        PcSwitchProfileCatalog(
+            1, listOf(scanningProfile),
+            pcSwitches.mapIndexed { index, pc -> pc.copy(id = "pc-" + (offset + index + 1)) },
+            next
+        )
+    )
+
+    @Test
+    fun loadsAllPagesInOrderAndLimitsAssignmentsToEight() = runTest {
+        val h = scanningHarness(this)
+        val offsets = (0 until 128 step 8).toList()
+        offsets.forEach { offset -> h.connection.pages.add(page(offset, (offset + 8).takeIf { it < 128 })) }
+        h.controller.loadSwitches(assignments)
+        val state = h.controller.state.value
+        assertEquals((1..128).map { "pc-$it" }, state.switches.map { it.id })
+        assertEquals(offsets, h.connection.requests.map { it.payload["pcSwitchOffset"] ?: 0 })
+        assertFalse(state.canAssign("pc-128", 29))
+        h.controller.assign("pc-128", 20) {}
+        assertTrue(h.controller.start())
+        val start = h.connection.of("switch.session.start").single().payload
+        assertEquals((2..8).map { "pc-$it" } + "pc-128", start["switchIds"])
+        h.controller.cleanup()
+    }
+
+    @Test
+    fun keepsRestoredAssignmentsUntilTheUserClearsTheExtraSwitch() = runTest {
+        val h = scanningHarness(this)
+        h.connection.pages.add(page(0, 8))
+        h.connection.pages.add(page(8, null))
+        val saved = assignments + ("pc-9" to 28)
+        h.controller.loadSwitches(saved)
+        assertTrue(h.controller.state.value.tooManyAssignments)
+        assertFalse(h.controller.start())
+        assertEquals(saved, h.controller.state.value.assignments)
+        h.controller.assign("pc-9", null) { assertEquals(assignments, it) }
+        assertFalse(h.controller.state.value.tooManyAssignments)
+        assertTrue(h.controller.start())
+        h.controller.cleanup()
+    }
+
+    @Test
+    fun acceptsAShortPageOnlyAtTheEndOfTheList() = runTest {
+        val second = page(8, null)
+        for (next in listOf(9, null)) {
+            val h = scanningHarness(this)
+            h.connection.pages.add(page(0, 8))
+            h.connection.pages.add(second.copy(catalog = second.catalog.copy(
+                pcSwitches = second.catalog.pcSwitches?.take(1),
+                nextPcSwitchOffset = next
+            )))
+            h.controller.loadSwitches(assignments)
+            assertEquals(2, h.connection.requests.size)
+            assertEquals(if (next == null) 9 else 0, h.controller.state.value.switches.size)
+        }
+    }
+
+    @Test
+    fun rejectsMissingDuplicateOrOutOfSequencePagesWithoutPublishingPartialResults() = runTest {
+        val second = page(8, null)
+        val changed = second.copy(catalog = second.catalog.copy(catalogRevision = 2))
+        for (invalid in listOf(null, page(0, null), page(8, 8), page(8, 17), changed)) {
+            val h = scanningHarness(this)
+            h.connection.pages.add(page(0, 8))
+            h.connection.pages.add(invalid)
+            h.controller.loadSwitches(assignments)
+            val state = h.controller.state.value
+            assertEquals(PcForwardingPhase.Failed, state.phase)
+            assertTrue(state.switches.isEmpty())
+            assertEquals(assignments, state.assignments)
+            assertEquals(2, h.connection.requests.size)
+        }
+    }
+
     @Test
     fun clearsAnUnavailableAssignmentWithoutAnyExternalSwitches() = runTest {
         val h = scanningHarness(this)

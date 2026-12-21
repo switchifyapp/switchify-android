@@ -186,8 +186,9 @@ private fun ForwardingBody(
                 style = MaterialTheme.typography.titleLarge
             )
             Text(
-                text = when (state.phase) {
-                    PcForwardingPhase.Active -> pluralStringResource(R.plurals.pc_forwarding_active_body, seconds, pcName, seconds)
+                text = when {
+                    state.phase == PcForwardingPhase.Active -> pluralStringResource(R.plurals.pc_forwarding_active_body, seconds, pcName, seconds)
+                    state.tooManyAssignments -> stringResource(R.string.pc_switches_too_many, PcCommands.MAX_SWITCHES)
                     else -> stringResource(R.string.pc_forwarding_idle_body, pcName)
                 },
                 style = MaterialTheme.typography.bodyMedium

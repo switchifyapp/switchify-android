@@ -83,6 +83,9 @@ data class PcForwardingState(
             external.any { it.keyCode == code }
         }
 
+    val tooManyAssignments: Boolean
+        get() = assigned.size > PcCommands.MAX_SWITCHES
+
     fun canAssign(id: String, code: Int?): Boolean {
         if (running || loading || switches.none { it.id == id }) return false
         if (code == null) return true
@@ -127,16 +130,8 @@ class PcForwardingController(
     suspend fun loadSwitches(saved: Map<String, Int>) {
         if (disposed || state.value.running || state.value.loading) return
         set { copy(loading = true, message = null) }
-        val catalog = if (GENERIC_COMMANDS.all(pointerProfile.capabilities::supports)) {
-            (requestSafely(PcCommands.switchProfileList()) as? PcResponse.SwitchProfileCatalog)?.catalog
-        } else null
+        val switches = requestSwitches()
         if (disposed) return
-        val switches = catalog?.pcSwitches?.takeIf {
-            catalog.profiles.any { profile ->
-                profile.kind == PcSwitchProfileKind.Scanning && profile.id == PcCommands.SCANNING_PROFILE &&
-                    profile.version == PcCommands.SCANNING_VERSION
-            }
-        }
         val snapshot = bridge.snapshot()
         set {
             PcForwardingState(
@@ -151,6 +146,31 @@ class PcForwardingController(
                 }
             )
         }
+    }
+
+    private suspend fun requestSwitches(): List<PcSwitch>? {
+        if (!GENERIC_COMMANDS.all(pointerProfile.capabilities::supports)) return null
+        val switches = mutableListOf<PcSwitch>()
+        val ids = mutableSetOf<String>()
+        var revision: Long? = null
+        while (!disposed) {
+            val response = requestSafely(PcCommands.switchProfileList(switches.size))
+            val catalog = (response as? PcResponse.SwitchProfileCatalog)?.catalog ?: return null
+            if (revision != null && revision != catalog.catalogRevision) return null
+            revision = catalog.catalogRevision
+            val supportsScanning = catalog.profiles.any { profile ->
+                profile.kind == PcSwitchProfileKind.Scanning && profile.id == PcCommands.SCANNING_PROFILE &&
+                    profile.version == PcCommands.SCANNING_VERSION
+            }
+            if (!supportsScanning) return null
+            val page = catalog.pcSwitches ?: return null
+            if (page.isEmpty() && switches.isNotEmpty()) return null
+            if (switches.size + page.size > PcCommands.MAX_CATALOG_SWITCHES || page.any { !ids.add(it.id) }) return null
+            switches.addAll(page)
+            val next = catalog.nextPcSwitchOffset ?: return switches
+            if (page.size != PcCommands.MAX_SWITCHES || next != switches.size || next >= PcCommands.MAX_CATALOG_SWITCHES) return null
+        }
+        return null
     }
 
     fun assign(id: String, code: Int?, save: (Map<String, Int>) -> Unit) {
@@ -231,10 +251,11 @@ class PcForwardingController(
             set { copy(phase = PcForwardingPhase.Failed, message = PcForwardingMessage.CaptureUnavailable) }
             return false
         }
-        val assigned = currentState.copy(external = snapshot.externalSwitches).assigned
+        val updated = currentState.copy(external = snapshot.externalSwitches)
+        val assigned = updated.assigned
         val codes = assigned.map { currentState.assignments.getValue(it.id) }
         if (assigned.size !in 1..PcCommands.MAX_SWITCHES || codes.distinct().size != codes.size) {
-            set { copy(external = snapshot.externalSwitches, message = PcForwardingMessage.AssignmentRequired) }
+            set { updated.copy(message = if (updated.tooManyAssignments) null else PcForwardingMessage.AssignmentRequired) }
             return false
         }
         set { copy(phase = PcForwardingPhase.Starting, message = null) }
