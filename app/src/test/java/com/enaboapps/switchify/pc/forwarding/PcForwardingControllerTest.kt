@@ -157,6 +157,21 @@ class PcForwardingControllerTest {
         rejected.controller.loadSwitches(assignments)
         assertFalse(rejected.controller.start())
         assertTrue(rejected.controller.state.value.canRefresh)
+        rejected.controller.assign("pc-1", null) {}
+        assertTrue(rejected.controller.state.value.canRefresh)
+    }
+
+    @Test
+    fun explainsThatSwitchesAreUnavailableAfterTheServiceStops() = runTest {
+        val h = scanningHarness(this)
+        h.controller.loadSwitches(assignments)
+        assertTrue(h.controller.start())
+        h.bridge.emit(PcSwitchBridgeEvent.Revoked(41))
+        h.bridge.emit(PcSwitchBridgeEvent.Snapshot(PcSwitchBridgeSnapshot.Unavailable))
+        runCurrent()
+        assertEquals(PcForwardingMessage.Revoked, h.controller.state.value.message)
+        assertEquals(PcForwardingMessage.CaptureUnavailable, h.controller.state.value.notice)
+        h.controller.cleanup()
     }
 
     @Test

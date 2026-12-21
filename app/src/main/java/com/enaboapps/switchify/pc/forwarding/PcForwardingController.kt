@@ -87,13 +87,14 @@ data class PcForwardingState(
         get() = !running && !loading && assigned.size in 1..PcCommands.MAX_SWITCHES
 
     val canRefresh: Boolean
-        get() = !running && !loading && (switches.isEmpty() || message == PcForwardingMessage.StartFailed)
+        get() = !running && !loading &&
+            (switches.isEmpty() || (phase == PcForwardingPhase.Failed && external.isNotEmpty()))
 
     val notice: PcForwardingMessage?
         get() = when {
-            message != null -> message
-            running || loading || switches.isEmpty() -> null
+            running || loading || switches.isEmpty() -> message
             external.isEmpty() -> PcForwardingMessage.CaptureUnavailable
+            message != null -> message
             assigned.isEmpty() -> PcForwardingMessage.AssignmentRequired
             else -> null
         }
