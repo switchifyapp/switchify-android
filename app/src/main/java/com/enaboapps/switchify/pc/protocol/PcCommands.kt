@@ -58,8 +58,6 @@ object PcCommandTypes {
     const val SWITCH_EDGE = "switch.edge"
     const val SWITCH_SYNC = "switch.sync"
     const val SWITCH_SESSION_STOP = "switch.session.stop"
-    const val GRID_SWITCH_SET = "grid.switch.set"
-    const val GRID_SWITCH_SYNC = "grid.switch.sync"
     const val PAIRING_REQUEST = "pairing.request"
 }
 
@@ -146,22 +144,29 @@ object PcCommands {
 
     fun windowControl(action: String) = PcCommand(PcCommandTypes.WINDOW_CONTROL, linkedMapOf("action" to action))
 
-    fun switchProfileList(includeScanning: Boolean) = PcCommand(
+    const val MAX_SWITCHES = 8
+    const val SCANNING_PROFILE = "builtin.switchify-scanning"
+    const val SCANNING_VERSION = 1L
+
+    fun switchProfileList() = PcCommand(
         PcCommandTypes.SWITCH_PROFILE_LIST,
-        if (includeScanning) linkedMapOf("includeScanning" to true) else emptyMap()
+        linkedMapOf("includeScanning" to true, "includePcSwitches" to true)
     )
 
-    fun isValidProfileVersion(profileVersion: Long): Boolean = profileVersion in 1L..MAX_PROFILE_VERSION
-
-    fun switchSessionStart(sessionId: String, profileId: String, profileVersion: Long, switchCount: Int) = PcCommand(
-        PcCommandTypes.SWITCH_SESSION_START,
-        linkedMapOf(
-            "sessionId" to sessionId,
-            "profileId" to profileId,
-            "profileVersion" to profileVersion,
-            "switchCount" to switchCount
+    fun switchSessionStart(sessionId: String, switchIds: List<String>): PcCommand {
+        require(switchIds.size in 1..MAX_SWITCHES && switchIds.distinct().size == switchIds.size)
+        require(switchIds.none { it.isBlank() })
+        return PcCommand(
+            PcCommandTypes.SWITCH_SESSION_START,
+            linkedMapOf(
+                "sessionId" to sessionId,
+                "profileId" to SCANNING_PROFILE,
+                "profileVersion" to SCANNING_VERSION,
+                "switchCount" to switchIds.size,
+                "switchIds" to switchIds.toList()
+            )
         )
-    )
+    }
 
     fun switchEdge(switchId: Int, down: Boolean, sessionId: String, sequence: Long) = PcCommand(
         PcCommandTypes.SWITCH_EDGE,
@@ -178,23 +183,8 @@ object PcCommands {
         linkedMapOf("sessionId" to sessionId, "sequence" to sequence)
     )
 
-    fun gridSwitchSet(switchId: Int, down: Boolean, sessionId: String? = null, sequence: Long? = null): PcCommand {
-        val payload = linkedMapOf<String, Any?>("switchId" to switchId, "state" to switchState(down))
-        if (sessionId != null && sequence != null) {
-            payload["sessionId"] = sessionId
-            payload["sequence"] = sequence
-        }
-        return PcCommand(PcCommandTypes.GRID_SWITCH_SET, payload)
-    }
-
-    fun gridSwitchSync(sessionId: String, sequence: Long, pressedSwitchIds: List<Int>) = PcCommand(
-        PcCommandTypes.GRID_SWITCH_SYNC,
-        linkedMapOf("sessionId" to sessionId, "sequence" to sequence, "pressedSwitchIds" to pressedSwitchIds)
-    )
-
     private fun switchState(down: Boolean) = if (down) "down" else "up"
 
-    const val MAX_PROFILE_VERSION = 0xFFFF_FFFFL
 }
 
 object PcMessages {

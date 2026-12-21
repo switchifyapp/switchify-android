@@ -59,20 +59,15 @@ class PcCommandsTest {
             PcCommands.modifierDown(PcModifierKey.Shift) to ("keyboard.modifierDown" to "{\"key\":\"Shift\"}"),
             PcCommands.modifierUp(PcModifierKey.Shift) to ("keyboard.modifierUp" to "{\"key\":\"Shift\"}"),
             PcCommands.windowControl("minimize") to ("window.control" to "{\"action\":\"minimize\"}"),
-            PcCommands.switchProfileList(false) to ("switch.profile.list" to "{}"),
-            PcCommands.switchProfileList(true) to ("switch.profile.list" to "{\"includeScanning\":true}"),
-            PcCommands.switchSessionStart(SESSION, "keyboard", 2L, 3) to
-                ("switch.session.start" to "{\"sessionId\":\"$SESSION\",\"profileId\":\"keyboard\",\"profileVersion\":2,\"switchCount\":3}"),
+            PcCommands.switchProfileList() to
+                ("switch.profile.list" to """{"includeScanning":true,"includePcSwitches":true}"""),
+            PcCommands.switchSessionStart(SESSION, listOf("two", "one")) to
+                ("switch.session.start" to """{"sessionId":"$SESSION","profileId":"builtin.switchify-scanning","profileVersion":1,"switchCount":2,"switchIds":["two","one"]}"""),
             PcCommands.switchEdge(1, true, SESSION, 5) to
                 ("switch.edge" to "{\"switchId\":1,\"state\":\"down\",\"sessionId\":\"$SESSION\",\"sequence\":5}"),
             PcCommands.switchSync(SESSION, 6, listOf(1, 3)) to
                 ("switch.sync" to "{\"sessionId\":\"$SESSION\",\"sequence\":6,\"pressedSwitchIds\":[1,3]}"),
             PcCommands.switchSessionStop(SESSION, 7) to ("switch.session.stop" to "{\"sessionId\":\"$SESSION\",\"sequence\":7}"),
-            PcCommands.gridSwitchSet(2, false) to ("grid.switch.set" to "{\"switchId\":2,\"state\":\"up\"}"),
-            PcCommands.gridSwitchSet(2, true, SESSION, 8) to
-                ("grid.switch.set" to "{\"switchId\":2,\"state\":\"down\",\"sessionId\":\"$SESSION\",\"sequence\":8}"),
-            PcCommands.gridSwitchSync(SESSION, 9, emptyList()) to
-                ("grid.switch.sync" to "{\"sessionId\":\"$SESSION\",\"sequence\":9,\"pressedSwitchIds\":[]}")
         )
         expected.forEach { (command, shape) ->
             assertEquals(shape.first, command.type)
@@ -81,16 +76,10 @@ class PcCommandsTest {
     }
 
     @Test
-    fun acceptsTheDesktopsUnsignedThirtyTwoBitProfileVersions() {
-        assertEquals(
-            "{\"sessionId\":\"$SESSION\",\"profileId\":\"keyboard\",\"profileVersion\":4294967295,\"switchCount\":1}",
-            payloadJson(PcCommands.switchSessionStart(SESSION, "keyboard", 4_294_967_295L, 1))
-        )
-        assertEquals(true, PcCommands.isValidProfileVersion(1))
-        assertEquals(true, PcCommands.isValidProfileVersion(4_294_967_295L))
-        assertFalse(PcCommands.isValidProfileVersion(0))
-        assertFalse(PcCommands.isValidProfileVersion(-1))
-        assertFalse(PcCommands.isValidProfileVersion(4_294_967_296L))
+    fun rejectsInvalidSessionSwitchIds() {
+        for (ids in listOf(emptyList(), listOf(" "), listOf("a", "a"), (1..9).map { it.toString() })) {
+            assertFalse(runCatching { PcCommands.switchSessionStart(SESSION, ids) }.isSuccess)
+        }
     }
 
     @Test

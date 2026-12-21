@@ -50,9 +50,9 @@ Change the speeds under **Settings → Scanning → Scan Speeds**, and the numbe
 - If the Remote tab says the controls are unavailable, update Switchify PC and reconnect.
 - **PC control → Settings → Connection diagnostics** lists each connection stage and what failed. You can copy or export it to include in a support email.
 
-## Switch Forwarding stopped
+## My switches stopped controlling the PC
 
-Forwarding stops on its own after 60 seconds without switch activity, when you leave the Forwarding surface, when the connection drops, when your switch configuration changes, or when scanning on the PC stops. Start it again. See [Switch Forwarding](/pc-control/switch-forwarding/).
+Forwarding stops on its own after 60 seconds without switch activity, when you leave PC Switches, when the connection drops, when your switch configuration changes, or when scanning on the PC stops. Start it again. See [PC Switches](/pc-control/switch-forwarding/).
 
 ## Get help
 

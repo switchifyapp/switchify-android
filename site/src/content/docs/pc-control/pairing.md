@@ -15,12 +15,11 @@ PC control is built into Switchify. Once paired with a computer running [Switchi
 Open **PC control** from Switchify's home screen. The first time, a three-step setup runs:
 
 1. **Meet PC control**: what it does, and a link to get Switchify PC.
-2. **Choose what opens first**: the surface shown on the Remote tab when a PC connects (Mouse, Typing, Window or Forwarding). After that, the Remote tab opens on the surface you used last.
+2. **Choose what opens first**: the surface shown on the Remote tab when a PC connects (Mouse, Typing, Window or PC Switches). After that, the Remote tab opens on the surface you used last.
 3. **Connect with Bluetooth**: Android asks to allow **Nearby devices**. On versions before Android 12 it asks for **Location** instead, and Location must be turned on; Switchify does not use your location.
 
 <div class="screenshots">
 <figure><img src="/screenshots/pc-meet.webp" alt="Step 1 of 3, Meet PC control: Control your computer from Switchify, listing what you can do, with a Get Switchify PC link and a Continue button" loading="lazy"><figcaption>Step 1: Meet PC control.</figcaption></figure>
-<figure><img src="/screenshots/pc-surfaces.webp" alt="Step 2 of 3: choose the surface shown first, with Mouse, Typing, Window and Forwarding options" loading="lazy"><figcaption>Step 2: Choose what opens first.</figcaption></figure>
 <figure><img src="/screenshots/pc-bluetooth.webp" alt="Step 3 of 3, Connect directly to a nearby PC, explaining the six-digit pairing code, with Allow Bluetooth and Not now buttons" loading="lazy"><figcaption>Step 3: Connect with Bluetooth.</figcaption></figure>
 </div>
 
@@ -42,7 +41,7 @@ In PC control's **Settings** tab:
 - **Device name**: how this device appears on computers when pairing (up to 40 characters, or the device model name).
 - **Typing mode**: live or draft.
 - **Pointer controls**: the pointer speed, movement repeat and displays reported by the connected computer. These are set on the computer.
-- **Switch Forwarding**: the hold-to-stop time. See [Switch Forwarding](/pc-control/switch-forwarding/).
+- **PC Switches**: the hold-to-stop time. See [PC Switches](/pc-control/switch-forwarding/).
 - **Connection diagnostics**: a log of connection events that stays on the device. Typed text and credentials are never recorded. You can copy, export or clear it.
 
 PC control settings are stored only on this device.
@@ -55,7 +54,7 @@ PC control settings are stored only on this device.
 ## Opening PC control quickly
 
 - Add the **PC control** widget to your Android home screen. At its usual size it lists your paired PCs with the default PC highlighted at the top; tap one to open PC control for that PC. Make the widget one row tall and it shows big buttons for your default PC and the next one. Shrink it to a single square and it becomes one button for your default PC, or the PC you used last if you have not set a default.
-- Give a switch the **Open PC Mouse** action, or **Open PC Switch Forwarding** or **Start PC Switch Forwarding**. See [Connect a switch](/get-started/connect-a-switch/).
+- Give a switch the **Open PC Mouse** action, or **Open PC Switches** or **Start PC Switches**. See [Connect a switch](/get-started/connect-a-switch/).
 
 ## If you used Switchify Remote
 

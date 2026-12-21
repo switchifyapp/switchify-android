@@ -92,6 +92,7 @@ enum class PcSwitchBindingBehavior(val protocolValue: String) {
 }
 
 enum class PcSwitchProfileKind(val protocolValue: String) {
+    // Older Windows PCs can still include this in a catalog.
     Grid3("grid3"),
     Mapped("mapped"),
     Scanning("scanning")
@@ -107,7 +108,13 @@ data class PcSwitchProfile(
     val bindings: List<PcSwitchBinding>
 )
 
-data class PcSwitchProfileCatalog(val catalogRevision: Long, val profiles: List<PcSwitchProfile>)
+data class PcSwitch(val id: String, val name: String, val action: String)
+
+data class PcSwitchProfileCatalog(
+    val catalogRevision: Long,
+    val profiles: List<PcSwitchProfile>,
+    val pcSwitches: List<PcSwitch>? = null
+)
 
 sealed class PcResponse {
     data class Ack(val id: String) : PcResponse()
@@ -218,7 +225,22 @@ object PcResponses {
             }
             PcSwitchProfile(id, version, name, kind, bindings)
         }
-        return PcSwitchProfileCatalog(revision, profiles)
+        val switches = if (payload.has("pcSwitches")) {
+            parsePcSwitches(payload.optJSONArray("pcSwitches") ?: return null) ?: return null
+        } else null
+        return PcSwitchProfileCatalog(revision, profiles, switches)
+    }
+
+    private fun parsePcSwitches(entries: JSONArray): List<PcSwitch>? {
+        if (entries.length() > PcCommands.MAX_SWITCHES) return null
+        val ids = mutableSetOf<String>()
+        return (0 until entries.length()).map { index ->
+            val entry = entries.optJSONObject(index) ?: return null
+            val id = string(entry.opt("id"))?.takeIf { it.isNotBlank() && ids.add(it) } ?: return null
+            val name = string(entry.opt("name"))?.takeIf { it.isNotBlank() } ?: return null
+            val action = string(entry.opt("action"))?.takeIf { it.isNotBlank() } ?: return null
+            PcSwitch(id, name, action)
+        }
     }
 
     private fun parsePointerProfile(payload: JSONObject): PcPointerProfile? {
@@ -309,5 +331,5 @@ object PcResponses {
     }
 
     private const val MAX_SWITCH_PROFILES = 64
-    private const val MAX_SWITCH_BINDINGS = 8
+    private const val MAX_SWITCH_BINDINGS = PcCommands.MAX_SWITCHES
 }

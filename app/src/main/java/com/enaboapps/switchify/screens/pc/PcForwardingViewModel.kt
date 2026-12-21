@@ -51,7 +51,9 @@ class PcForwardingViewModel(
 
     fun requestStart() = session.requestStart()
 
-    fun selectProfile(profileId: String) = session.selectProfile(profileId)
+    fun assign(id: String, keyCode: Int?) = session.assign(id, keyCode)
+
+    fun refresh() = session.refresh()
 
     fun setHoldToStopMs(value: Long) = session.setHoldToStopMs(value)
 

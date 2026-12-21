@@ -2,7 +2,6 @@ package com.enaboapps.switchify.pc.forwarding
 
 import com.enaboapps.switchify.pc.connection.PcConnectionState
 import com.enaboapps.switchify.pc.protocol.PcPointerProfile
-import com.enaboapps.switchify.pc.protocol.PcSwitchProfileKind
 import com.enaboapps.switchify.pc.transport.PcUnsubscribe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -39,7 +38,6 @@ class PcForwardingSession(
     private val _holdToStopMs = MutableStateFlow(preferences.holdToStopMs())
     val holdToStopMs: StateFlow<Long> = _holdToStopMs.asStateFlow()
 
-    private val restore = PcForwardingRestoreState()
     private var active: Active? = null
     private var visibility = Visibility.Hidden
     private var leaves = 0
@@ -51,9 +49,8 @@ class PcForwardingSession(
         scope.launch {
             val controller = current.controller
             if (controller.state.value.phase == PcForwardingPhase.Active) {
-                restore.clear()
                 controller.stop()
-            } else {
+            } else if (current.loaded) {
                 start(current)
             }
         }
@@ -64,14 +61,19 @@ class PcForwardingSession(
         active?.let(::startIfRequested)
     }
 
-    fun selectProfile(profileId: String) {
+    fun assign(id: String, keyCode: Int?) {
         val current = active ?: return
         try {
-            preferences.rememberProfileId(current.desktopId, profileId)
-            current.controller.selectProfile(profileId)
-        } catch (_: Exception) {
+            current.controller.assign(id, keyCode) { preferences.saveAssignments(current.desktopId, it) }
+        } catch (_: IllegalStateException) {
             current.controller.report(PcForwardingMessage.SelectionSaveFailed)
         }
+    }
+
+    fun refresh() {
+        val current = active ?: return
+        if (!current.loaded || current.controller.state.value.running) return
+        load(current)
     }
 
     fun setHoldToStopMs(value: Long) {
@@ -84,8 +86,8 @@ class PcForwardingSession(
     }
 
     fun attach() {
+        if (visibility == Visibility.Hidden) refresh()
         visibility = Visibility.Visible
-        active?.let(::restoreIfVisible)
         active?.let(::startIfRequested)
     }
 
@@ -97,7 +99,6 @@ class PcForwardingSession(
         visibility = Visibility.Hidden
         leaves += 1
         startRequested = false
-        restore.clear()
         val controller = active?.controller ?: return
         if (!controller.state.value.running) return
         scope.launch { controller.stop(PcForwardingMessage.LeftScreen) }
@@ -109,7 +110,6 @@ class PcForwardingSession(
     }
 
     private fun onConnection(state: PcConnectionState) {
-        if (PcForwardingRestoreState.shouldClear(state)) restore.clear()
         val profile = (state as? PcConnectionState.Connected)?.profile
         if (state !is PcConnectionState.Connected || profile == null) {
             dispose()
@@ -119,6 +119,7 @@ class PcForwardingSession(
         val current = active
         if (current != null && current.desktopId == state.desktop.desktopId && current.profile == profile) return
         dispose()
+        _state.value = PcForwardingState()
         create(state.desktop.desktopId, profile)
     }
 
@@ -129,47 +130,27 @@ class PcForwardingSession(
             pointerProfile = profile,
             scope = scope,
             holdToStopMs = { _holdToStopMs.value },
-            sessionIds = sessionIds,
-            onSafetyStop = { restore.clear() }
+            sessionIds = sessionIds
         )
         val stateJob = scope.launch { controller.state.collect { _state.value = it } }
         val unregister = registerCleanup {
             scope.launch {
-                restore.clear()
                 controller.cleanup()
             }.join()
         }
         val next = Active(desktopId, profile, controller, stateJob, unregister)
         active = next
-        scope.launch {
-            controller.loadProfiles(preferences.rememberedProfileId(desktopId))
-            if (active !== next) return@launch
-            next.loaded = true
-            restoreIfVisible(next)
-            startIfRequested(next)
-        }
+        load(next)
     }
 
-    private fun restoreIfVisible(current: Active) {
-        if (visibility != Visibility.Visible || !current.loaded) return
-        val intent = restore.get() ?: return
-        if (intent.desktopId != current.desktopId) return
-        val controller = current.controller
-        if (controller.state.value.running) return
-        val selected = controller.selectedProfile()
-        if (selected?.id != intent.profileId || selected.version != intent.profileVersion) {
-            restore.clear()
-            controller.report(PcForwardingMessage.ProfileChanged)
-            return
-        }
-        if (selected.kind == PcSwitchProfileKind.Scanning) {
-            restore.clear()
-            return
-        }
+    private fun load(next: Active) {
+        next.loaded = false
         scope.launch {
-            if (visibility != Visibility.Visible || active !== current || restore.get() != intent) return@launch
-            val leavesBefore = leaves
-            if (controller.start() && leftSince(leavesBefore, current)) controller.stop(PcForwardingMessage.LeftScreen)
+            if (active !== next) return@launch
+            next.controller.loadSwitches(preferences.assignments(next.desktopId))
+            if (active !== next) return@launch
+            next.loaded = true
+            startIfRequested(next)
         }
     }
 
@@ -181,16 +162,13 @@ class PcForwardingSession(
     }
 
     private suspend fun start(current: Active) {
+        if (active !== current || !current.loaded) return
         val controller = current.controller
         val leavesBefore = leaves
         if (!controller.start()) return
         if (leftSince(leavesBefore, current)) {
             controller.stop(PcForwardingMessage.LeftScreen)
             return
-        }
-        val selected = controller.selectedProfile()
-        if (selected != null && selected.kind != PcSwitchProfileKind.Scanning) {
-            restore.set(PcForwardingRestoreIntent(current.desktopId, selected.id, selected.version))
         }
     }
 
@@ -200,6 +178,7 @@ class PcForwardingSession(
     private fun dispose(): Job? {
         val current = active ?: return null
         active = null
+        startRequested = false
         current.unregisterCleanup.unsubscribe()
         current.stateJob.cancel()
         return scope.launch { current.controller.cleanup() }

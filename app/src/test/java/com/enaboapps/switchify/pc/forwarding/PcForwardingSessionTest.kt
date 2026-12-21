@@ -3,6 +3,8 @@ package com.enaboapps.switchify.pc.forwarding
 import com.enaboapps.switchify.pc.connection.PcConnectionState
 import com.enaboapps.switchify.pc.connection.PcProfileStatus
 import com.enaboapps.switchify.pc.protocol.PcPlatform
+import com.enaboapps.switchify.pc.protocol.PcResponse
+import com.enaboapps.switchify.pc.protocol.PcSwitchProfileCatalog
 import com.enaboapps.switchify.pc.transport.PcDiscoveredDesktop
 import com.enaboapps.switchify.pc.transport.PcUnsubscribe
 import kotlinx.coroutines.CompletableDeferred
@@ -54,59 +56,58 @@ class PcForwardingSessionTest {
     }
 
     @Test
-    fun loadsTheRememberedProfileForTheConnectedPc() = runTest {
-        val connection = FakeConnection(catalog(keyboardProfile, scanningProfile))
-        val state = MutableStateFlow<PcConnectionState>(connected())
-        val preferences = FakePreferences().apply { profiles["desktop"] = scanningProfile.id }
-        val session = PcForwardingSession(state, connection, { PcUnsubscribe {} }, FakeBridge(), preferences, backgroundScope)
+    fun movesAndClearsAssignmentsAndKeepsThemSeparatePerPc() = runTest {
+        val h = harness()
+        h.session.assign("pc-8", 20)
+        h.session.assign("pc-2", null)
         runCurrent()
-        assertEquals(scanningProfile.id, session.state.value.selectedProfileId)
-    }
-
-    @Test
-    fun savesTheProfileSelectionPerPc() = runTest {
-        val h = harness(FakeConnection(catalog(keyboardProfile, scanningProfile)))
-        h.session.selectProfile(scanningProfile.id)
+        val saved = assignments - "pc-1" - "pc-2" + ("pc-8" to 20)
+        assertEquals(saved, h.session.state.value.assignments)
+        h.connectionState.value = connected().copy(desktop = desktop.copy(desktopId = "other"))
         runCurrent()
-        assertEquals(scanningProfile.id, h.preferences.profiles["desktop"])
-        assertEquals(scanningProfile.id, h.session.state.value.selectedProfileId)
+        assertTrue(h.session.state.value.assignments.isEmpty())
+        h.connectionState.value = connected()
+        runCurrent()
+        assertEquals(saved, h.session.state.value.assignments)
         h.preferences.failSaves = true
-        h.session.selectProfile(keyboardProfile.id)
+        h.session.assign("pc-8", null)
         runCurrent()
-        assertEquals(scanningProfile.id, h.session.state.value.selectedProfileId)
+        assertEquals(saved, h.session.state.value.assignments)
         assertEquals(PcForwardingMessage.SelectionSaveFailed, h.session.state.value.message)
     }
 
     @Test
-    fun restartsKeyboardForwardingAfterAnUnexpectedReconnect() = runTest {
+    fun refreshKeepsAssignmentsByIdAfterEdits() = runTest {
         val h = harness()
+        val renamed = pcSwitches[2].copy(name = "New name", action = "Select")
+        h.connection.response = PcResponse.SwitchProfileCatalog(
+            "new", PcSwitchProfileCatalog(2, listOf(scanningProfile), listOf(renamed))
+        )
+        h.session.refresh()
+        runCurrent()
+        assertEquals(listOf(renamed), h.session.state.value.assigned)
         h.session.toggle()
         runCurrent()
-        assertEquals(PcForwardingPhase.Active, h.session.state.value.phase)
-        h.connectionState.value = PcConnectionState.Reconnecting(desktop, 1)
+        h.session.assign(renamed.id, null)
+        assertEquals(22, h.preferences.saved["desktop"]?.get(renamed.id))
+        h.bridge.edge(1, 22, true, 0, 0)
         runCurrent()
-        assertEquals(PcForwardingPhase.Idle, h.session.state.value.phase)
-        assertTrue(h.cleanups.isEmpty())
-        h.connectionState.value = connected()
-        runCurrent()
-        assertEquals(PcForwardingPhase.Active, h.session.state.value.phase)
-        assertEquals(2, h.connection.of("switch.session.start").size)
+        assertEquals(1, h.connection.of("switch.edge").single().payload["switchId"])
     }
 
     @Test
-    fun doesNotRestartWhenTheProfileVersionChanged() = runTest {
-        val connection = FakeConnection()
-        val h = harness(connection)
+    fun clearsAnOldListWhenRefreshReturnsNoEnabledSwitches() = runTest {
+        val h = harness()
+        h.connection.response = PcResponse.SwitchProfileCatalog(
+            "empty", PcSwitchProfileCatalog(2, listOf(scanningProfile), emptyList())
+        )
+        h.session.refresh()
+        runCurrent()
+        assertTrue(h.session.state.value.switches.isEmpty())
+        assertEquals(PcForwardingMessage.NoSwitches, h.session.state.value.message)
         h.session.toggle()
         runCurrent()
-        h.connectionState.value = PcConnectionState.Reconnecting(desktop, 1)
-        runCurrent()
-        connection.response = catalog(keyboardProfile.copy(version = 3))
-        h.connectionState.value = connected()
-        runCurrent()
-        assertEquals(PcForwardingPhase.Idle, h.session.state.value.phase)
-        assertEquals(PcForwardingMessage.ProfileChanged, h.session.state.value.message)
-        assertEquals(1, connection.of("switch.session.start").size)
+        assertTrue(h.connection.sent.isEmpty())
     }
 
     @Test
@@ -135,7 +136,7 @@ class PcForwardingSessionTest {
     }
 
     @Test
-    fun aDisconnectRunsTheRegisteredCleanupAndForgetsTheRestoreIntent() = runTest {
+    fun aDisconnectRunsTheRegisteredCleanupAndDoesNotRestart() = runTest {
         val h = harness()
         h.session.toggle()
         runCurrent()
@@ -238,54 +239,19 @@ class PcForwardingSessionTest {
     }
 
     @Test
-    fun rotatingWhileStartingKeepsTheRestoreIntent() = runTest {
-        val startAck = CompletableDeferred<Boolean>()
-        val connection = FakeConnection()
-        connection.onSend = { command, _ -> if (command.type == "switch.session.start") startAck.await() else true }
-        val h = harness(connection)
-        h.session.toggle()
-        runCurrent()
-        assertEquals(PcForwardingPhase.Starting, h.session.state.value.phase)
-        h.session.detach(changingConfigurations = true)
-        startAck.complete(true)
-        runCurrent()
-        assertEquals(PcForwardingPhase.Active, h.session.state.value.phase)
-        h.connectionState.value = PcConnectionState.Reconnecting(desktop, 1)
-        runCurrent()
-        h.connectionState.value = connected()
-        h.session.attach()
-        runCurrent()
-        assertEquals(PcForwardingPhase.Active, h.session.state.value.phase)
-        assertEquals(2, h.connection.of("switch.session.start").size)
-    }
-
-    @Test
-    fun aConfigurationChangeKeepsForwardingAndRestoresOnlyOnceTheSurfaceReturns() = runTest {
+    fun rotatingKeepsAnActiveSession() = runTest {
         val h = harness()
         h.session.toggle()
         runCurrent()
         h.session.detach(changingConfigurations = true)
+        h.session.attach()
         runCurrent()
         assertEquals(PcForwardingPhase.Active, h.session.state.value.phase)
-        assertTrue(h.connection.of("switch.session.stop").isEmpty())
-        h.connectionState.value = PcConnectionState.Reconnecting(desktop, 1)
-        runCurrent()
-        h.connectionState.value = connected()
-        runCurrent()
-        assertEquals(PcForwardingPhase.Idle, h.session.state.value.phase)
         assertEquals(1, h.connection.of("switch.session.start").size)
-        h.session.attach()
-        runCurrent()
-        assertEquals(PcForwardingPhase.Active, h.session.state.value.phase)
-        assertEquals(2, h.connection.of("switch.session.start").size)
-        h.session.detach(changingConfigurations = true)
-        h.session.attach()
-        runCurrent()
-        assertEquals(2, h.connection.of("switch.session.start").size)
     }
 
     @Test
-    fun startingWhileHiddenStopsAtOnceAndKeepsNoRestoreIntent() = runTest {
+    fun startingWhileHiddenStopsAtOnce() = runTest {
         val h = harness(attached = false)
         h.session.toggle()
         runCurrent()
@@ -301,7 +267,7 @@ class PcForwardingSessionTest {
     }
 
     @Test
-    fun aStartRequestStartsForwardingOnceTheProfilesLoad() = runTest {
+    fun aStartRequestStartsForwardingOnceSwitchesLoad() = runTest {
         val connection = FakeConnection()
         val state = MutableStateFlow<PcConnectionState>(PcConnectionState.Idle(emptyList()))
         val session = PcForwardingSession(state, connection, { PcUnsubscribe {} }, FakeBridge(), FakePreferences(), backgroundScope)
@@ -317,6 +283,21 @@ class PcForwardingSessionTest {
         runCurrent()
         assertEquals(PcForwardingPhase.Active, session.state.value.phase)
         assertEquals(1, connection.of("switch.session.start").size)
+    }
+
+    @Test
+    fun aStartRequestWithoutAnAvailableAssignmentExplainsHowToStart() = runTest {
+        val h = harness()
+        h.preferences.saved.clear()
+        h.session.refresh()
+        runCurrent()
+        h.session.requestStart()
+        runCurrent()
+        assertEquals(PcForwardingMessage.AssignmentRequired, h.session.state.value.message)
+        assertTrue(h.connection.of("switch.session.start").isEmpty())
+        h.session.assign("pc-1", 20)
+        runCurrent()
+        assertNull(h.session.state.value.message)
     }
 
     @Test
@@ -354,25 +335,25 @@ class PcForwardingSessionTest {
     }
 
     @Test
+    fun readsOnlyValidSavedSwitchIdsAndKeyCodes() {
+        val raw = """{"blue":24,"red":"25","":20,"invalid":-1}"""
+        assertEquals(mapOf("blue" to 24), PcForwardingPreferences.decodeAssignments(raw))
+        assertTrue(PcForwardingPreferences.decodeAssignments("broken").isEmpty())
+        assertTrue(PcForwardingPreferences.decodeAssignments(42).isEmpty())
+    }
+
+    @Test
+    fun keepsOnlyUnambiguousSavedAssignments() {
+        val raw = """{"left":20,"right":20,"head":24}"""
+        assertEquals(mapOf("head" to 24), PcForwardingPreferences.decodeAssignments(raw))
+    }
+
+    @Test
     fun holdToStopIsLimitedToTheOfferedDurations() = runTest {
         val h = harness()
         h.session.setHoldToStopMs(8_000)
         assertEquals(8_000L, h.session.holdToStopMs.value)
         h.session.setHoldToStopMs(4_000)
         assertEquals(PcForwardingController.DEFAULT_HOLD_TO_STOP_MS, h.session.holdToStopMs.value)
-    }
-
-    @Test
-    fun restoreIsKeptOnlyWhileConnectedOrReconnecting() {
-        assertFalse(PcForwardingRestoreState.shouldClear(connected()))
-        assertFalse(PcForwardingRestoreState.shouldClear(PcConnectionState.Reconnecting(desktop, 1)))
-        assertTrue(PcForwardingRestoreState.shouldClear(PcConnectionState.Idle(emptyList())))
-        assertTrue(PcForwardingRestoreState.shouldClear(PcConnectionState.Connecting(desktop)))
-        val restore = PcForwardingRestoreState()
-        val intent = PcForwardingRestoreIntent("desktop", "profile", 2)
-        restore.set(intent)
-        assertEquals(intent, restore.get())
-        restore.clear()
-        assertNull(restore.get())
     }
 }

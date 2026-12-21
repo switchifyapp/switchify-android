@@ -141,7 +141,6 @@ object SwitchifyRemoteBridgeCoordinator {
     }
     private fun configuredSwitchFingerprintLocked() = externalSwitches?.invoke().orEmpty()
         .sortedWith(compareBy<Pair<Int, String>> { it.first }.thenBy { it.second })
-        .take(8)
     private fun clearForwardingLocked() {
         val generation = forwardingGeneration
         forwardingGeneration = 0; edgeSequence = 0; activePresses.clear()

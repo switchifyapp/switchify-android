@@ -39,7 +39,7 @@ export default defineConfig({
           items: [
             { label: 'Pair a PC', slug: 'pc-control/pairing' },
             { label: 'Mouse, Typing and Window', slug: 'pc-control/mouse-typing-window' },
-            { label: 'Switch Forwarding', slug: 'pc-control/switch-forwarding' },
+            { label: 'PC Switches', slug: 'pc-control/switch-forwarding' },
           ],
         },
         { label: 'Pro and your account', slug: 'pro-and-account' },

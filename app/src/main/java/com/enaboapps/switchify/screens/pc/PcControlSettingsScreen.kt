@@ -137,7 +137,7 @@ fun PcControlSettingsScreen(navController: NavController, tabBar: @Composable ()
                 PointerControls((connection as? PcConnectionState.Connected)?.profile)
             }
 
-            SettingCard(R.string.pc_settings_forwarding_title, R.string.pc_settings_forwarding_summary) {
+            SettingCard(R.string.pc_settings_forwarding_title) {
                 val labels = PcForwardingPreferences.HOLD_TO_STOP_OPTIONS_MS.associate { milliseconds ->
                     val seconds = (milliseconds / 1000).toInt()
                     milliseconds.toInt() to pluralStringResource(R.plurals.duration_seconds, seconds, seconds)
@@ -182,18 +182,20 @@ fun PcControlSettingsScreen(navController: NavController, tabBar: @Composable ()
 }
 
 @Composable
-private fun SettingCard(titleRes: Int, summaryRes: Int, content: @Composable () -> Unit) {
+private fun SettingCard(titleRes: Int, summaryRes: Int? = null, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
         Text(
             text = stringResource(titleRes),
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.semantics { heading() }
         )
-        Text(
-            text = stringResource(summaryRes),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (summaryRes != null) {
+            Text(
+                text = stringResource(summaryRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         content()
     }
 }
