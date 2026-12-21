@@ -1386,8 +1386,8 @@
     <string name="pc_switches_press">Press action: %1$s</string>
     <string name="pc_switches_assignment">Android switch for %1$s: %2$s</string>
     <string name="pc_switches_move">Move %1$s from %2$s</string>
-    <string name="pc_forwarding_start">Start forwarding</string>
-    <string name="pc_forwarding_stop">Stop forwarding</string>
+    <string name="pc_forwarding_start">Start using PC switches</string>
+    <string name="pc_forwarding_stop">Stop using PC switches</string>
     <string name="pc_forwarding_settings_title">Settings</string>
     <string name="pc_forwarding_hold_to_stop_title">Forwarding hold to stop</string>
     <string name="pc_forwarding_hold_to_stop_summary">How long a physical switch must be held to stop forwarding. With Switchify scanning, shorter holds run the PC\'s hold actions.</string>
@@ -1395,7 +1395,7 @@
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d seconds</item>
     </plurals>
-    <string name="pc_forwarding_message_no_switches">Enable a switch in Switchify PC, then refresh.</string>
+    <string name="pc_forwarding_message_no_switches">In Switchify PC, learn a key or gamepad button and turn on Use with Android. Then refresh.</string>
     <string name="pc_forwarding_message_unsupported">Could not load PC switches. Update Switchify PC and refresh.</string>
     <string name="pc_forwarding_message_capture_unavailable">Turn on the Switchify accessibility service and set up an external switch first.</string>
     <string name="pc_forwarding_message_start_failed">Could not start forwarding. Assign Select for automatic scanning. For manual scanning, assign Next and Previous too. Refresh PC switches and try again.</string>

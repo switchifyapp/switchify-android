@@ -6,7 +6,7 @@ description: Use external switches connected to Android to control scanning on a
 ## Assign your switches
 
 1. [Connect an external switch](/get-started/connect-a-switch/) to your Android device and turn on the Switchify accessibility service.
-2. In Switchify PC, open **Switches** and turn on **Use with Android** for each switch you want to use. Include **Select** for automatic scanning. For manual scanning, include **Next** and **Previous** too. [Connect to that computer](/pc-control/pairing/) on Android.
+2. In Switchify PC, open **Switches**. Learn a key or gamepad button on the computer, then turn on **Use with Android** for each switch you want to use. Include **Select** for automatic scanning. For manual scanning, include **Next** and **Previous** too. [Connect to that computer](/pc-control/pairing/) on Android.
 3. In PC control, open **Remote** and choose **PC Switches**. Each PC switch shows its name and what a press does.
 4. Choose **Android switch** under a PC switch and pick the external switch you want to use. You can assign up to eight. Choosing a switch already in use moves it to the new assignment. Choose **Not assigned** to clear one.
 
@@ -14,8 +14,8 @@ Switchify remembers your choices separately for each paired computer. If you edi
 
 ## Start and stop
 
-Choose **Start forwarding**. Scanning stops on your phone. Press and release your **Select** switch to begin scanning on the PC. Only the switches you assigned send presses to the PC. You can also use the **Start PC Switches** action to start with saved assignments. **Open PC Switches** opens the page without starting.
+Choose **Start using PC switches**. Scanning stops on your phone. Press and release your **Select** switch to begin scanning on the PC. Only the switches you assigned send presses to the PC. You can also use the **Start PC Switches** action to start with saved assignments. **Open PC Switches** opens the page without starting.
 
-Choose **Stop forwarding**, or hold a forwarded switch for the hold-to-stop time and release it. The default is 5 seconds. You can choose 3, 5 or 8 seconds in Settings. Shorter holds can run hold actions set on the PC.
+Choose **Stop using PC switches**, or hold a forwarded switch for the hold-to-stop time and release it. The default is 5 seconds. You can choose 3, 5 or 8 seconds in Settings. Shorter holds can run hold actions set on the PC.
 
 Forwarding also stops if you leave the page, disconnect, change your Android switches, stop PC scanning or go 60 seconds without switch activity. Start forwarding again to resume. To scan on your phone again, press a switch after forwarding stops.
