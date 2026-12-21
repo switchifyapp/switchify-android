@@ -55,8 +55,6 @@ class PcForwardingViewModel(
 
     fun refresh() = session.refresh()
 
-    fun setHoldToStopMs(value: Long) = session.setHoldToStopMs(value)
-
     fun refreshHoldToStop() = session.refreshHoldToStop()
 
     fun attach() = session.attach()

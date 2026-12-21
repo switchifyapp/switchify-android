@@ -55,7 +55,7 @@ enum class PcForwardingMessage {
     LeftScreen;
 
     val informational: Boolean
-        get() = this == HeldToStop || this == LeftScreen
+        get() = this == HeldToStop || this == LeftScreen || this == AssignmentRequired
 }
 
 data class PcForwardingMapping(
@@ -78,13 +78,29 @@ data class PcForwardingState(
         get() = phase == PcForwardingPhase.Starting || phase == PcForwardingPhase.Active
 
     val assigned: List<PcSwitch>
-        get() = switches.filter { pc ->
-            val code = assignments[pc.id]
-            external.any { it.keyCode == code }
-        }
+        get() = switches.filter { externalFor(it.id) != null }
 
     val tooManyAssignments: Boolean
         get() = assigned.size > PcCommands.MAX_SWITCHES
+
+    val canStart: Boolean
+        get() = !running && !loading && assigned.size in 1..PcCommands.MAX_SWITCHES
+
+    val canRefresh: Boolean
+        get() = !running && !loading && (switches.isEmpty() || message == PcForwardingMessage.StartFailed)
+
+    val notice: PcForwardingMessage?
+        get() = when {
+            message != null -> message
+            running || loading || switches.isEmpty() -> null
+            external.isEmpty() -> PcForwardingMessage.CaptureUnavailable
+            assigned.isEmpty() -> PcForwardingMessage.AssignmentRequired
+            else -> null
+        }
+
+    fun pcSwitchFor(keyCode: Int): PcSwitch? = switches.firstOrNull { assignments[it.id] == keyCode }
+
+    fun externalFor(id: String): PcExternalSwitch? = external.firstOrNull { it.keyCode == assignments[id] }
 
     fun canAssign(id: String, code: Int?): Boolean {
         if (running || loading || switches.none { it.id == id }) return false

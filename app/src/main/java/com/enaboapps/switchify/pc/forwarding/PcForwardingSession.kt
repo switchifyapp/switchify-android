@@ -76,11 +76,6 @@ class PcForwardingSession(
         load(current)
     }
 
-    fun setHoldToStopMs(value: Long) {
-        preferences.setHoldToStopMs(value)
-        _holdToStopMs.value = preferences.holdToStopMs()
-    }
-
     fun refreshHoldToStop() {
         _holdToStopMs.value = preferences.holdToStopMs()
     }

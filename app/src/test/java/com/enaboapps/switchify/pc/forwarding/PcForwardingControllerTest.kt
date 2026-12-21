@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -118,6 +119,44 @@ class PcForwardingControllerTest {
             assertEquals(assignments, state.assignments)
             assertEquals(2, h.connection.requests.size)
         }
+    }
+
+    @Test
+    fun showsWhichPcSwitchEachExternalSwitchControls() = runTest {
+        val h = scanningHarness(this)
+        h.controller.loadSwitches(mapOf("pc-1" to 20, "pc-2" to 99, "removed" to 21))
+        val state = h.controller.state.value
+        assertEquals("pc-1", state.pcSwitchFor(20)?.id)
+        assertEquals(20, state.externalFor("pc-1")?.keyCode)
+        assertNull(state.externalFor("pc-2"))
+        assertNull(state.pcSwitchFor(21))
+        assertTrue(state.canStart)
+        assertFalse(state.canRefresh)
+        assertNull(state.notice)
+    }
+
+    @Test
+    fun explainsWhyStartIsUnavailable() = runTest {
+        val h = scanningHarness(this)
+        h.controller.loadSwitches(emptyMap())
+        assertFalse(h.controller.state.value.canStart)
+        assertEquals(PcForwardingMessage.AssignmentRequired, h.controller.state.value.notice)
+        h.bridge.emit(PcSwitchBridgeEvent.Snapshot(PcSwitchBridgeSnapshot.Unavailable))
+        runCurrent()
+        assertEquals(PcForwardingMessage.CaptureUnavailable, h.controller.state.value.notice)
+        h.controller.cleanup()
+    }
+
+    @Test
+    fun offersRefreshWhenSwitchesCannotLoadOrStart() = runTest {
+        val unloaded = scanningHarness(this, FakeConnection(null))
+        unloaded.controller.loadSwitches(assignments)
+        assertTrue(unloaded.controller.state.value.canRefresh)
+        val rejected = scanningHarness(this)
+        rejected.connection.onSend = { _, _ -> false }
+        rejected.controller.loadSwitches(assignments)
+        assertFalse(rejected.controller.start())
+        assertTrue(rejected.controller.state.value.canRefresh)
     }
 
     @Test

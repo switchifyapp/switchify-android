@@ -349,11 +349,10 @@ class PcForwardingSessionTest {
     }
 
     @Test
-    fun holdToStopIsLimitedToTheOfferedDurations() = runTest {
+    fun refreshingHoldToStopPicksUpTheSavedDuration() = runTest {
         val h = harness()
-        h.session.setHoldToStopMs(8_000)
+        h.preferences.holdToStop = 8_000
+        h.session.refreshHoldToStop()
         assertEquals(8_000L, h.session.holdToStopMs.value)
-        h.session.setHoldToStopMs(4_000)
-        assertEquals(PcForwardingController.DEFAULT_HOLD_TO_STOP_MS, h.session.holdToStopMs.value)
     }
 }
