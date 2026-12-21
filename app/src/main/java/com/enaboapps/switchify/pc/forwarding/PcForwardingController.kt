@@ -83,6 +83,9 @@ data class PcForwardingState(
             external.any { it.keyCode == code }
         }
 
+    val tooManyAssignments: Boolean
+        get() = assigned.size > PcCommands.MAX_SWITCHES
+
     fun canAssign(id: String, code: Int?): Boolean {
         if (running || loading || switches.none { it.id == id }) return false
         if (code == null) return true
@@ -248,10 +251,11 @@ class PcForwardingController(
             set { copy(phase = PcForwardingPhase.Failed, message = PcForwardingMessage.CaptureUnavailable) }
             return false
         }
-        val assigned = currentState.copy(external = snapshot.externalSwitches).assigned
+        val updated = currentState.copy(external = snapshot.externalSwitches)
+        val assigned = updated.assigned
         val codes = assigned.map { currentState.assignments.getValue(it.id) }
         if (assigned.size !in 1..PcCommands.MAX_SWITCHES || codes.distinct().size != codes.size) {
-            set { copy(external = snapshot.externalSwitches, message = PcForwardingMessage.AssignmentRequired) }
+            set { updated.copy(message = if (updated.tooManyAssignments) null else PcForwardingMessage.AssignmentRequired) }
             return false
         }
         set { copy(phase = PcForwardingPhase.Starting, message = null) }

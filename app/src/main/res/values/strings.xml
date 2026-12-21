@@ -1399,6 +1399,7 @@
     <string name="pc_forwarding_message_no_switches">In Switchify PC, learn a key or gamepad button. Then choose Refresh PC switches.</string>
     <string name="pc_forwarding_message_unsupported">Could not load PC switches. Update Switchify PC and refresh.</string>
     <string name="pc_forwarding_message_capture_unavailable">Turn on the Switchify accessibility service and set up an external switch first.</string>
+    <string name="pc_switches_too_many">Too many saved switches are assigned. Choose Not assigned for the extras until %1$d or fewer remain.</string>
     <string name="pc_switches_assignment_required">Assign an available Android switch to a PC switch before starting.</string>
     <string name="pc_forwarding_message_start_failed">Could not start PC Switches. Choose Refresh PC switches and check your assignments. Include Select for automatic scanning. For manual scanning, include Next and Previous too.</string>
     <string name="pc_forwarding_message_switchify_unavailable">Switchify is not available for forwarding.</string>

@@ -72,6 +72,22 @@ class PcForwardingControllerTest {
     }
 
     @Test
+    fun keepsRestoredAssignmentsUntilTheUserClearsTheExtraSwitch() = runTest {
+        val h = scanningHarness(this)
+        h.connection.pages.add(page(0, 8))
+        h.connection.pages.add(page(8, null))
+        val saved = assignments + ("pc-9" to 28)
+        h.controller.loadSwitches(saved)
+        assertTrue(h.controller.state.value.tooManyAssignments)
+        assertFalse(h.controller.start())
+        assertEquals(saved, h.controller.state.value.assignments)
+        h.controller.assign("pc-9", null) { assertEquals(assignments, it) }
+        assertFalse(h.controller.state.value.tooManyAssignments)
+        assertTrue(h.controller.start())
+        h.controller.cleanup()
+    }
+
+    @Test
     fun rejectsMissingDuplicateOrOutOfSequencePagesWithoutPublishingPartialResults() = runTest {
         val second = page(8, null)
         val changed = second.copy(catalog = second.catalog.copy(catalogRevision = 2))
