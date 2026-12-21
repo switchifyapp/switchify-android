@@ -88,6 +88,22 @@ class PcForwardingControllerTest {
     }
 
     @Test
+    fun acceptsAShortPageOnlyAtTheEndOfTheList() = runTest {
+        val second = page(8, null)
+        for (next in listOf(9, null)) {
+            val h = scanningHarness(this)
+            h.connection.pages.add(page(0, 8))
+            h.connection.pages.add(second.copy(catalog = second.catalog.copy(
+                pcSwitches = second.catalog.pcSwitches?.take(1),
+                nextPcSwitchOffset = next
+            )))
+            h.controller.loadSwitches(assignments)
+            assertEquals(2, h.connection.requests.size)
+            assertEquals(if (next == null) 9 else 0, h.controller.state.value.switches.size)
+        }
+    }
+
+    @Test
     fun rejectsMissingDuplicateOrOutOfSequencePagesWithoutPublishingPartialResults() = runTest {
         val second = page(8, null)
         val changed = second.copy(catalog = second.catalog.copy(catalogRevision = 2))

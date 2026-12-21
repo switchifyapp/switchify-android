@@ -168,7 +168,7 @@ class PcForwardingController(
             if (switches.size + page.size > PcCommands.MAX_CATALOG_SWITCHES || page.any { !ids.add(it.id) }) return null
             switches.addAll(page)
             val next = catalog.nextPcSwitchOffset ?: return switches
-            if (page.isEmpty() || next != switches.size || next >= PcCommands.MAX_CATALOG_SWITCHES) return null
+            if (page.size != PcCommands.MAX_SWITCHES || next != switches.size || next >= PcCommands.MAX_CATALOG_SWITCHES) return null
         }
         return null
     }
