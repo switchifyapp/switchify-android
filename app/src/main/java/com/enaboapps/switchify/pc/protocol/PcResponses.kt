@@ -92,6 +92,7 @@ enum class PcSwitchBindingBehavior(val protocolValue: String) {
 }
 
 enum class PcSwitchProfileKind(val protocolValue: String) {
+    // Older Windows PCs can still include this in a catalog.
     Grid3("grid3"),
     Mapped("mapped"),
     Scanning("scanning")

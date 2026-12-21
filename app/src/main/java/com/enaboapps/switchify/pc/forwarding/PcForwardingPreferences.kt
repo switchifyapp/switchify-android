@@ -2,6 +2,7 @@ package com.enaboapps.switchify.pc.forwarding
 
 import android.content.Context
 import androidx.core.content.edit
+import org.json.JSONException
 import org.json.JSONObject
 
 interface PcForwardingPreferenceStore {
@@ -18,7 +19,7 @@ object PcForwardingPreferences {
     val HOLD_TO_STOP_OPTIONS_MS = listOf(3_000L, 5_000L, 8_000L)
 
     fun decodeAssignments(raw: String): Map<String, Int> {
-        return runCatching {
+        return try {
             val values = JSONObject(raw)
             buildMap<String, Int> {
                 for (id in values.keys()) {
@@ -26,7 +27,10 @@ object PcForwardingPreferences {
                     if (id.isNotBlank() && code > 0) put(id, code)
                 }
             }
-        }.getOrDefault(emptyMap())
+        } catch (_: JSONException) {
+            // A corrupt mapping must leave every switch unassigned until the user chooses again.
+            emptyMap()
+        }
     }
 
     fun normalizeHoldToStop(value: Long): Long =

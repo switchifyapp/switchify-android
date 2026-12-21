@@ -163,6 +163,8 @@ class PcResponsesTest {
             "\"bindings\":[{\"switchId\":1,\"label\":\"Select; hold: Next\",\"behavior\":\"stateful\"}]}]}}"
         val catalog = (PcResponses.parseResponse(scanning) as PcResponse.SwitchProfileCatalog).catalog
         assertEquals(PcSwitchProfileKind.Scanning, catalog.profiles.single().kind)
+        val legacy = PcResponses.parseResponse(scanning.replace("\"kind\":\"scanning\"", "\"kind\":\"grid3\""))
+        assertTrue(legacy is PcResponse.SwitchProfileCatalog)
         assertEquals(PcResponse.Invalid, PcResponses.parseResponse(scanning.replace("\"kind\":\"scanning\"", "\"kind\":\"unknown\"")))
         assertEquals(PcResponse.Invalid, PcResponses.parseResponse(scanning.replace("\"switchId\":1", "\"switchId\":9")))
         assertEquals(PcResponse.Invalid, PcResponses.parseResponse(scanning.replace("\"stateful\"", "\"toggle\"")))
