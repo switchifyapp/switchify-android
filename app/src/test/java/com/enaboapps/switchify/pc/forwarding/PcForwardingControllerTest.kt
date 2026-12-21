@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -118,6 +119,107 @@ class PcForwardingControllerTest {
             assertEquals(assignments, state.assignments)
             assertEquals(2, h.connection.requests.size)
         }
+    }
+
+    @Test
+    fun showsWhichPcSwitchEachExternalSwitchControls() = runTest {
+        val h = scanningHarness(this)
+        h.controller.loadSwitches(mapOf("pc-1" to 20, "pc-2" to 99, "removed" to 21))
+        val state = h.controller.state.value
+        assertEquals("pc-1", state.pcSwitchFor(20)?.id)
+        assertEquals(20, state.externalFor("pc-1")?.keyCode)
+        assertNull(state.externalFor("pc-2"))
+        assertNull(state.pcSwitchFor(21))
+        assertTrue(state.canStart)
+        assertFalse(state.canRefresh)
+        assertNull(state.notice)
+    }
+
+    @Test
+    fun explainsWhyStartIsUnavailable() = runTest {
+        val h = scanningHarness(this)
+        h.controller.loadSwitches(emptyMap())
+        assertFalse(h.controller.state.value.canStart)
+        assertEquals(PcForwardingMessage.AssignmentRequired, h.controller.state.value.notice)
+        h.bridge.emit(PcSwitchBridgeEvent.Snapshot(PcSwitchBridgeSnapshot.Unavailable))
+        runCurrent()
+        assertEquals(PcForwardingMessage.CaptureUnavailable, h.controller.state.value.notice)
+        h.controller.cleanup()
+    }
+
+    @Test
+    fun offersRefreshWhenSwitchesCannotLoadOrStart() = runTest {
+        val unloaded = scanningHarness(this, FakeConnection(null))
+        unloaded.controller.loadSwitches(assignments)
+        assertTrue(unloaded.controller.state.value.canRefresh)
+        val rejected = scanningHarness(this)
+        rejected.connection.onSend = { _, _ -> false }
+        rejected.controller.loadSwitches(assignments)
+        assertFalse(rejected.controller.start())
+        assertTrue(rejected.controller.state.value.canRefresh)
+        rejected.controller.assign("pc-1", null) {}
+        assertTrue(rejected.controller.state.value.canRefresh)
+    }
+
+    @Test
+    fun explainsThatSwitchesAreUnavailableAfterTheServiceStops() = runTest {
+        val h = scanningHarness(this)
+        h.controller.loadSwitches(assignments)
+        assertTrue(h.controller.start())
+        h.bridge.emit(PcSwitchBridgeEvent.Revoked(41))
+        h.bridge.emit(PcSwitchBridgeEvent.Snapshot(PcSwitchBridgeSnapshot.Unavailable))
+        runCurrent()
+        assertEquals(PcForwardingMessage.Revoked, h.controller.state.value.message)
+        assertEquals(PcForwardingMessage.CaptureUnavailable, h.controller.state.value.notice)
+        h.controller.cleanup()
+    }
+
+    @Test
+    fun aBlockedStartIsExplainedInsteadOfAnOldStopMessage() = runTest {
+        val h = scanningHarness(this)
+        h.controller.loadSwitches(assignments)
+        assertTrue(h.controller.start())
+        h.controller.stop(PcForwardingMessage.HeldToStop)
+        assertEquals(PcForwardingMessage.HeldToStop, h.controller.state.value.notice)
+        h.bridge.emit(PcSwitchBridgeEvent.Snapshot(PcSwitchBridgeSnapshot(true, listOf(PcExternalSwitch(90, "New switch")))))
+        runCurrent()
+        assertEquals(PcForwardingMessage.AssignmentRequired, h.controller.state.value.notice)
+        val tooMany = PcForwardingState(
+            switches = pcSwitches + pcSwitches.first().copy(id = "pc-9"),
+            external = h.bridge.value.externalSwitches,
+            assignments = assignments + ("pc-9" to 28),
+            message = PcForwardingMessage.HeldToStop
+        )
+        assertTrue(tooMany.tooManyAssignments)
+        assertNull(tooMany.notice)
+        h.controller.cleanup()
+    }
+
+    @Test
+    fun aFailedSaveIsShownUnlessNoSwitchesAreAvailable() {
+        val unsaved = PcForwardingState(
+            switches = pcSwitches,
+            external = listOf(PcExternalSwitch(20, "Switch 1")),
+            message = PcForwardingMessage.SelectionSaveFailed
+        )
+        assertEquals(PcForwardingMessage.SelectionSaveFailed, unsaved.notice)
+        assertEquals(PcForwardingMessage.CaptureUnavailable, unsaved.copy(external = emptyList()).notice)
+    }
+
+    @Test
+    fun stopsAskingForSwitchesOnceTheyAreAvailable() = runTest {
+        val h = scanningHarness(this)
+        val available = h.bridge.value
+        h.bridge.value = PcSwitchBridgeSnapshot.Unavailable
+        h.controller.loadSwitches(assignments)
+        assertFalse(h.controller.start())
+        assertEquals(PcForwardingMessage.CaptureUnavailable, h.controller.state.value.notice)
+        assertFalse(h.controller.state.value.canRefresh)
+        h.bridge.emit(PcSwitchBridgeEvent.Snapshot(available))
+        runCurrent()
+        assertNull(h.controller.state.value.notice)
+        assertTrue(h.controller.state.value.canStart)
+        h.controller.cleanup()
     }
 
     @Test

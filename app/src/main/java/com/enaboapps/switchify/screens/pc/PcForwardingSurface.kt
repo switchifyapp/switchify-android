@@ -3,6 +3,7 @@ package com.enaboapps.switchify.screens.pc
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -10,7 +11,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,37 +26,44 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.enaboapps.switchify.R
+import com.enaboapps.switchify.activities.ui.theme.SwitchifyTheme
 import com.enaboapps.switchify.components.ActionButton
 import com.enaboapps.switchify.components.ActionButtonType
 import com.enaboapps.switchify.components.Panel
-import com.enaboapps.switchify.components.PreferenceValueSelector
+import com.enaboapps.switchify.components.PanelListRow
 import com.enaboapps.switchify.components.SwitchifyAlertDialog
 import com.enaboapps.switchify.pc.connection.PcConnectionGraph
 import com.enaboapps.switchify.pc.connection.PcConnectionState
 import com.enaboapps.switchify.pc.connection.PcProfileStatus
 import com.enaboapps.switchify.pc.control.PcControlRequests
 import com.enaboapps.switchify.pc.forwarding.InAppSwitchBridge
+import com.enaboapps.switchify.pc.forwarding.PcExternalSwitch
+import com.enaboapps.switchify.pc.forwarding.PcForwardingController
 import com.enaboapps.switchify.pc.forwarding.PcForwardingMessage
 import com.enaboapps.switchify.pc.forwarding.PcForwardingPhase
-import com.enaboapps.switchify.pc.forwarding.PcForwardingPreferences
 import com.enaboapps.switchify.pc.forwarding.PcForwardingState
 import com.enaboapps.switchify.pc.forwarding.SharedPreferencesPcForwardingPreferenceStore
 import com.enaboapps.switchify.pc.protocol.PcCommands
 import com.enaboapps.switchify.pc.protocol.PcSwitch
+import com.enaboapps.switchify.screens.pc.remote.PcControlButton
 import com.enaboapps.switchify.theme.Dimens
+import com.enaboapps.switchify.utils.DurationText
 import com.enaboapps.switchify.utils.findActivity
+
+private val StartButtonHeight = 56.dp
+private val StopButtonHeight = 96.dp
 
 @Composable
 fun PcForwardingSurface(onOpenPcs: () -> Unit) {
@@ -69,10 +79,6 @@ fun PcForwardingSurface(onOpenPcs: () -> Unit) {
     val connection by viewModel.connection.collectAsStateWithLifecycle()
     val forwarding by viewModel.forwarding.collectAsStateWithLifecycle()
     val holdToStopMs by viewModel.holdToStopMs.collectAsStateWithLifecycle()
-    val holdToStopLabels = PcForwardingPreferences.HOLD_TO_STOP_OPTIONS_MS.associate { milliseconds ->
-        val seconds = (milliseconds / 1000).toInt()
-        milliseconds.toInt() to pluralStringResource(R.plurals.duration_seconds, seconds, seconds)
-    }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, viewModel, context) {
@@ -140,23 +146,6 @@ fun PcForwardingSurface(onOpenPcs: () -> Unit) {
                 )
             }
         }
-
-        Text(
-            text = stringResource(R.string.pc_forwarding_settings_title),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.semantics { heading() }
-        )
-        Panel(modifier = Modifier.fillMaxWidth()) {
-            PreferenceValueSelector(
-                value = holdToStopMs.toInt(),
-                titleResId = R.string.pc_forwarding_hold_to_stop_title,
-                summaryResId = R.string.pc_forwarding_hold_to_stop_summary,
-                values = PcForwardingPreferences.HOLD_TO_STOP_OPTIONS_MS.map { it.toInt() }.toIntArray(),
-                buttonLabelFormatter = { holdToStopLabels.getValue(it) },
-                displayFormatter = { holdToStopLabels.getValue(it) },
-                onValueChanged = { viewModel.setHoldToStopMs(it.toLong()) }
-            )
-        }
     }
 }
 
@@ -169,12 +158,59 @@ private fun ForwardingBody(
     onRefresh: () -> Unit,
     onToggle: () -> Unit
 ) {
-    val scheme = MaterialTheme.colorScheme
-    val seconds = (holdToStopMs / 1000).toInt()
-    Panel(
-        modifier = Modifier.fillMaxWidth(),
-        containerColor = if (state.phase == PcForwardingPhase.Active) scheme.primaryContainer else scheme.surfaceContainerHigh
-    ) {
+    val holdToStop = DurationText.full(LocalContext.current.resources, holdToStopMs)
+    val active = state.phase == PcForwardingPhase.Active
+    if (state.running) RunningPanel(pcName, holdToStop, active)
+
+    ActionButton(
+        textResId = if (active) R.string.pc_forwarding_stop else R.string.pc_forwarding_start,
+        enabled = active || state.canStart,
+        leadingIcon = if (active) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+        onClick = onToggle,
+        applyPadding = false,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = if (active) StopButtonHeight else StartButtonHeight)
+    )
+    if (state.running) return
+
+    val notice = state.notice
+    val noticeText = when {
+        state.loading -> stringResource(R.string.pc_switches_loading)
+        notice != null -> stringResource(messageText(notice))
+        state.tooManyAssignments -> stringResource(R.string.pc_switches_too_many, PcCommands.MAX_SWITCHES)
+        else -> null
+    }
+    if (noticeText != null) {
+        Text(
+            text = noticeText,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (notice == null || notice.informational) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+        )
+    }
+    if (state.canRefresh) {
+        ActionButton(
+            textResId = R.string.pc_switches_refresh,
+            type = ActionButtonType.SECONDARY,
+            onClick = onRefresh,
+            applyPadding = false,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+    if (state.loading || state.switches.isEmpty() || state.external.isEmpty()) return
+
+    SwitchList(state, onAssign)
+    Text(
+        text = stringResource(R.string.pc_forwarding_idle_body, pcName, holdToStop),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun RunningPanel(pcName: String, holdToStop: String, active: Boolean) {
+    Panel(modifier = Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.primaryContainer) {
         Column(
             modifier = Modifier
                 .padding(Dimens.spaceM)
@@ -182,118 +218,97 @@ private fun ForwardingBody(
             verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)
         ) {
             Text(
-                text = stringResource(phaseTitle(state.phase)),
+                text = if (active) stringResource(R.string.pc_forwarding_status_active, pcName)
+                else stringResource(R.string.pc_forwarding_status_starting),
                 style = MaterialTheme.typography.titleLarge
             )
-            Text(
-                text = when {
-                    state.phase == PcForwardingPhase.Active -> pluralStringResource(R.plurals.pc_forwarding_active_body, seconds, pcName, seconds)
-                    state.tooManyAssignments -> stringResource(R.string.pc_switches_too_many, PcCommands.MAX_SWITCHES)
-                    else -> stringResource(R.string.pc_forwarding_idle_body, pcName)
-                },
-                style = MaterialTheme.typography.bodyMedium
-            )
-            state.message?.let { message ->
+            if (active) {
                 Text(
-                    text = stringResource(messageText(message)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (message.informational) MaterialTheme.colorScheme.onSurface else scheme.error
+                    text = stringResource(R.string.pc_forwarding_active_body, holdToStop),
+                    style = MaterialTheme.typography.bodyLarge
                 )
             }
-        }
-    }
-
-    ActionButton(
-        textResId = if (state.phase == PcForwardingPhase.Active) R.string.pc_forwarding_stop else R.string.pc_forwarding_start,
-        type = if (state.phase == PcForwardingPhase.Active) ActionButtonType.DESTRUCTIVE else ActionButtonType.PRIMARY,
-        enabled = state.phase == PcForwardingPhase.Active ||
-            (!state.running && !state.loading && state.assigned.size in 1..PcCommands.MAX_SWITCHES),
-        leadingIcon = if (state.phase == PcForwardingPhase.Active) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
-        onClick = onToggle,
-        applyPadding = false,
-        modifier = Modifier.fillMaxWidth()
-    )
-
-    if (!state.running) {
-        ActionButton(
-            textResId = R.string.pc_switches_refresh,
-            type = ActionButtonType.SECONDARY,
-            enabled = !state.loading,
-            onClick = onRefresh,
-            applyPadding = false,
-            modifier = Modifier.fillMaxWidth()
-        )
-        if (state.switches.isNotEmpty() && state.external.isEmpty() && state.message != PcForwardingMessage.CaptureUnavailable) {
-            Text(stringResource(R.string.pc_forwarding_message_capture_unavailable))
-        }
-        state.switches.forEach { pc ->
-            SwitchAssignment(pc, state, onAssign)
         }
     }
 }
 
 @Composable
-private fun SwitchAssignment(pc: PcSwitch, state: PcForwardingState, onAssign: (String, Int?) -> Unit) {
-    var choosing by remember(pc.id, state.loading) { mutableStateOf(false) }
-    val savedCode = state.assignments[pc.id]
-    val selected = state.external.firstOrNull { it.keyCode == savedCode }
-    val unassigned = stringResource(R.string.pc_switches_unassigned)
-    val label = when {
-        savedCode == null -> unassigned
-        selected == null -> stringResource(R.string.pc_switches_unavailable)
-        else -> selected.name
-    }
+private fun SwitchList(state: PcForwardingState, onAssign: (String, Int?) -> Unit) {
+    var choosingKeyCode by remember { mutableStateOf<Int?>(null) }
     Panel(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(Dimens.spaceM)) {
-            Text(pc.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            Text(stringResource(R.string.pc_switches_press, pc.action))
-            TextButton(
-                onClick = { choosing = true },
-                enabled = !state.loading && (savedCode != null || state.external.isNotEmpty()),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.pc_switches_assignment, pc.name, label))
+        Column {
+            state.external.forEachIndexed { index, external ->
+                if (index > 0) HorizontalDivider()
+                PanelListRow(
+                    onClick = { choosingKeyCode = external.keyCode },
+                    runtimeTitle = external.name,
+                    runtimeSummary = state.pcSwitchFor(external.keyCode)?.let { pcSwitchLabel(it) }
+                        ?: stringResource(R.string.pc_switches_not_used)
+                )
             }
         }
     }
-    if (choosing) {
-        SwitchifyAlertDialog(
-            onDismissRequest = { choosing = false },
-            title = { Text(pc.name) },
-            text = {
-                LazyColumn {
-                    item {
-                        TextButton(onClick = {
-                            onAssign(pc.id, null)
-                            choosing = false
-                        }, modifier = Modifier.fillMaxWidth()) { Text(unassigned) }
-                    }
-                    items(state.external) { external ->
-                        val other = state.switches.firstOrNull {
-                            it.id != pc.id && state.assignments[it.id] == external.keyCode
-                        }
-                        TextButton(
-                            onClick = {
-                                onAssign(pc.id, external.keyCode)
-                                choosing = false
-                            },
-                            enabled = state.canAssign(pc.id, external.keyCode),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                if (other == null) external.name
-                                else stringResource(R.string.pc_switches_move, external.name, other.name)
-                            )
-                        }
-                    }
-                }
+    state.external.firstOrNull { it.keyCode == choosingKeyCode }?.let { external ->
+        PcSwitchPicker(
+            external = external,
+            state = state,
+            onAssign = { id, keyCode ->
+                onAssign(id, keyCode)
+                choosingKeyCode = null
             },
-            confirmButton = {
-                TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.button_cancel)) }
-            }
+            onDismiss = { choosingKeyCode = null }
         )
     }
 }
+
+@Composable
+private fun PcSwitchPicker(
+    external: PcExternalSwitch,
+    state: PcForwardingState,
+    onAssign: (String, Int?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val current = state.pcSwitchFor(external.keyCode)
+    val (free, taken) = state.switches.partition { pc ->
+        state.externalFor(pc.id).let { it == null || it == external }
+    }
+    SwitchifyAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(external.name) },
+        text = {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
+                if (current == null && state.assigned.size >= PcCommands.MAX_SWITCHES) {
+                    item { Text(stringResource(R.string.pc_switches_limit, PcCommands.MAX_SWITCHES)) }
+                }
+                item {
+                    PcControlButton(
+                        label = stringResource(R.string.pc_switches_not_used),
+                        onClick = { if (current == null) onDismiss() else onAssign(current.id, null) },
+                        selected = current == null,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                items(free + taken, key = { it.id }) { pc ->
+                    val holder = state.externalFor(pc.id)?.takeIf { it != external }
+                    val label = pcSwitchLabel(pc)
+                    PcControlButton(
+                        label = if (holder == null) label else stringResource(R.string.pc_switches_used_by, label, holder.name),
+                        onClick = { onAssign(pc.id, external.keyCode) },
+                        selected = pc == current,
+                        enabled = state.canAssign(pc.id, external.keyCode),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.button_cancel)) }
+        }
+    )
+}
+
+@Composable
+private fun pcSwitchLabel(pc: PcSwitch): String = stringResource(R.string.pc_switches_label, pc.name, pc.action)
 
 @Composable
 private fun InfoPanel(title: String, body: String, action: @Composable () -> Unit = {}) {
@@ -315,13 +330,6 @@ private fun InfoPanel(title: String, body: String, action: @Composable () -> Uni
     }
 }
 
-private fun phaseTitle(phase: PcForwardingPhase): Int = when (phase) {
-    PcForwardingPhase.Idle -> R.string.pc_forwarding_status_idle
-    PcForwardingPhase.Starting -> R.string.pc_forwarding_status_starting
-    PcForwardingPhase.Active -> R.string.pc_forwarding_status_active
-    PcForwardingPhase.Failed -> R.string.pc_forwarding_status_failed
-}
-
 private fun messageText(message: PcForwardingMessage): Int = when (message) {
     PcForwardingMessage.NoSwitches -> R.string.pc_forwarding_message_no_switches
     PcForwardingMessage.Unsupported -> R.string.pc_forwarding_message_unsupported
@@ -339,3 +347,46 @@ private fun messageText(message: PcForwardingMessage): Int = when (message) {
     PcForwardingMessage.Revoked -> R.string.pc_forwarding_message_revoked
     PcForwardingMessage.LeftScreen -> R.string.pc_forwarding_message_left_screen
 }
+
+@Composable
+private fun ForwardingPreview(state: PcForwardingState) {
+    SwitchifyTheme {
+        Surface {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(Dimens.spaceM),
+                verticalArrangement = Arrangement.spacedBy(Dimens.spaceM)
+            ) {
+                ForwardingBody(
+                    pcName = "Office PC",
+                    state = state,
+                    holdToStopMs = PcForwardingController.DEFAULT_HOLD_TO_STOP_MS,
+                    onAssign = { _, _ -> },
+                    onRefresh = {},
+                    onToggle = {}
+                )
+            }
+        }
+    }
+}
+
+private val PreviewState = PcForwardingState(
+    switches = listOf(
+        PcSwitch("main", "Main switch", "Select"),
+        PcSwitch("side", "Side switch", "Next"),
+        PcSwitch("back", "Back switch", "Previous")
+    ),
+    external = listOf(PcExternalSwitch(1, "Blue button"), PcExternalSwitch(2, "Red button"), PcExternalSwitch(3, "Foot pedal")),
+    assignments = mapOf("main" to 1, "side" to 2)
+)
+
+@Preview(showBackground = true, name = "PC Switches — ready")
+@Composable
+private fun ForwardingReadyPreview() = ForwardingPreview(PreviewState)
+
+@Preview(showBackground = true, name = "PC Switches — nothing chosen")
+@Composable
+private fun ForwardingUnassignedPreview() = ForwardingPreview(PreviewState.copy(assignments = emptyMap()))
+
+@Preview(showBackground = true, name = "PC Switches — running")
+@Composable
+private fun ForwardingRunningPreview() = ForwardingPreview(PreviewState.copy(phase = PcForwardingPhase.Active))

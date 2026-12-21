@@ -18,7 +18,7 @@
     <string name="pc_setup_feature_mouse">Move, click, drag and scroll the pointer.</string>
     <string name="pc_setup_feature_typing">Type text and use common computer keys.</string>
     <string name="pc_setup_feature_window">Control windows and switch between tasks.</string>
-    <string name="pc_setup_feature_forwarding">Forward your switches to scan and control the PC.</string>
+    <string name="pc_setup_feature_forwarding">Use your switches to scan and control the PC.</string>
     <string name="pc_setup_before_heading">Before you start</string>
     <string name="pc_setup_before_body">Install and open Switchify PC on the computer you want to control.</string>
     <string name="pc_setup_get_pc">Get Switchify PC</string>
