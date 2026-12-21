@@ -7,7 +7,7 @@ description: What the free version includes, what Pro adds, the on-device AI fea
 
 Every feature of Switchify is in the free version. The one limit is a session timer: the accessibility service runs for one hour, warns you with ten minutes left, and then stops. Turn it off and on again in Android's accessibility settings for a fresh hour, as many times as you like. A new session cannot start while the device is locked.
 
-PC control, including Switch Forwarding, is free and works without Pro or an account.
+PC control, including PC Switches, is free and works without Pro or an account.
 
 ## Pro
 

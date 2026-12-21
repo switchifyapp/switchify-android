@@ -7,7 +7,7 @@
     <string name="pc_control_tab_pcs">PCs</string>
     <string name="pc_control_tab_remote">Remote</string>
     <string name="pc_control_tab_settings">Settings</string>
-    <string name="pc_surface_forwarding">Forwarding</string>
+    <string name="pc_surface_forwarding">PC Switches</string>
 
     <string name="pc_setup_welcome_title">Meet PC control</string>
     <string name="pc_setup_surface_title">Choose what opens first</string>
@@ -66,7 +66,7 @@
     <string name="pc_settings_displays">Displays</string>
     <string name="pc_settings_on">On</string>
     <string name="pc_settings_off">Off</string>
-    <string name="pc_settings_forwarding_title">Switch Forwarding</string>
+    <string name="pc_settings_forwarding_title">@string/pc_surface_forwarding</string>
     <string name="pc_settings_forwarding_summary">How long a physical switch must be held to stop forwarding. With Switchify scanning, shorter holds run the PC\'s hold actions.</string>
 
     <string name="pc_widget_label">PC control</string>

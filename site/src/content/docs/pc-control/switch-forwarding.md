@@ -1,34 +1,21 @@
 ---
-title: Switch Forwarding
-description: Use external switches connected to your Android device to control a paired computer with Generic keyboard, Grid 3, Switchify scanning or a custom profile.
+title: PC Switches
+description: Use external switches connected to Android to control scanning on a paired computer.
 ---
 
-Switch Forwarding sends the press and release of up to eight external switches connected to your Android device to the connected computer. When it starts, Switchify's own scanning stops and the highlight is cleared, and your switches control the PC. The profile on the computer turns each press into a key, a mouse action, or a Grid 3 or scanning action.
+## Assign your switches
 
-Camera switches are not forwarded; only external switches are.
+1. [Connect an external switch](/get-started/connect-a-switch/) to your Android device and turn on the Switchify accessibility service.
+2. In Switchify PC, open **Switches** and turn on **Use with Android** for each switch you want to use. Include **Select** for automatic scanning. For manual scanning, include **Next** and **Previous** too. [Connect to that computer](/pc-control/pairing/) on Android.
+3. In PC control, open **Remote** and choose **PC Switches**. Each PC switch shows its name and what a press does.
+4. Choose **Android switch** under a PC switch and pick the external switch you want to use. You can assign up to eight. Choosing a switch already in use moves it to the new assignment. Choose **Not assigned** to clear one.
 
-## Start
+Switchify remembers your choices separately for each paired computer. If you edit switches on the PC, stop forwarding and choose **Refresh PC switches**. If the list does not load, update Switchify PC and refresh again.
 
-1. [Pair](/pc-control/pairing/) and connect the computer. Switchify's accessibility service must be on and at least one external switch set up.
-2. Open the **Forwarding** surface in PC control, or give a switch the **Open PC Switch Forwarding** or **Start PC Switch Forwarding** action.
-3. Choose a profile and choose **Start forwarding**.
+## Start and stop
 
-While forwarding, the surface shows only the status and the **Stop forwarding** button. If you have more than eight external switches, only the first eight are forwarded and Switchify tells you how many are left out.
+Choose **Start forwarding**. Scanning stops on your phone. Press and release your **Select** switch to begin scanning on the PC. Only the switches you assigned send presses to the PC. You can also use the **Start PC Switches** action to start with saved assignments. **Open PC Switches** opens the page without starting.
 
-## Profiles
+Choose **Stop forwarding**, or hold a forwarded switch for the hold-to-stop time and release it. The default is 5 seconds. You can choose 3, 5 or 8 seconds in Settings. Shorter holds can run hold actions set on the PC.
 
-Profiles come from the computer. Look for these built-in names in the profile list.
-
-| Profile | What it does |
-| --- | --- |
-| **Generic keyboard** | Switch 1 sends Space and switch 2 sends Enter. |
-| **Grid 3** | Your switches control Smartbox Grid 3 on Windows. |
-| **Switchify scanning** | Your switches control point scanning, menus and the keyboard on the computer using its scanning settings and switch assignments. Press Select to begin. |
-
-Custom profiles appear under the names you give them in Switchify PC. You can assign keys, shortcuts, mouse buttons, scrolling or media actions to your switches. See the [Switchify PC docs](https://pc.theswitchify.app/android/switch-forwarding/).
-
-## Stop
-
-- Choose **Stop forwarding**, or hold any forwarded switch for the **hold-to-stop** time: 3, 5 or 8 seconds, set in PC control's Settings. The default is 5 seconds. With the **Switchify scanning** profile, shorter holds run the computer's own hold actions.
-- Forwarding also stops by itself after 60 seconds without any switch activity, when you leave the Forwarding surface, when the connection is lost, when your switch configuration changes, or when scanning on the PC is stopped (for example with its Escape key). Start again after a stop.
-- Scanning on the phone stays stopped after forwarding ends. Press a switch to start it again.
+Forwarding also stops if you leave the page, disconnect, change your Android switches, stop PC scanning or go 60 seconds without switch activity. Start forwarding again to resume. To scan on your phone again, press a switch after forwarding stops.

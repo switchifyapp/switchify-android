@@ -11,6 +11,7 @@ import com.enaboapps.switchify.pc.protocol.PcPointerSpeedCapability
 import com.enaboapps.switchify.pc.protocol.PcRecommendedDeltas
 import com.enaboapps.switchify.pc.protocol.PcResponse
 import com.enaboapps.switchify.pc.protocol.PcResponseMode
+import com.enaboapps.switchify.pc.protocol.PcSwitch
 import com.enaboapps.switchify.pc.protocol.PcSwitchBinding
 import com.enaboapps.switchify.pc.protocol.PcSwitchBindingBehavior
 import com.enaboapps.switchify.pc.protocol.PcSwitchProfile
@@ -41,13 +42,8 @@ internal fun pointerProfile(
     )
 )
 
-internal val keyboardProfile = PcSwitchProfile(
-    id = "keyboard",
-    version = 2,
-    name = "Keyboard",
-    kind = PcSwitchProfileKind.Mapped,
-    bindings = listOf(PcSwitchBinding(1, "Space", PcSwitchBindingBehavior.Stateful))
-)
+internal val pcSwitches = (1..8).map { PcSwitch("pc-$it", "PC $it", "Action $it") }
+internal val assignments = (1..8).associate { "pc-$it" to 19 + it }
 
 internal val scanningProfile = PcSwitchProfile(
     id = "builtin.switchify-scanning",
@@ -58,7 +54,7 @@ internal val scanningProfile = PcSwitchProfile(
 )
 
 internal fun catalog(vararg profiles: PcSwitchProfile): PcResponse =
-    PcResponse.SwitchProfileCatalog("catalog", PcSwitchProfileCatalog(1, profiles.toList()))
+    PcResponse.SwitchProfileCatalog("catalog", PcSwitchProfileCatalog(1, profiles.toList(), pcSwitches))
 
 internal class FakeBridge : PcSwitchBridge {
     var value = PcSwitchBridgeSnapshot(true, (0 until 10).map { PcExternalSwitch(20 + it, "Switch ${it + 1}") })
@@ -96,7 +92,7 @@ internal class FakeBridge : PcSwitchBridge {
 
 internal data class SentCommand(val type: String, val payload: Map<String, Any?>, val responseMode: PcResponseMode)
 
-internal class FakeConnection(var response: PcResponse? = catalog(keyboardProfile)) : PcForwardingConnection {
+internal class FakeConnection(var response: PcResponse? = catalog(scanningProfile)) : PcForwardingConnection {
     val requests = mutableListOf<PcCommand>()
     val sent = mutableListOf<SentCommand>()
     var onSend: suspend (PcCommand, PcResponseMode) -> Boolean = { _, _ -> true }
@@ -118,7 +114,7 @@ internal class FakeConnection(var response: PcResponse? = catalog(keyboardProfil
 
 internal class FakePreferences : PcForwardingPreferenceStore {
     var holdToStop = PcForwardingController.DEFAULT_HOLD_TO_STOP_MS
-    val profiles = mutableMapOf<String, String>()
+    val saved = mutableMapOf("desktop" to assignments)
     var failSaves = false
 
     override fun holdToStopMs() = holdToStop
@@ -127,10 +123,10 @@ internal class FakePreferences : PcForwardingPreferenceStore {
         holdToStop = PcForwardingPreferences.normalizeHoldToStop(value)
     }
 
-    override fun rememberedProfileId(desktopId: String) = profiles[desktopId]
+    override fun assignments(desktopId: String) = saved[desktopId].orEmpty()
 
-    override fun rememberProfileId(desktopId: String, profileId: String) {
+    override fun saveAssignments(desktopId: String, assignments: Map<String, Int>) {
         check(!failSaves)
-        profiles[desktopId] = profileId
+        saved[desktopId] = assignments
     }
 }

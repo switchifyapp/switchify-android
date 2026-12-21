@@ -115,6 +115,21 @@ class PcResponsesTest {
     }
 
     @Test
+    fun parsesPcSwitchesAndRejectsDuplicateOrMalformedEntries() {
+        val entry = """{"id":"abc","name":"Blue","action":"Select"}"""
+        fun parse(entries: String) = PcResponses.parseResponse(
+            """{"type":"switch.profile.list","id":"pc","ok":true,"error":null,"payload":{"catalogRevision":1,"profiles":[],"pcSwitches":[$entries]}}"""
+        )
+        val response = parse(entry) as PcResponse.SwitchProfileCatalog
+        assertEquals(listOf(PcSwitch("abc", "Blue", "Select")), response.catalog.pcSwitches)
+        assertEquals(PcResponse.Invalid, parse("$entry,$entry"))
+        val tooMany = (1..9).joinToString(",") { entry.replace("abc", it.toString()) }
+        assertEquals(PcResponse.Invalid, parse(tooMany))
+        assertEquals(PcResponse.Invalid, parse(entry.replace("abc", " ")))
+        assertEquals(PcResponse.Invalid, parse(entry.replace("action", "other")))
+    }
+
+    @Test
     fun parsesSwitchProfileCatalogs() {
         val response = PcResponses.parseResponse(
             "{\"type\":\"switch.profile.list\",\"id\":\"profiles\",\"ok\":true,\"error\":null,\"payload\":{\"catalogRevision\":4," +

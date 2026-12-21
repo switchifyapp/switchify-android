@@ -1,7 +1,9 @@
 package com.enaboapps.switchify.pc.forwarding
 
 import com.enaboapps.switchify.pc.protocol.PcCommandTypes
+import com.enaboapps.switchify.pc.protocol.PcResponse
 import com.enaboapps.switchify.pc.protocol.PcResponseMode
+import com.enaboapps.switchify.pc.protocol.PcSwitchProfileCatalog
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.TestScope
@@ -10,7 +12,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -18,8 +19,7 @@ class PcForwardingControllerTest {
     private class Harness(
         val bridge: FakeBridge,
         val connection: FakeConnection,
-        val controller: PcForwardingController,
-        val safetyStops: () -> Int
+        val controller: PcForwardingController
     )
 
     private fun TestScope.harness(
@@ -31,17 +31,15 @@ class PcForwardingControllerTest {
         holdToStopMs: Long = 5_000,
         sessionId: String = "00000000-0000-4000-8000-000000000001"
     ): Harness {
-        var safetyStops = 0
         val controller = PcForwardingController(
             connection = connection,
             bridge = bridge,
             pointerProfile = pointerProfile(commands, noAckCommands, switchScanning),
             scope = backgroundScope,
             holdToStopMs = { holdToStopMs },
-            sessionIds = { sessionId },
-            onSafetyStop = { safetyStops += 1 }
+            sessionIds = { sessionId }
         )
-        return Harness(bridge, connection, controller) { safetyStops }
+        return Harness(bridge, connection, controller)
     }
 
     private fun scanningHarness(scope: TestScope, connection: FakeConnection = FakeConnection(catalog(scanningProfile))) =
@@ -50,7 +48,7 @@ class PcForwardingControllerTest {
     @Test
     fun stopsAScanningSessionOnHoldToStopWithoutSendingASelectingRelease() = runTest {
         val h = scanningHarness(this)
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
         h.bridge.edge(1, 20, down = true, downTimeMs = 0, eventTimeMs = 0)
         runCurrent()
@@ -64,7 +62,6 @@ class PcForwardingControllerTest {
         assertEquals(PcForwardingPhase.Idle, h.controller.state.value.phase)
         assertEquals(PcForwardingMessage.HeldToStop, h.controller.state.value.message)
         assertEquals(listOf("down", "up", "down"), h.connection.edgeStates())
-        assertEquals(1, h.safetyStops())
         val ordered = h.connection.sent.map { it.type }.filter { it == "switch.edge" || it == "switch.session.stop" }
         assertEquals("switch.session.stop", ordered.last())
         assertEquals(1, ordered.count { it == "switch.session.stop" })
@@ -74,8 +71,8 @@ class PcForwardingControllerTest {
     @Test
     fun keepsAScanningSessionAliveAndWithdrawsACancelledPressWithASync() = runTest {
         val h = scanningHarness(this)
-        h.controller.loadProfiles()
-        assertEquals(mapOf("includeScanning" to true), h.connection.requests.single().payload)
+        h.controller.loadSwitches(assignments)
+        assertEquals(mapOf("includeScanning" to true, "includePcSwitches" to true), h.connection.requests.single().payload)
         h.controller.start()
         h.bridge.edge(1, 20, down = true, downTimeMs = 0, eventTimeMs = 0)
         runCurrent()
@@ -92,7 +89,7 @@ class PcForwardingControllerTest {
     @Test
     fun keepsAScanningSessionAliveAndWithdrawsAReplacedPressBeforePressingAgain() = runTest {
         val h = scanningHarness(this)
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
         h.bridge.edge(1, 20, down = true, downTimeMs = 0, eventTimeMs = 0)
         runCurrent()
@@ -114,7 +111,7 @@ class PcForwardingControllerTest {
     @Test
     fun scanningEdgesAlwaysRequestAcknowledgement() = runTest {
         val h = scanningHarness(this)
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
         h.bridge.edge(1, 20, down = true, downTimeMs = 0, eventTimeMs = 0)
         runCurrent()
@@ -125,7 +122,7 @@ class PcForwardingControllerTest {
     @Test
     fun stopsScanningForwardingAfterSixtySecondsWithoutSwitchActivity() = runTest {
         val h = scanningHarness(this)
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
         h.bridge.edge(1, 20, down = true, downTimeMs = 0, eventTimeMs = 0)
         runCurrent()
@@ -138,35 +135,13 @@ class PcForwardingControllerTest {
         runCurrent()
         assertEquals(PcForwardingPhase.Idle, h.controller.state.value.phase)
         assertEquals(PcForwardingMessage.IdleTimeout, h.controller.state.value.message)
-        assertEquals(1, h.safetyStops())
-        assertEquals(1, h.connection.of("switch.session.stop").size)
-    }
-
-    @Test
-    fun stopsKeyboardForwardingAfterSixtySecondsWithoutSwitchActivity() = runTest {
-        val h = harness()
-        h.controller.loadProfiles()
-        h.controller.start()
-        advanceTimeBy(PcForwardingController.IDLE_TIMEOUT_MS - 1_000)
-        runCurrent()
-        assertEquals(PcForwardingPhase.Active, h.controller.state.value.phase)
-        h.bridge.edge(1, 20, down = true, downTimeMs = 0, eventTimeMs = 0)
-        runCurrent()
-        advanceTimeBy(PcForwardingController.IDLE_TIMEOUT_MS - 1_000)
-        runCurrent()
-        assertEquals(PcForwardingPhase.Active, h.controller.state.value.phase)
-        advanceTimeBy(2_000)
-        runCurrent()
-        assertEquals(PcForwardingPhase.Idle, h.controller.state.value.phase)
-        assertEquals(PcForwardingMessage.IdleTimeout, h.controller.state.value.message)
-        assertEquals(1, h.safetyStops())
         assertEquals(1, h.connection.of("switch.session.stop").size)
     }
 
     @Test
     fun syncsHeldSwitchesEverySecondSoThePcSessionDoesNotExpire() = runTest {
         val h = scanningHarness(this)
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
         h.bridge.edge(1, 20, down = true, downTimeMs = 0, eventTimeMs = 0)
         runCurrent()
@@ -185,14 +160,13 @@ class PcForwardingControllerTest {
     fun stopsScanningWhenThePcRejectsASyncAfterItsSessionExpired() = runTest {
         val connection = FakeConnection(catalog(scanningProfile))
         val h = scanningHarness(this, connection)
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
         connection.onSend = { command, _ -> command.type != "switch.sync" }
         advanceTimeBy(PcForwardingController.SYNC_INTERVAL_MS + 1)
         runCurrent()
         assertEquals(PcForwardingPhase.Idle, h.controller.state.value.phase)
         assertEquals(PcForwardingMessage.PcScanningStopped, h.controller.state.value.message)
-        assertEquals(1, h.safetyStops())
     }
 
     @Test
@@ -201,7 +175,7 @@ class PcForwardingControllerTest {
         val connection = FakeConnection(catalog(scanningProfile))
         connection.onSend = { command, _ -> if (command.type == "switch.edge" && command.payload["state"] == "down") down.await() else true }
         val h = harness(connection = connection)
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
         h.bridge.edge(1, 20, down = true, downTimeMs = 0, eventTimeMs = 0)
         runCurrent()
@@ -221,7 +195,7 @@ class PcForwardingControllerTest {
         val connection = FakeConnection(catalog(scanningProfile))
         connection.onSend = { command, _ -> if (command.type == "switch.edge" && command.payload["state"] == "down") down.await() else true }
         val h = harness(connection = connection)
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
         h.bridge.edge(1, 20, down = true, downTimeMs = 0, eventTimeMs = 0)
         runCurrent()
@@ -239,24 +213,22 @@ class PcForwardingControllerTest {
     @Test
     fun mapsEightSwitchesSendsOrderedEdgesAndCleansUp() = runTest {
         val h = harness(noAckCommands = listOf(PcCommandTypes.SWITCH_EDGE))
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         assertTrue(h.controller.start())
         assertEquals(8, h.controller.state.value.mappings.size)
-        assertEquals(2, h.controller.state.value.overflow.size)
-        assertEquals("Space", h.controller.state.value.mappings.first().outputLabel)
-        assertNull(h.controller.state.value.mappings[1].outputLabel)
         h.bridge.edge(1, 20, down = true, downTimeMs = 10, eventTimeMs = 10)
         h.bridge.edge(2, 20, down = false, downTimeMs = 10, eventTimeMs = 20)
         runCurrent()
         val start = h.connection.of("switch.session.start").single().payload
-        assertEquals("keyboard", start["profileId"])
-        assertEquals(2L, start["profileVersion"])
+        assertEquals(scanningProfile.id, start["profileId"])
+        assertEquals(1L, start["profileVersion"])
+        assertEquals(assignments.keys.toList(), start["switchIds"])
         assertEquals(8, start["switchCount"])
         val firstEdge = h.connection.of("switch.edge").first()
         assertEquals(1, firstEdge.payload["switchId"])
         assertEquals("down", firstEdge.payload["state"])
         assertEquals(2L, firstEdge.payload["sequence"])
-        assertEquals(PcResponseMode.None, firstEdge.responseMode)
+        assertEquals(PcResponseMode.Ack, firstEdge.responseMode)
         h.controller.stop()
         assertEquals(listOf(41L to true, 41L to false), h.bridge.active)
     }
@@ -266,7 +238,7 @@ class PcForwardingControllerTest {
         val bridge = FakeBridge()
         val connection = FakeConnection()
         val controller = PcForwardingController(connection, bridge, pointerProfile(GENERIC_COMMANDS), backgroundScope)
-        controller.loadProfiles()
+        controller.loadSwitches(assignments)
         assertTrue(controller.start())
         val sessionId = connection.of("switch.session.start").single().payload["sessionId"] as String
         assertTrue(Regex("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", RegexOption.IGNORE_CASE).matches(sessionId))
@@ -274,91 +246,54 @@ class PcForwardingControllerTest {
     }
 
     @Test
-    fun synthesizesReleaseAndRepressForAReplacementPress() = runTest {
+    fun stopsOnMissingEdge() = runTest {
         val h = harness()
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
-        h.bridge.edge(1, 20, down = true, downTimeMs = 10, eventTimeMs = 10)
-        h.bridge.edge(2, 20, down = true, downTimeMs = 20, eventTimeMs = 20)
+        h.bridge.edge(2, 20, true, 0, 0)
         runCurrent()
-        assertEquals(listOf("down", "up", "down"), h.connection.edgeStates())
-        h.controller.cleanup()
-    }
-
-    @Test
-    fun failsClosedOnAMissingEdgeAndSupportsLegacyGrid3() = runTest {
-        val h = harness(
-            commands = listOf(PcCommandTypes.GRID_SWITCH_SET, PcCommandTypes.GRID_SWITCH_SYNC),
-            noAckCommands = listOf(PcCommandTypes.GRID_SWITCH_SET),
-            connection = FakeConnection(response = null)
-        )
-        h.controller.loadProfiles()
-        assertEquals(listOf(PcForwardingController.LEGACY_GRID3_PROFILE), h.controller.state.value.profiles)
-        h.controller.start()
-        assertTrue(h.connection.of("switch.session.start").isEmpty())
-        h.bridge.edge(2, 20, down = true, downTimeMs = 1, eventTimeMs = 1)
-        runCurrent()
-        assertEquals(PcForwardingPhase.Idle, h.controller.state.value.phase)
         assertEquals(PcForwardingMessage.MissedEdge, h.controller.state.value.message)
-        assertEquals(emptyList<Int>(), h.connection.of("grid.switch.sync").last().payload["pressedSwitchIds"])
+        assertEquals(1, h.connection.of("switch.session.stop").size)
     }
 
     @Test
-    fun legacyGrid3EdgesCarryTheSessionWhenTheDesktopSupportsGridSync() = runTest {
-        val h = harness(
-            commands = listOf(PcCommandTypes.GRID_SWITCH_SET, PcCommandTypes.GRID_SWITCH_SYNC),
-            noAckCommands = listOf(PcCommandTypes.GRID_SWITCH_SET),
-            connection = FakeConnection(response = null)
-        )
-        h.controller.loadProfiles()
-        h.controller.start()
-        h.bridge.edge(1, 21, down = true, downTimeMs = 1, eventTimeMs = 1)
+    fun mapsOnlyAssignedSwitchesInCatalogOrderIncludingKeysBeyondTheFirstEight() = runTest {
+        val h = harness()
+        h.controller.loadSwitches(mapOf("pc-8" to 20, "pc-3" to 29, "pc-1" to 99, "missing" to 22))
+        assertTrue(h.controller.start())
+        val start = h.connection.of("switch.session.start").single().payload
+        assertEquals(listOf("pc-3", "pc-8"), start["switchIds"])
+        assertEquals(2, start["switchCount"])
+        h.bridge.edge(1, 21, true, 0, 0)
+        h.bridge.edge(2, 20, true, 0, 0)
         runCurrent()
-        val edge = h.connection.of("grid.switch.set").single()
-        assertEquals(
-            mapOf("switchId" to 2, "state" to "down", "sessionId" to "00000000-0000-4000-8000-000000000001", "sequence" to 2L),
-            edge.payload
-        )
-        assertEquals(PcResponseMode.None, edge.responseMode)
+        advanceTimeBy(PcForwardingController.SYNC_INTERVAL_MS + 1)
+        assertEquals(2, h.connection.of("switch.edge").single().payload["switchId"])
+        assertEquals(listOf(2), h.connection.of("switch.sync").last().payload["pressedSwitchIds"])
         h.controller.cleanup()
-    }
-
-    @Test
-    fun legacyGrid3WithoutSyncReleasesEverySwitchOnStop() = runTest {
-        val h = harness(commands = listOf(PcCommandTypes.GRID_SWITCH_SET), connection = FakeConnection(response = null))
-        h.controller.loadProfiles()
-        h.controller.start()
-        h.bridge.edge(1, 20, down = true, downTimeMs = 1, eventTimeMs = 1)
-        runCurrent()
-        assertEquals(mapOf("switchId" to 1, "state" to "down"), h.connection.of("grid.switch.set").single().payload)
-        h.controller.stop()
-        val releases = h.connection.of("grid.switch.set").drop(1)
-        assertEquals((1..8).toList(), releases.map { it.payload["switchId"] })
-        assertTrue(releases.all { it.payload == mapOf("switchId" to it.payload["switchId"], "state" to "up") })
-        assertTrue(h.connection.of("grid.switch.sync").isEmpty())
     }
 
     @Test
     fun requiresCaptureAndStopsAfterAFiveSecondHoldRelease() = runTest {
         val h = harness()
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.bridge.value = PcSwitchBridgeSnapshot(false, emptyList())
         assertFalse(h.controller.start())
         assertEquals(PcForwardingMessage.CaptureUnavailable, h.controller.state.value.message)
         h.bridge.value = PcSwitchBridgeSnapshot(true, listOf(PcExternalSwitch(20, "Switch")))
         assertTrue(h.controller.start())
         h.bridge.edge(1, 20, down = true, downTimeMs = 0, eventTimeMs = 0)
+        runCurrent()
         h.bridge.edge(2, 20, down = false, downTimeMs = 0, eventTimeMs = 5_000)
         runCurrent()
         assertEquals(PcForwardingPhase.Idle, h.controller.state.value.phase)
-        assertEquals(1, h.safetyStops())
-        assertEquals(listOf("down", "up"), h.connection.edgeStates())
+        assertEquals(listOf("down"), h.connection.edgeStates())
     }
 
     @Test
     fun honoursTheConfiguredHoldToStopDuration() = runTest {
         val h = harness(holdToStopMs = 3_000)
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
         h.bridge.edge(1, 20, down = true, downTimeMs = 0, eventTimeMs = 0)
         h.bridge.edge(2, 20, down = false, downTimeMs = 0, eventTimeMs = 3_000)
@@ -369,20 +304,19 @@ class PcForwardingControllerTest {
     @Test
     fun stopsSafelyWhenTheConfiguredExternalSwitchSetChanges() = runTest {
         val h = harness()
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
         val renamed = listOf(PcExternalSwitch(20, "Renamed switch")) + h.bridge.value.externalSwitches.drop(1)
         h.bridge.emit(PcSwitchBridgeEvent.Snapshot(PcSwitchBridgeSnapshot(true, renamed)))
         runCurrent()
         assertEquals(PcForwardingPhase.Idle, h.controller.state.value.phase)
         assertEquals(PcForwardingMessage.ConfigurationChanged, h.controller.state.value.message)
-        assertEquals(1, h.safetyStops())
     }
 
     @Test
     fun ignoresAnIdenticalSnapshotWhileForwarding() = runTest {
         val h = harness()
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
         h.bridge.emit(PcSwitchBridgeEvent.Snapshot(h.bridge.value))
         runCurrent()
@@ -396,7 +330,7 @@ class PcForwardingControllerTest {
         val connection = FakeConnection()
         connection.onSend = { command, _ -> if (command.type == "switch.session.start") pendingStart.await() else true }
         val h = harness(connection = connection)
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         val starting = async { h.controller.start() }
         runCurrent()
         h.controller.cleanup()
@@ -412,7 +346,7 @@ class PcForwardingControllerTest {
         val connection = FakeConnection()
         connection.onSend = { command, _ -> if (command.type == "switch.session.start") pendingStart.await() else true }
         val h = harness(connection = connection)
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         val starting = async { h.controller.start() }
         runCurrent()
         h.bridge.emit(
@@ -424,7 +358,6 @@ class PcForwardingControllerTest {
         pendingStart.complete(true)
         assertFalse(starting.await())
         assertEquals(PcForwardingPhase.Idle, h.controller.state.value.phase)
-        assertEquals(1, h.safetyStops())
         assertTrue(h.bridge.active.none { it.second })
     }
 
@@ -437,7 +370,7 @@ class PcForwardingControllerTest {
             true
         }
         val h = harness(bridge = bridge, connection = connection)
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         assertFalse(h.controller.start())
         assertEquals(PcForwardingPhase.Failed, h.controller.state.value.phase)
         assertEquals(PcForwardingMessage.SwitchifyUnavailable, h.controller.state.value.message)
@@ -445,28 +378,10 @@ class PcForwardingControllerTest {
     }
 
     @Test
-    fun refusesAProfileVersionTheDesktopCannotAccept() = runTest {
-        val h = harness(connection = FakeConnection(catalog(keyboardProfile.copy(version = 4_294_967_296L))))
-        h.controller.loadProfiles()
-        assertFalse(h.controller.start())
-        assertEquals(PcForwardingMessage.StartFailed, h.controller.state.value.message)
-        assertTrue(h.connection.sent.isEmpty())
-    }
-
-    @Test
-    fun sendsTheLargestUnsignedThirtyTwoBitProfileVersion() = runTest {
-        val h = harness(connection = FakeConnection(catalog(keyboardProfile.copy(version = 4_294_967_295L))))
-        h.controller.loadProfiles()
-        assertTrue(h.controller.start())
-        assertEquals(4_294_967_295L, h.connection.of("switch.session.start").single().payload["profileVersion"])
-        h.controller.cleanup()
-    }
-
-    @Test
     fun aThrowingConnectionNeitherCrashesNorLeavesForwardingStarting() = runTest {
         val connection = FakeConnection()
         val h = harness(connection = connection)
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         connection.onSend = { _, _ -> throw IllegalStateException("transport") }
         assertFalse(h.controller.start())
         assertEquals(PcForwardingPhase.Failed, h.controller.state.value.phase)
@@ -482,7 +397,7 @@ class PcForwardingControllerTest {
         }
         val connection = FakeConnection()
         val controller = PcForwardingController(connection, bridge, pointerProfile(GENERIC_COMMANDS), backgroundScope)
-        controller.loadProfiles()
+        controller.loadSwitches(assignments)
         assertFalse(controller.start())
         assertEquals(PcForwardingPhase.Failed, controller.state.value.phase)
         assertEquals(PcForwardingMessage.StartFailed, controller.state.value.message)
@@ -498,14 +413,14 @@ class PcForwardingControllerTest {
             override suspend fun send(command: com.enaboapps.switchify.pc.protocol.PcCommand, responseMode: PcResponseMode) = true
         }
         val controller = PcForwardingController(connection, FakeBridge(), pointerProfile(GENERIC_COMMANDS), backgroundScope)
-        controller.loadProfiles()
+        controller.loadSwitches(assignments)
         assertEquals(PcForwardingMessage.Unsupported, controller.state.value.message)
     }
 
     @Test
     fun reportsWhenSwitchifyCannotForward() = runTest {
         val h = harness(bridge = FakeBridge().apply { acceptActivation = false })
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         assertFalse(h.controller.start())
         assertEquals(PcForwardingMessage.SwitchifyUnavailable, h.controller.state.value.message)
     }
@@ -513,7 +428,7 @@ class PcForwardingControllerTest {
     @Test
     fun stopsSafelyWhenSwitchifyRevokesForwarding() = runTest {
         val h = harness()
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
         h.bridge.emit(PcSwitchBridgeEvent.Revoked(generation = 7))
         runCurrent()
@@ -522,14 +437,13 @@ class PcForwardingControllerTest {
         runCurrent()
         assertEquals(PcForwardingPhase.Idle, h.controller.state.value.phase)
         assertEquals(PcForwardingMessage.Revoked, h.controller.state.value.message)
-        assertEquals(1, h.safetyStops())
         assertEquals(1, h.connection.of("switch.session.stop").size)
     }
 
     @Test
     fun ignoresEdgesFromAnotherGenerationAndUnmappedSwitches() = runTest {
         val h = harness()
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         h.controller.start()
         h.bridge.edge(1, 20, down = true, downTimeMs = 0, eventTimeMs = 0, generation = 40)
         h.bridge.edge(1, 29, down = true, downTimeMs = 0, eventTimeMs = 0)
@@ -540,26 +454,25 @@ class PcForwardingControllerTest {
     }
 
     @Test
-    fun selectsTheRememberedProfileAndReportsMissingSupport() = runTest {
-        val h = harness(connection = FakeConnection(catalog(keyboardProfile, scanningProfile)))
-        h.controller.loadProfiles(remembered = scanningProfile.id)
-        assertEquals(scanningProfile.id, h.controller.state.value.selectedProfileId)
-        assertEquals(emptyMap<String, Any?>(), h.connection.requests.single().payload)
-
-        val empty = harness(connection = FakeConnection(catalog()))
-        empty.controller.loadProfiles()
-        assertEquals(PcForwardingMessage.NoProfiles, empty.controller.state.value.message)
-
-        val unsupported = harness(commands = emptyList())
-        unsupported.controller.loadProfiles()
-        assertEquals(PcForwardingPhase.Failed, unsupported.controller.state.value.phase)
-        assertEquals(PcForwardingMessage.Unsupported, unsupported.controller.state.value.message)
+    fun rejectsOldPcsAndEmptyOrInvalidAssignments() = runTest {
+        val old = harness(connection = FakeConnection(PcResponse.SwitchProfileCatalog(
+            "old", PcSwitchProfileCatalog(1, listOf(scanningProfile))
+        )))
+        old.controller.loadSwitches(assignments)
+        assertEquals(PcForwardingMessage.Unsupported, old.controller.state.value.message)
+        assertFalse(old.controller.start())
+        val h = harness()
+        for (invalid in listOf(emptyMap(), mapOf("pc-9" to 28), assignments + ("pc-2" to 20))) {
+            h.controller.loadSwitches(invalid)
+            assertFalse(h.controller.start())
+        }
+        assertTrue(h.connection.sent.isEmpty())
     }
 
     @Test
     fun startingTwiceDoesNotOpenASecondSession() = runTest {
         val h = harness()
-        h.controller.loadProfiles()
+        h.controller.loadSwitches(assignments)
         assertTrue(h.controller.start())
         assertFalse(h.controller.start())
         assertEquals(1, h.connection.of("switch.session.start").size)

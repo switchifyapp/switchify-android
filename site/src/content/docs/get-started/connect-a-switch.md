@@ -76,7 +76,7 @@ If another app takes the camera, Switchify shows a message and the gestures resu
 | **Pause Switchify** | Pause scanning so you can use the switches with another app. See [Settings](/using/settings/#pause). |
 | **Toggle Gesture Lock**, **Toggle Gesture Lock Re-arm**, **Toggle Gesture Repeat** | See [Gestures and actions](/using/gestures-and-actions/). |
 | **Launch app** | Open an app you choose. |
-| **Open PC Mouse**, **Open PC Switch Forwarding**, **Start PC Switch Forwarding** | Open PC control on that surface. See [PC control](/pc-control/pairing/). |
+| **Open PC Mouse**, **Open PC Switches**, **Start PC Switches** | Open PC control on that surface. See [PC control](/pc-control/pairing/). |
 | **None** | Do nothing. |
 
 Which actions are offered depends on the scan mode. The action picker shows **Recommended** chips for any required action you have not assigned yet, and the home screen warns if the active profile does not have the actions the scan mode needs.
