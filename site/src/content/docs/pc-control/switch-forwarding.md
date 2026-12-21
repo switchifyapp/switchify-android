@@ -14,6 +14,8 @@ Switchify remembers your choices separately for each paired computer. If you edi
 
 ## Start and stop
 
+If **Start PC Switches** asks you to assign a switch, choose an available Android switch under a PC switch, then start again. If a PC switch has changed or disappeared, choose **Refresh PC switches** and check your assignments.
+
 Choose **Start using PC switches**. Scanning stops on your phone. Press and release your **Select** switch to begin scanning on the PC. Only the switches you assigned send presses to the PC. You can also use the **Start PC Switches** action to start with saved assignments. **Open PC Switches** opens the page without starting.
 
 Choose **Stop using PC switches**, or hold a forwarded switch for the hold-to-stop time and release it. The default is 5 seconds. You can choose 3, 5 or 8 seconds in Settings. Shorter holds can run hold actions set on the PC.

@@ -41,6 +41,7 @@ enum class PcForwardingMessage {
     NoSwitches,
     Unsupported,
     CaptureUnavailable,
+    AssignmentRequired,
     StartFailed,
     SwitchifyUnavailable,
     QueueFull,
@@ -225,14 +226,17 @@ class PcForwardingController(
         val current = ++attempt
         val snapshot = bridge.snapshot()
         val currentState = state.value
-        if (currentState.loading) return false
+        if (currentState.loading || currentState.switches.isEmpty()) return false
         if (!snapshot.captureAvailable || snapshot.externalSwitches.isEmpty()) {
             set { copy(phase = PcForwardingPhase.Failed, message = PcForwardingMessage.CaptureUnavailable) }
             return false
         }
         val assigned = currentState.copy(external = snapshot.externalSwitches).assigned
         val codes = assigned.map { currentState.assignments.getValue(it.id) }
-        if (assigned.size !in 1..PcCommands.MAX_SWITCHES || codes.distinct().size != codes.size) return false
+        if (assigned.size !in 1..PcCommands.MAX_SWITCHES || codes.distinct().size != codes.size) {
+            set { copy(external = snapshot.externalSwitches, message = PcForwardingMessage.AssignmentRequired) }
+            return false
+        }
         set { copy(phase = PcForwardingPhase.Starting, message = null) }
         generation = bridge.nextGeneration()
         sessionId = sessionIds()

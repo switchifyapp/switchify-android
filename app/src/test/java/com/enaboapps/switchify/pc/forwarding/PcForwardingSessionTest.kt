@@ -14,6 +14,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -282,6 +283,21 @@ class PcForwardingSessionTest {
         runCurrent()
         assertEquals(PcForwardingPhase.Active, session.state.value.phase)
         assertEquals(1, connection.of("switch.session.start").size)
+    }
+
+    @Test
+    fun aStartRequestWithoutAnAvailableAssignmentExplainsHowToStart() = runTest {
+        val h = harness()
+        h.preferences.saved.clear()
+        h.session.refresh()
+        runCurrent()
+        h.session.requestStart()
+        runCurrent()
+        assertEquals(PcForwardingMessage.AssignmentRequired, h.session.state.value.message)
+        assertTrue(h.connection.of("switch.session.start").isEmpty())
+        h.session.assign("pc-1", 20)
+        runCurrent()
+        assertNull(h.session.state.value.message)
     }
 
     @Test

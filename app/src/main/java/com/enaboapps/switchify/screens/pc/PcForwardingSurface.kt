@@ -222,7 +222,7 @@ private fun ForwardingBody(
             applyPadding = false,
             modifier = Modifier.fillMaxWidth()
         )
-        if (state.switches.isNotEmpty() && state.external.isEmpty()) {
+        if (state.switches.isNotEmpty() && state.external.isEmpty() && state.message != PcForwardingMessage.CaptureUnavailable) {
             Text(stringResource(R.string.pc_forwarding_message_capture_unavailable))
         }
         state.switches.forEach { pc ->
@@ -325,6 +325,7 @@ private fun messageText(message: PcForwardingMessage): Int = when (message) {
     PcForwardingMessage.NoSwitches -> R.string.pc_forwarding_message_no_switches
     PcForwardingMessage.Unsupported -> R.string.pc_forwarding_message_unsupported
     PcForwardingMessage.CaptureUnavailable -> R.string.pc_forwarding_message_capture_unavailable
+    PcForwardingMessage.AssignmentRequired -> R.string.pc_switches_assignment_required
     PcForwardingMessage.StartFailed -> R.string.pc_forwarding_message_start_failed
     PcForwardingMessage.SwitchifyUnavailable -> R.string.pc_forwarding_message_switchify_unavailable
     PcForwardingMessage.QueueFull -> R.string.pc_forwarding_message_queue_full
