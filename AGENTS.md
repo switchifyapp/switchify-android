@@ -28,9 +28,10 @@ All code must follow [`CODE_STANDARDS.md`](CODE_STANDARDS.md), including its rul
 - Keep telemetry behind the existing opt-in gate; never collect data without consent
 
 ### Build Properties
-- Leave properties files alone. Do not create or modify `local.properties`, `gradle.properties`, or any other properties files.
+- Leave properties files alone. Do not create or modify `local.properties`, `gradle.properties`, or any other properties files, except as below.
+- `gradle/wrapper/gradle-wrapper.properties` may be changed only to update Gradle. Use `./gradlew wrapper --gradle-version <version> --gradle-distribution-sha256-sum <checksum>` with the checksum published by Gradle, in a PR that passes `./gradlew assembleDebug testDebugUnitTest`.
 - Never add dummy keys or SDK paths. Builds must rely on the developer's local environment.
-- If a build requires keys or SDK configuration, ask the user to set them locally; do not commit or push any properties changes.
+- If a build requires keys or SDK configuration, ask the user to set them locally; do not commit or push any properties changes apart from a Gradle wrapper update.
 
 ## Development Workflow
 
@@ -44,7 +45,7 @@ All code must follow [`CODE_STANDARDS.md`](CODE_STANDARDS.md), including its rul
 5. **Development**: Make changes following code standards
 6. **Docs site**: Any change users can see (a feature, a setting, a menu item, a label, a behaviour) must update the docs site in `site/` in the same PR. It is served at https://android.theswitchify.app. Write for switch users and AT professionals in plain language, claim only what the app does, and build it with `cd site && npm ci && npm run build`
 7. **Play Store listing**: Any change that affects what the store says about the app (a headline feature, a removed feature, a screenshot that no longer matches) must update the listing in `fastlane/metadata/android/` in the same PR. The Play Release workflow pushes this folder with every release, so it is the source of truth; do not edit the listing in the Play Console. If the Console has been edited, run the Play Listing Pull workflow and merge its PR first. Keep the same plain language as the docs site and stay within Play limits (title 30 characters, short description 80, full description 4000)
-8. **Testing**: Test compilation with `./gradlew compileDebugKotlin`
+8. **Testing**: Test compilation with `./gradlew compileDebugKotlin`. For dependency updates, run `./gradlew assembleDebug testDebugUnitTest` instead, because compiling alone misses packaging clashes between libraries
 9. **Commit & Push**: Commit with proper format and push branch
 10. **Pull Request**: Create PR against the selected pull request base with a detailed description
 11. **User Approval**: Ask user if they want to merge (yes/no)
@@ -79,7 +80,7 @@ Brief descriptive title
 5. Make changes following code standards
 6. Update the docs site in `site/` for any user-visible change (see step 6 of the Required Workflow Process)
 7. Update the Play Store listing in `fastlane/metadata/android/` for any change that affects what the store says (see step 7 of the Required Workflow Process)
-8. Test compilation with `./gradlew compileDebugKotlin`
+8. Test compilation with `./gradlew compileDebugKotlin`. For dependency updates, run `./gradlew assembleDebug testDebugUnitTest` instead, because compiling alone misses packaging clashes between libraries
 9. Commit with proper format
 10. Push the branch and create the PR against the selected pull request base with a detailed description and test plan
 11. Ask user if they want to merge (yes/no)
