@@ -5,13 +5,13 @@ description: What the free version includes, what Pro adds, the on-device AI fea
 
 ## Free
 
-Every feature of Switchify is in the free version. The one limit is a session timer: the accessibility service runs for one hour, warns you with ten minutes left, and then stops. Turn it off and on again in Android's accessibility settings for a fresh hour, as many times as you like. A new session cannot start while the device is locked.
+You can use all features except on-device AI for free. The accessibility service runs for one hour, warns you with ten minutes left, and then stops. Turn it off and on again in Android's accessibility settings for a fresh hour, as many times as you like. A new session cannot start while the device is locked.
 
 PC control, including PC Switches, is free and works without Pro or an account.
 
 ## Pro
 
-Pro removes the session limit, so the service runs until you turn it off. It also unlocks the on-device AI features below. Pro is bought inside the app on Google Play, as a subscription or a one-time lifetime purchase. The Account screen shows your subscription status. Prices are shown in the app and on [www.theswitchify.app/pricing](https://www.theswitchify.app/pricing).
+Pro removes the session limit, so the service runs until you turn it off. It also unlocks the on-device AI features below. Pro is bought inside the app on Google Play, as a subscription or a one-time lifetime purchase. The Account screen shows your subscription status. Check the app for your local price. Compare plans at [www.theswitchify.app/pricing](https://www.theswitchify.app/pricing).
 
 <div class="screenshots">
 <figure><img src="/screenshots/onboarding-pro.webp" alt="The Unlock Full Access setup step listing Unlimited service access, No trial time limits and Support continued development, with Learn More and Maybe Later buttons" loading="lazy"><figcaption>The Pro step during setup. Maybe Later keeps the free version.</figcaption></figure>
