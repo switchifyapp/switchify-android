@@ -29,7 +29,7 @@ See [Connect a switch](/get-started/connect-a-switch/).
 
 ## Free and Pro
 
-Every feature is in the free version. The accessibility service stops after one hour per session and can be restarted as often as you like. Pro removes that limit and unlocks the on-device AI features. See [Pro and your account](/pro-and-account/).
+Scanning, gestures, the keyboard, the action menu and PC control are free. The accessibility service stops after one hour per session and can be restarted as often as you like. Pro removes that limit and unlocks the on-device AI features. See [Pro and your account](/pro-and-account/).
 
 ## Get it
 

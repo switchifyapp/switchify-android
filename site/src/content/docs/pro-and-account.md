@@ -5,7 +5,7 @@ description: What the free version includes, what Pro adds, the on-device AI fea
 
 ## Free
 
-You can scan, use gestures and open the action menu for free. The accessibility service runs for one hour, warns you with ten minutes left, and then stops. Turn it off and on again in Android's accessibility settings for a fresh hour, as many times as you like. A new session cannot start while the device is locked.
+You can use all features except on-device AI for free. The accessibility service runs for one hour, warns you with ten minutes left, and then stops. Turn it off and on again in Android's accessibility settings for a fresh hour, as many times as you like. A new session cannot start while the device is locked.
 
 PC control, including PC Switches, is free and works without Pro or an account.
 
