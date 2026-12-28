@@ -91,7 +91,7 @@ Brief descriptive title
 
 ### Greptile Review
 Aim for 5/5 from Greptile on the latest head. Greptile (`greptile-apps[bot]`) reviews a pull request when it is opened and again after each push. Its summary comment gives a confidence score and names the last commit it reviewed; its findings are inline comments. Greptile does not decide a merge: the user does, and a pending or lower score is something to tell them when asking.
-- Wait for the review of the latest head, but only for as long as a CI run normally takes, counted from the push or from opening the pull request, whichever was later. A score for an older commit does not count
+- Wait for the review of the latest head, but for no more than 20 minutes, counted from the push or from opening the pull request, whichever was later. A score for an older commit does not count
 - Fix every valid finding, including those it calls non-blocking
 - Reply on the thread of any finding you reject or leave for another issue, and give the reason
 - Push the fixes and wait for the new review
