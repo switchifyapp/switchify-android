@@ -46,10 +46,12 @@ All code must follow [`CODE_STANDARDS.md`](CODE_STANDARDS.md), including its rul
 6. **Docs site**: Any change users can see (a feature, a setting, a menu item, a label, a behaviour) must update the docs site in `site/` in the same PR. It is served at https://android.theswitchify.app. Write for switch users and AT professionals in plain language, claim only what the app does, and build it with `cd site && npm ci && npm run build`
 7. **Play Store listing**: Any change that affects what the store says about the app (a headline feature, a removed feature, a screenshot that no longer matches) must update the listing in `fastlane/metadata/android/` in the same PR. The Play Release workflow pushes this folder with every release, so it is the source of truth; do not edit the listing in the Play Console. If the Console has been edited, run the Play Listing Pull workflow and merge its PR first. Keep the same plain language as the docs site and stay within Play limits (title 30 characters, short description 80, full description 4000)
 8. **Testing**: Test compilation with `./gradlew compileDebugKotlin`. For dependency updates, run `./gradlew assembleDebug testDebugUnitTest` instead, because compiling alone misses packaging clashes between libraries
-9. **Commit & Push**: Commit with proper format and push branch
-10. **Pull Request**: Create PR against the selected pull request base with a detailed description
-11. **User Approval**: Ask user if they want to merge (yes/no)
-12. **Proactive Communication**: Always ask yes/no for perceived next steps
+9. **Review readiness**: Check the change against every item under Review Readiness
+10. **Commit & Push**: Commit with proper format and push branch
+11. **Pull Request**: Create PR against the selected pull request base with a detailed description
+12. **Greptile review**: Wait for Greptile's review of the latest head and work through it (see Greptile Review)
+13. **User Approval**: Ask user if they want to merge (yes/no), and give the Greptile score
+14. **Proactive Communication**: Always ask yes/no for perceived next steps
 
 ### Branch & Issue Management
 - Create descriptive branch names: `feature/description-1234` or `fix/description-1234`
@@ -81,15 +83,72 @@ Brief descriptive title
 6. Update the docs site in `site/` for any user-visible change (see step 6 of the Required Workflow Process)
 7. Update the Play Store listing in `fastlane/metadata/android/` for any change that affects what the store says (see step 7 of the Required Workflow Process)
 8. Test compilation with `./gradlew compileDebugKotlin`. For dependency updates, run `./gradlew assembleDebug testDebugUnitTest` instead, because compiling alone misses packaging clashes between libraries
-9. Commit with proper format
-10. Push the branch and create the PR against the selected pull request base with a detailed description and test plan
-11. Ask user if they want to merge (yes/no)
+9. Check the change against every item under Review Readiness
+10. Commit with proper format
+11. Push the branch and create the PR against the selected pull request base with a detailed description and test plan
+12. Wait for Greptile's review of the latest head and work through it (see Greptile Review)
+13. Ask user if they want to merge (yes/no), and give the Greptile score
+
+### Greptile Review
+Aim for 5/5 from Greptile on the latest head. Greptile (`greptile-apps[bot]`) reviews a pull request when it is opened and again after each push. Its summary comment gives a confidence score and names the last commit it reviewed; its findings are inline comments. Greptile does not decide a merge: the user does, and a pending or lower score is something to tell them when asking.
+- Wait for the review of the latest head, but only for as long as a CI run normally takes, counted from the push or from opening the pull request, whichever was later. A score for an older commit does not count
+- Fix every valid finding, including those it calls non-blocking
+- Reply on the thread of any finding you reject or leave for another issue, and give the reason
+- Push the fixes and wait for the new review
+- Stop when the latest head scores 5/5 and every finding is fixed or answered. If the latest head still scores below 5/5 and no finding, inline or in the summary, is left unfixed or unanswered, stop and tell the user. Do not make a change you believe is wrong to raise the score
+- If Greptile has not reviewed the latest head in that time, or posts that it skipped the review or has no credits, do not wait for it. Tell the user
 
 ### Testing Requirements
 - Always test compilation before committing
 - Run lint/typecheck commands if available (npm run lint, ruff, etc.)
 - Never assume test frameworks - check README or search codebase
 - Build must be successful before merging
+
+## Review Readiness
+
+Greptile has scored most pull requests here 5/5. The ones that scored lower shared a few causes. Check each of these before opening the pull request.
+
+### Failed and Unconfirmed Calls
+- Keep the record of held input (a drag, a modifier, a pressed switch, a running repeat) until the PC confirms its release, so cleanup can try again. A failed undo must leave enough state to retry
+- Keep text the user typed until the PC confirms it arrived, not only until it is queued
+- Do not cache a failed result as the answer. A call that failed once may succeed on the next try
+- A timeout or a read error is not empty data. Do not show "nothing saved", overwrite storage or delete keys because a read failed or was slow
+
+### Lifecycle
+- Leaving a screen, going to the background, switching surface and an accessibility service restart must each stop what the screen started: repeats, held input, live typing, forwarding, scans and the connection
+- Rotation recreates the activity. State kept only in `remember` is lost, and a job started from `rememberCoroutineScope()` is cancelled. Keep drafts and long work where they survive it
+- Tie a delayed callback to the service session that scheduled it, so it cannot act on a newer one
+- Resetting a countdown must also reschedule the job that fires when it ends
+
+### Stale State and Ordering
+- A value captured when a menu item, view model or scan was created may be out of date when it is used. Read it again where the action happens
+- A result that arrives late must not replace a newer choice or hide a newer error
+- A second press before the first reply must not send the action twice or flip tracked state the wrong way
+- Keep the frames of one message together, so a short command cannot overtake a long one
+
+### Stored Data
+- Check a stored value before using it. A zero, negative or very large number from preferences must not reach a division or a layout
+- A saved control or layout must not disappear because the connected PC lacks an unrelated capability
+- When data should stay off backups or sync, check the exact file names in the backup rules, and add a test
+
+### PC Protocol
+- Bytes sent to the PC must match what Switchify PC expects, including how numbers are written in canonical JSON and how wide an integer is
+- Enforce size limits while a message is being assembled, and accept it only when every sequence has arrived
+- Keep working with older Switchify PC versions that lack a capability
+
+### Shared State
+- An action on one PC (unpair, scan, read) must not close, reset or hide another PC's session or results
+
+### Boundary Values
+- Try the edges: a name with surrounding spaces, text at the length limit ending in an emoji, the smallest widget size, a keyboard near the top of the screen, a second display
+
+### Accessibility
+- Follow the system animation setting, including when it changes while the overlay is showing, and in every animation path
+- A prompt or overlay must stay visible and clear of the keyboard in small layouts and after the display changes
+
+### Tests
+- Cover each new branch with a test that fails when the behaviour is removed
+- When an interface changes, check that `androidTest` sources still compile, not only unit tests
 
 ## Tool Usage Patterns
 
