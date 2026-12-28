@@ -112,7 +112,7 @@ Reviewers check each pull request for:
 3. Swallowed exceptions, `GlobalScope`, `runBlocking` on the main thread, or work in the accessibility service that could cause an ANR.
 4. Hard-coded colours, sizes or user-facing text, and controls that switch, TalkBack or keyboard users cannot reach.
 5. Dead code, commented-out code, unused resources, or a `TODO` without an issue link.
-6. Every item in `AGENTS.md` under Security Best Practices and Performance Considerations.
+6. Every item in `AGENTS.md` under Review Readiness, Security Best Practices and Performance Considerations.
 
 ## Sources
 
